@@ -20,17 +20,17 @@ function stageChip(stage) {
   return { fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 20, background: bg, color, display: 'inline-block', whiteSpace: 'nowrap' }
 }
 
+function daysSince(dateStr) {
+  if (!dateStr) return null
+  return Math.floor((Date.now() - new Date(dateStr)) / (1000 * 60 * 60 * 24))
+}
+
 function fmtValue(v) {
   if (!v || isNaN(v)) return null
   const n = Number(v)
   if (n >= 10000000) return `₹${(n/10000000).toFixed(1)}Cr`
   if (n >= 100000) return `₹${(n/100000).toFixed(1)}L`
   return `₹${n.toLocaleString('en-IN')}`
-}
-
-function daysSince(dateStr) {
-  if (!dateStr) return null
-  return Math.floor((Date.now() - new Date(dateStr)) / (1000 * 60 * 60 * 24))
 }
 
 export default function LeadsTable() {
@@ -43,10 +43,22 @@ export default function LeadsTable() {
   const [sortDir, setSortDir] = useState('desc')
   const [showAdd, setShowAdd] = useState(false)
 
+  // Bulk selection
+  const [selected, setSelected] = useState(new Set())
+  const [bulkStage, setBulkStage] = useState('')
+  const [bulkOwner, setBulkOwner] = useState('')
+  const [bulkWorking, setBulkWorking] = useState(false)
+
   const filtered = leads
     .filter(l => {
-      if (search && !l.company.toLowerCase().includes(search.toLowerCase()) &&
-          !l.product?.toLowerCase().includes(search.toLowerCase())) return false
+      if (search) {
+        const q = search.toLowerCase()
+        const matchCompany = l.company?.toLowerCase().includes(q)
+        const matchProduct = l.product?.toLowerCase().includes(q)
+        const matchContact = l.contacts?.some(c => c.name?.toLowerCase().includes(q))
+        const matchNotes = l.notes?.toLowerCase().includes(q)
+        if (!matchCompany && !matchProduct && !matchContact && !matchNotes) return false
+      }
       if (filterStage !== 'All' && l.stage !== filterStage) return false
       if (filterOwner !== 'All' && l.owner !== filterOwner) return false
       if (filterCat !== 'All' && l.category !== filterCat) return false
@@ -59,6 +71,25 @@ export default function LeadsTable() {
       if (av > bv) return sortDir === 'asc' ? 1 : -1
       return 0
     })
+
+  const allFilteredIds = filtered.map(l => l.id)
+  const allSelected = allFilteredIds.length > 0 && allFilteredIds.every(id => selected.has(id))
+
+  function toggleAll() {
+    if (allSelected) {
+      setSelected(new Set())
+    } else {
+      setSelected(new Set(allFilteredIds))
+    }
+  }
+
+  function toggleOne(id) {
+    setSelected(prev => {
+      const next = new Set(prev)
+      next.has(id) ? next.delete(id) : next.add(id)
+      return next
+    })
+  }
 
   function toggleSort(col) {
     if (sortBy === col) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
@@ -77,16 +108,59 @@ export default function LeadsTable() {
     refresh()
   }
 
+  async function bulkAction(action) {
+    if (selected.size === 0) return
+    const ids = [...selected]
+
+    if (action === 'delete') {
+      if (!window.confirm(`Delete ${ids.length} leads? This cannot be undone.`)) return
+      setBulkWorking(true)
+      await Promise.all(ids.map(id => fetch(`/api/leads/${id}`, { method: 'DELETE' })))
+      setSelected(new Set())
+      setBulkWorking(false)
+      refresh()
+      return
+    }
+
+    if (action === 'stage' && bulkStage) {
+      setBulkWorking(true)
+      await Promise.all(ids.map(id => fetch(`/api/leads/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ stage: bulkStage, movedBy: 'Bulk action', stageNote: 'Bulk stage move' })
+      })))
+      setSelected(new Set())
+      setBulkStage('')
+      setBulkWorking(false)
+      refresh()
+      return
+    }
+
+    if (action === 'owner' && bulkOwner) {
+      setBulkWorking(true)
+      await Promise.all(ids.map(id => fetch(`/api/leads/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ owner: bulkOwner })
+      })))
+      setSelected(new Set())
+      setBulkOwner('')
+      setBulkWorking(false)
+      refresh()
+      return
+    }
+  }
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* Toolbar */}
       <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border)', background: 'var(--white)', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--deep)', marginRight: 4 }}>All Leads</h2>
         <input
-          placeholder="Search company or product..."
+          placeholder="Search company, contact, notes..."
           value={search}
           onChange={e => setSearch(e.target.value)}
-          style={{ ...inp, width: 220 }}
+          style={{ ...inp, width: 240 }}
         />
         <select value={filterStage} onChange={e => setFilterStage(e.target.value)} style={inp}>
           <option>All</option>
@@ -111,6 +185,9 @@ export default function LeadsTable() {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>
             <tr style={{ background: 'var(--surface)', borderBottom: '2px solid var(--border)', position: 'sticky', top: 0, zIndex: 1 }}>
+              <th style={{ ...th, width: 36, padding: '10px 8px 10px 16px' }}>
+                <input type="checkbox" checked={allSelected} onChange={toggleAll} style={{ cursor: 'pointer' }} />
+              </th>
               {[
                 ['company', 'Company'],
                 ['category', 'Category'],
@@ -135,11 +212,18 @@ export default function LeadsTable() {
                 if (!last) return false
                 return Math.floor((Date.now() - new Date(last.movedAt)) / (1000 * 60 * 60 * 24)) >= 14
               })()
+              const isSelected = selected.has(lead.id)
               return (
-                <tr key={lead.id} onClick={() => openLead(lead.id)} style={{ borderBottom: '1px solid var(--border)', cursor: 'pointer', transition: 'background 0.1s' }}
-                  onMouseEnter={e => e.currentTarget.style.background = '#F8FAFC'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                <tr
+                  key={lead.id}
+                  onClick={() => openLead(lead.id)}
+                  style={{ borderBottom: '1px solid var(--border)', cursor: 'pointer', transition: 'background 0.1s', background: isSelected ? '#F0FDF4' : 'transparent' }}
+                  onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = '#F8FAFC' }}
+                  onMouseLeave={e => { e.currentTarget.style.background = isSelected ? '#F0FDF4' : 'transparent' }}
                 >
+                  <td style={{ ...td, padding: '12px 8px 12px 16px' }} onClick={e => { e.stopPropagation(); toggleOne(lead.id) }}>
+                    <input type="checkbox" checked={isSelected} onChange={() => toggleOne(lead.id)} style={{ cursor: 'pointer' }} />
+                  </td>
                   <td style={td}>
                     <div style={{ fontWeight: 600, color: 'var(--deep)' }}>{lead.company}</div>
                     <div style={{ fontSize: 11, color: 'var(--muted)' }}>{lead.product}</div>
@@ -157,12 +241,12 @@ export default function LeadsTable() {
                   </td>
                   <td style={td}>{lead.owner}</td>
                   <td style={td}>
+                    <span style={{ color: d > 7 ? 'var(--red)' : 'var(--muted)', fontSize: 12 }}>{d}d ago</span>
+                  </td>
+                  <td style={td}>
                     {fmtValue(lead.dealValue)
                       ? <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--deep)' }}>{fmtValue(lead.dealValue)}</span>
                       : <span style={{ color: 'var(--muted)', fontSize: 11 }}>—</span>}
-                  </td>
-                  <td style={td}>
-                    <span style={{ color: d > 7 ? 'var(--red)' : 'var(--muted)', fontSize: 12 }}>{d}d ago</span>
                   </td>
                   <td style={td}>
                     {primary ? (
@@ -195,6 +279,46 @@ export default function LeadsTable() {
         )}
       </div>
 
+      {/* Bulk action bar */}
+      {selected.size > 0 && (
+        <div style={{
+          position: 'sticky', bottom: 0, background: 'var(--deep)', color: '#fff',
+          padding: '12px 24px', display: 'flex', alignItems: 'center', gap: 12,
+          boxShadow: '0 -4px 16px rgba(0,0,0,0.15)', zIndex: 10
+        }}>
+          <span style={{ fontSize: 13, fontWeight: 700, color: '#0d9488', minWidth: 80 }}>
+            {selected.size} selected
+          </span>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>Move to stage:</span>
+            <select value={bulkStage} onChange={e => setBulkStage(e.target.value)} style={{ ...selDark }}>
+              <option value="">Pick stage...</option>
+              {settings?.stages.map(s => <option key={s}>{s}</option>)}
+            </select>
+            <button onClick={() => bulkAction('stage')} disabled={!bulkStage || bulkWorking} style={bulkBtn}>Apply</button>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>Reassign to:</span>
+            <select value={bulkOwner} onChange={e => setBulkOwner(e.target.value)} style={selDark}>
+              <option value="">Pick owner...</option>
+              {settings?.owners.map(o => <option key={o}>{o}</option>)}
+            </select>
+            <button onClick={() => bulkAction('owner')} disabled={!bulkOwner || bulkWorking} style={bulkBtn}>Apply</button>
+          </div>
+
+          <div style={{ flex: 1 }} />
+
+          <button onClick={() => bulkAction('delete')} disabled={bulkWorking} style={{ ...bulkBtn, background: '#DC2626', borderColor: '#DC2626' }}>
+            🗑 Delete {selected.size}
+          </button>
+          <button onClick={() => setSelected(new Set())} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', fontSize: 13 }}>
+            Clear
+          </button>
+        </div>
+      )}
+
       {showAdd && <AddLeadModal onClose={() => setShowAdd(false)} />}
     </div>
   )
@@ -204,3 +328,5 @@ const inp = { padding: '6px 10px', borderRadius: 6, border: '1px solid var(--bor
 const btnPrimary = { padding: '7px 16px', background: 'var(--teal)', color: 'var(--white)', border: 'none', borderRadius: 7, fontSize: 13, fontWeight: 600, cursor: 'pointer' }
 const th = { padding: '10px 14px', textAlign: 'left', fontSize: 12, fontWeight: 600, color: 'var(--muted)', cursor: 'pointer', whiteSpace: 'nowrap', userSelect: 'none' }
 const td = { padding: '12px 14px', verticalAlign: 'top' }
+const selDark = { padding: '5px 8px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.2)', fontSize: 12, color: '#fff', background: 'rgba(255,255,255,0.1)', cursor: 'pointer' }
+const bulkBtn = { padding: '5px 12px', borderRadius: 6, border: '1px solid rgba(255,255,255,0.2)', fontSize: 12, fontWeight: 600, cursor: 'pointer', background: 'rgba(255,255,255,0.15)', color: '#fff' }

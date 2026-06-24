@@ -1,8 +1,8 @@
-import { useContext, useState } from 'react'
+import { useContext, useState, useMemo } from 'react'
 import { AppContext } from '../App.jsx'
 
 export default function AddLeadModal({ onClose }) {
-  const { settings, owner, refresh, openLead } = useContext(AppContext)
+  const { settings, owner, leads, refresh, openLead } = useContext(AppContext)
   const [form, setForm] = useState({
     company: '', website: '', industry: '', size: '',
     category: settings?.categories[0] || '',
@@ -17,6 +17,12 @@ export default function AddLeadModal({ onClose }) {
     contactName: '', contactTitle: '', contactEmail: '', contactPhone: ''
   })
   const [saving, setSaving] = useState(false)
+
+  const duplicates = useMemo(() => {
+    if (!form.company.trim() || form.company.trim().length < 3) return []
+    const q = form.company.trim().toLowerCase()
+    return (leads || []).filter(l => l.company?.toLowerCase().includes(q) || q.includes(l.company?.toLowerCase()))
+  }, [form.company, leads])
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
 
@@ -56,6 +62,18 @@ export default function AddLeadModal({ onClose }) {
           <div style={grid2}>
             <Field label="Company *">
               <input style={inp} value={form.company} onChange={e => set('company', e.target.value)} placeholder="Company name" required />
+              {duplicates.length > 0 && (
+                <div style={{ marginTop: 6, background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 6, padding: '7px 10px' }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: '#92400E', marginBottom: 4 }}>⚠ Possible duplicate{duplicates.length > 1 ? 's' : ''} found:</div>
+                  {duplicates.slice(0, 3).map(d => (
+                    <div key={d.id} style={{ fontSize: 11, color: '#78350F', display: 'flex', gap: 6 }}>
+                      <span style={{ fontWeight: 600 }}>{d.company}</span>
+                      <span style={{ color: '#A16207' }}>· {d.stage} · {d.owner}</span>
+                    </div>
+                  ))}
+                  <div style={{ fontSize: 10, color: '#A16207', marginTop: 4 }}>You can still add this lead if it's a different entity.</div>
+                </div>
+              )}
             </Field>
             <Field label="Website">
               <input style={inp} value={form.website} onChange={e => set('website', e.target.value)} placeholder="company.com" />

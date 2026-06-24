@@ -53,6 +53,9 @@ export default function LeadDetail({ leadId, onBack }) {
   const [showEnrichModal, setShowEnrichModal] = useState(false)
   const [enrichDomain, setEnrichDomain] = useState('')
   const [enriching, setEnriching] = useState(false)
+  const [showHandoff, setShowHandoff] = useState(false)
+  const [handoffOwner, setHandoffOwner] = useState('')
+  const [handoffNote, setHandoffNote] = useState('')
 
   async function load() {
     if (!leadId) return
@@ -146,6 +149,37 @@ export default function LeadDetail({ leadId, onBack }) {
     load()
   }
 
+  async function handoffLead() {
+    if (!handoffOwner) return
+    await fetch(`/api/leads/${lead.id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ owner: handoffOwner })
+    })
+    await fetch(`/api/leads/${lead.id}/activities`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'Internal Note', owner: currentOwner,
+        date: new Date().toISOString(),
+        note: `🔄 Lead handed off from ${lead.owner} to ${handoffOwner}.${handoffNote ? ' Note: ' + handoffNote : ''}`
+      })
+    })
+    setShowHandoff(false)
+    setHandoffOwner('')
+    setHandoffNote('')
+    load()
+    refresh()
+  }
+
+  function renderNoteWithMentions(text) {
+    if (!text) return null
+    const parts = text.split(/(@\w+)/g)
+    return parts.map((p, i) =>
+      p.startsWith('@')
+        ? <mark key={i} style={{ background: '#FEF3C7', color: '#92400E', borderRadius: 3, padding: '0 2px', fontWeight: 600 }}>{p}</mark>
+        : p
+    )
+  }
+
   async function deleteActivity(actId) {
     await fetch(`/api/leads/${lead.id}/activities/${actId}`, { method: 'DELETE' })
     load()
@@ -205,6 +239,7 @@ export default function LeadDetail({ leadId, onBack }) {
         }}>
           {lead.enrichmentStatus === 'enriched' ? '✓ Enriched' : lead.enrichmentStatus === 'pending' ? '⏳ Pending' : '✦ Enrich with Clay'}
         </button>
+        <button onClick={() => { setHandoffOwner(''); setShowHandoff(true) }} style={{ ...btnSec, fontSize: 12 }}>🔄 Hand Off</button>
         <button onClick={() => setChangingStage(true)} style={{ ...btnPrimary, background: stageColor }}>Move Stage →</button>
       </div>
 
@@ -221,9 +256,9 @@ export default function LeadDetail({ leadId, onBack }) {
         </div>
       )}
 
-      <div style={{ flex: 1, overflow: 'auto', display: 'flex' }}>
+      <div style={{ flex: 1, overflow: 'auto', display: 'flex' }} className="tec-detail-body">
         {/* Left: editable fields */}
-        <div style={{ width: 300, borderRight: '1px solid var(--border)', padding: '20px 20px', flexShrink: 0, overflowY: 'auto' }}>
+        <div style={{ width: 300, borderRight: '1px solid var(--border)', padding: '20px 20px', flexShrink: 0, overflowY: 'auto' }} className="tec-detail-left">
           {editing ? (
             <>
               <EditField label="Company" value={form.company} onChange={v => setForm(f=>({...f, company:v}))} />
@@ -384,17 +419,29 @@ export default function LeadDetail({ leadId, onBack }) {
                   ? <div style={{ color: 'var(--muted)', fontSize: 13 }}>No activities logged yet.</div>
                   : sortedActivities.map(act => {
                     const contact = lead.contacts?.find(c => c.id === act.contactId)
+                    const isInternal = act.type === 'Internal Note'
                     return (
-                      <div key={act.id} style={{ display: 'flex', gap: 12, marginBottom: 16, paddingBottom: 16, borderBottom: '1px solid var(--border)' }}>
+                      <div key={act.id} style={{
+                        display: 'flex', gap: 12, marginBottom: 16, paddingBottom: 16,
+                        borderBottom: '1px solid var(--border)',
+                        background: isInternal ? '#FFFBEB' : 'transparent',
+                        borderLeft: isInternal ? '3px solid #FDE68A' : 'none',
+                        padding: isInternal ? '10px 12px' : '0 0 16px 0',
+                        borderRadius: isInternal ? 6 : 0,
+                        marginLeft: isInternal ? -4 : 0,
+                        marginRight: isInternal ? -4 : 0
+                      }}>
                         <div style={{ fontSize: 22, flexShrink: 0, marginTop: 2 }}>{ACT_ICONS[act.type] || '📝'}</div>
                         <div style={{ flex: 1 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                            <span style={{ fontWeight: 700, fontSize: 13, color: 'var(--deep)' }}>{act.type}</span>
+                            <span style={{ fontWeight: 700, fontSize: 13, color: isInternal ? '#92400E' : 'var(--deep)' }}>{act.type}</span>
                             {contact && <span style={{ fontSize: 11, color: 'var(--muted)' }}>with {contact.name}</span>}
                             <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 'auto' }}>{fmtDateTime(act.date)} · {act.owner}</span>
                             <button onClick={() => deleteActivity(act.id)} style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: 14 }} title="Delete">×</button>
                           </div>
-                          <div style={{ fontSize: 13, color: 'var(--mid)', lineHeight: 1.6 }}>{act.note}</div>
+                          <div style={{ fontSize: 13, color: 'var(--mid)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                            {renderNoteWithMentions(act.note)}
+                          </div>
                         </div>
                       </div>
                     )
@@ -479,6 +526,38 @@ export default function LeadDetail({ leadId, onBack }) {
           </div>
         </div>
       </div>
+
+      {/* Handoff Modal */}
+      {showHandoff && (
+        <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.4)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:200 }}>
+          <div style={{ background:'var(--white)', borderRadius:12, padding:28, width:420, boxShadow:'0 20px 60px rgba(0,0,0,0.2)' }}>
+            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:16 }}>
+              <h3 style={{ fontSize:16, fontWeight:700, color:'var(--deep)' }}>🔄 Hand Off Lead</h3>
+              <button onClick={() => setShowHandoff(false)} style={{ background:'none', border:'none', fontSize:20, cursor:'pointer', color:'var(--muted)' }}>×</button>
+            </div>
+            <p style={{ fontSize:13, color:'var(--muted)', marginBottom:16 }}>
+              Transfer <strong>{lead.company}</strong> to another team member. This logs an activity and changes the owner.
+            </p>
+            <div style={{ marginBottom:14 }}>
+              <label style={labelStyle}>Transfer to</label>
+              <select style={{ ...inp, width:'100%' }} value={handoffOwner} onChange={e => setHandoffOwner(e.target.value)}>
+                <option value="">Select owner...</option>
+                {settings?.owners.filter(o => o !== lead.owner).map(o => <option key={o}>{o}</option>)}
+              </select>
+            </div>
+            <div style={{ marginBottom:16 }}>
+              <label style={labelStyle}>Handoff note (optional)</label>
+              <textarea style={{ ...inp, width:'100%', height:80, resize:'vertical' }}
+                value={handoffNote} onChange={e => setHandoffNote(e.target.value)}
+                placeholder="Context for the new owner — key contacts, where things stand, what to do next..." />
+            </div>
+            <div style={{ display:'flex', gap:8, justifyContent:'flex-end' }}>
+              <button onClick={() => setShowHandoff(false)} style={btnSec}>Cancel</button>
+              <button onClick={handoffLead} disabled={!handoffOwner} style={{ ...btnPrimary, opacity: handoffOwner ? 1 : 0.5 }}>Hand Off</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Enrich Modal */}
       {showEnrichModal && (

@@ -5,6 +5,7 @@ import LeadsTable from './components/LeadsTable.jsx'
 import LeadDetail from './components/LeadDetail.jsx'
 import SettingsView from './components/SettingsView.jsx'
 import AnalyticsView from './components/AnalyticsView.jsx'
+import GlobalSearch from './components/GlobalSearch.jsx'
 import IntakeForm from './components/IntakeForm.jsx'
 
 export const AppContext = createContext(null)
@@ -63,8 +64,20 @@ export default function App() {
   const [leads, setLeads] = useState([])
   const [settings, setSettings] = useState(null)
   const [refreshTick, setRefreshTick] = useState(0)
+  const [showSearch, setShowSearch] = useState(false)
 
   const refresh = () => setRefreshTick(t => t + 1)
+
+  useEffect(() => {
+    function onKey(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault()
+        setShowSearch(s => !s)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     fetch('/api/settings').then(r => r.json()).then(setSettings)
@@ -95,15 +108,20 @@ export default function App() {
   return (
     <AppContext.Provider value={ctx}>
       <div style={styles.app}>
-        <aside style={styles.sidebar}>
-          <div style={styles.logo}>
+        <aside style={styles.sidebar} className="tec-sidebar">
+          <div style={styles.logo} className="tec-sidebar-logo">
             <div style={styles.logoText}>TEC BD CRM</div>
             <div style={styles.logoSub}>The Energy Company</div>
+            <button onClick={() => setShowSearch(true)} style={{ marginTop: 10, width: '100%', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 7, padding: '6px 10px', color: 'rgba(255,255,255,0.45)', fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+              🔍 <span style={{ flex: 1, textAlign: 'left' }}>Search</span>
+              <kbd style={{ fontSize: 10, opacity: 0.5, background: 'rgba(255,255,255,0.08)', padding: '1px 5px', borderRadius: 3, border: '1px solid rgba(255,255,255,0.15)' }}>⌘K</kbd>
+            </button>
           </div>
-          <nav style={styles.nav}>
+          <nav style={styles.nav} className="tec-sidebar-nav">
             {NAV.map(n => (
               <div
                 key={n.id}
+                data-active={view === n.id || (n.id === 'leads' && view === 'detail')}
                 style={styles.navItem(view === n.id || (n.id === 'leads' && view === 'detail'))}
                 onClick={() => { setView(n.id); setSelectedLeadId(null) }}
               >
@@ -112,7 +130,7 @@ export default function App() {
               </div>
             ))}
           </nav>
-          <div style={styles.ownerBar}>
+          <div style={styles.ownerBar} className="tec-owner-bar">
             <div style={styles.ownerLabel}>VIEW AS</div>
             <div style={styles.ownerBtns}>
               {settings.owners.map(o => (
@@ -124,13 +142,14 @@ export default function App() {
           </div>
         </aside>
 
-        <main style={styles.main}>
+        <main style={styles.main} className="tec-main">
           {view === 'today' && <TodayView />}
           {view === 'pipeline' && <PipelineView />}
           {view === 'leads' && <LeadsTable />}
           {view === 'detail' && <LeadDetail leadId={selectedLeadId} onBack={goBack} />}
           {view === 'analytics' && <AnalyticsView />}
           {view === 'settings' && <SettingsView />}
+          {showSearch && <GlobalSearch onClose={() => setShowSearch(false)} />}
         </main>
       </div>
     </AppContext.Provider>

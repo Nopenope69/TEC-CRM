@@ -40,3 +40,55 @@ a { text-decoration: none; color: inherit; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* ── Mobile responsive ─────────────────────────────────────────── */
+@media (max-width: 768px) {
+  /* Sidebar becomes bottom nav */
+  .tec-sidebar {
+    position: fixed !important;
+    bottom: 0; left: 0; right: 0;
+    width: 100% !important;
+    height: 60px !important;
+    flex-direction: row !important;
+    align-items: center;
+    z-index: 200;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .tec-sidebar-logo { display: none !important; }
+  .tec-sidebar-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex: 1;
+    padding: 0 !important;
+    overflow-x: auto;
+  }
+  .tec-sidebar-nav > div {
+    flex: 1;
+    flex-direction: column !important;
+    padding: 6px 4px !important;
+    font-size: 10px !important;
+    gap: 2px !important;
+    border-left: none !important;
+    border-top: 3px solid transparent;
+    min-width: 50px;
+    text-align: center;
+    justify-content: center;
+  }
+  .tec-sidebar-nav > div[data-active="true"] {
+    border-top-color: var(--teal-mid) !important;
+    border-left: none !important;
+    background: rgba(13,148,136,0.15) !important;
+  }
+  .tec-owner-bar { display: none !important; }
+  .tec-main { padding-bottom: 60px !important; }
+
+  /* Lead detail — stack panels vertically */
+  .tec-detail-body { flex-direction: column !important; }
+  .tec-detail-left { width: 100% !important; border-right: none !important; border-bottom: 1px solid var(--border); }
+
+  /* Table — hide less important columns */
+  .tec-hide-mobile { display: none !important; }
+
+  /* Pipeline — allow horizontal scroll */
+  .tec-kanban { min-width: 600px; }
+}
