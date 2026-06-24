@@ -1,0 +1,193 @@
+import { useState, useEffect } from 'react'
+
+const EMAIL_TYPES = ['Email', 'Cold Email', 'Follow-up Email']
+const WA_TYPES = ['WhatsApp', 'Follow-up']
+
+export default function QuickLogPanel({ lead, settings, currentOwner, onClose, onLogged }) {
+  const [form, setForm] = useState({
+    type: 'Email',
+    subject: '',
+    note: '',
+    contactId: '',
+    date: new Date().toISOString().slice(0, 16)
+  })
+  const [saving, setSaving] = useState(false)
+  const [done, setDone] = useState(false)
+
+  useEffect(() => {
+    // default contactId to primary contact
+    const primary = lead?.contacts?.find(c => c.isPrimary) || lead?.contacts?.[0]
+    if (primary) setForm(f => ({ ...f, contactId: primary.id }))
+  }, [lead])
+
+  function applyTemplate(t) {
+    const contact = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
+    const vars = {
+      '{{contact_name}}': contact?.name || 'there',
+      '{{company}}': lead.company || '',
+      '{{owner}}': currentOwner || ''
+    }
+    const fill = str => (str || '').replace(/\{\{[^}]+\}\}/g, m => vars[m] || m)
+    setForm(f => ({ ...f, note: fill(t.body), subject: fill(t.subject || '') }))
+  }
+
+  function buildEmailLink() {
+    const c = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
+    if (!c?.email) return null
+    return `mailto:${c.email}?subject=${encodeURIComponent(form.subject)}&body=${encodeURIComponent(form.note)}`
+  }
+
+  function buildWALink() {
+    const c = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
+    const num = (c?.whatsapp || c?.phone || '').replace(/[^0-9]/g, '')
+    if (!num) return null
+    return `https://wa.me/${num}?text=${encodeURIComponent(form.note)}`
+  }
+
+  async function log() {
+    if (!form.note.trim()) return
+    setSaving(true)
+    await fetch(`/api/leads/${lead.id}/activities`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...form, owner: currentOwner, date: new Date(form.date).toISOString() })
+    })
+    setSaving(false)
+    setDone(true)
+    onLogged()
+    setTimeout(() => { setDone(false); onClose() }, 900)
+  }
+
+  const isEmail = EMAIL_TYPES.includes(form.type)
+  const isWA = WA_TYPES.includes(form.type)
+  const relevantTemplates = (settings?.templates || []).filter(t =>
+    (isEmail && t.type === 'Email') || (isWA && t.type === 'WhatsApp')
+  )
+
+  const primary = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
+
+  return (
+    <>
+      {/* Backdrop */}
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.2)', zIndex: 150 }} />
+
+      {/* Panel */}
+      <div style={{
+        position: 'fixed', top: 0, right: 0, bottom: 0, width: 380,
+        background: 'var(--white)', boxShadow: '-4px 0 24px rgba(0,0,0,0.12)',
+        zIndex: 151, display: 'flex', flexDirection: 'column',
+        animation: 'slideIn 0.2s ease'
+      }}>
+        <style>{`@keyframes slideIn { from { transform: translateX(100%) } to { transform: translateX(0) } }`}</style>
+
+        {/* Header */}
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', background: 'var(--deep)' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 4 }}>
+            <div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{lead.company}</div>
+              <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)', marginTop: 2 }}>
+                {lead.stage} · {lead.category}
+                {primary ? ` · ${primary.name}` : ''}
+              </div>
+            </div>
+            <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', cursor: 'pointer', fontSize: 20, lineHeight: 1, padding: '0 0 0 8px' }}>×</button>
+          </div>
+          <div style={{ fontSize: 12, color: '#0d9488', fontWeight: 600, marginTop: 6 }}>Log Activity</div>
+        </div>
+
+        {/* Form */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: 20 }}>
+
+          {/* Type */}
+          <div style={{ marginBottom: 14 }}>
+            <label style={lbl}>Activity Type</label>
+            <select style={inp} value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value, note: '', subject: '' }))}>
+              {(settings?.activityTypes || []).map(t => <option key={t}>{t}</option>)}
+            </select>
+          </div>
+
+          {/* Contact */}
+          {lead.contacts?.length > 0 && (
+            <div style={{ marginBottom: 14 }}>
+              <label style={lbl}>Contact</label>
+              <select style={inp} value={form.contactId} onChange={e => setForm(f => ({ ...f, contactId: e.target.value }))}>
+                <option value="">None</option>
+                {lead.contacts.map(c => <option key={c.id} value={c.id}>{c.name}{c.isPrimary ? ' (primary)' : ''}</option>)}
+              </select>
+            </div>
+          )}
+
+          {/* Template picker */}
+          {relevantTemplates.length > 0 && (
+            <div style={{ marginBottom: 14 }}>
+              <label style={lbl}>Use Template</label>
+              <select style={inp} defaultValue="" onChange={e => {
+                const t = relevantTemplates.find(t => t.id === e.target.value)
+                if (t) applyTemplate(t)
+                e.target.value = ''
+              }}>
+                <option value="" disabled>Pick a template...</option>
+                {relevantTemplates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </select>
+            </div>
+          )}
+
+          {/* Subject — email only */}
+          {isEmail && (
+            <div style={{ marginBottom: 14 }}>
+              <label style={lbl}>Subject</label>
+              <input style={inp} value={form.subject} onChange={e => setForm(f => ({ ...f, subject: e.target.value }))} placeholder="Email subject..." />
+            </div>
+          )}
+
+          {/* Body */}
+          <div style={{ marginBottom: 14 }}>
+            <label style={lbl}>Notes / Message</label>
+            <textarea style={{ ...inp, height: 140, resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.6 }}
+              value={form.note}
+              onChange={e => setForm(f => ({ ...f, note: e.target.value }))}
+              placeholder="What happened? Or paste your outreach message..."
+              autoFocus
+            />
+          </div>
+
+          {/* Date */}
+          <div style={{ marginBottom: 14 }}>
+            <label style={lbl}>Date & Time</label>
+            <input type="datetime-local" style={inp} value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
+          </div>
+
+          {/* Open in email / WA */}
+          {isEmail && buildEmailLink() && (
+            <a href={buildEmailLink()} target="_blank" style={{ ...actionBtn, color: '#1D4ED8', borderColor: '#BFDBFE', background: '#EFF6FF', marginBottom: 8 }}>
+              📧 Open in Email App
+            </a>
+          )}
+          {isWA && buildWALink() && (
+            <a href={buildWALink()} target="_blank" style={{ ...actionBtn, color: '#15803D', borderColor: '#BBF7D0', background: '#F0FDF4', marginBottom: 8 }}>
+              💬 Open WhatsApp
+            </a>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div style={{ padding: '14px 20px', borderTop: '1px solid var(--border)', display: 'flex', gap: 8 }}>
+          <button onClick={onClose} style={btnSec}>Cancel</button>
+          <button onClick={log} disabled={saving || !form.note.trim()} style={{
+            ...btnPrimary, flex: 1,
+            opacity: !form.note.trim() ? 0.5 : 1,
+            background: done ? '#16A34A' : 'var(--teal)'
+          }}>
+            {done ? '✓ Logged!' : saving ? 'Saving...' : 'Log Activity'}
+          </button>
+        </div>
+      </div>
+    </>
+  )
+}
+
+const inp = { width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 13, color: 'var(--deep)', background: 'var(--white)', boxSizing: 'border-box' }
+const lbl = { display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 5 }
+const btnPrimary = { padding: '9px 18px', background: 'var(--teal)', color: 'var(--white)', border: 'none', borderRadius: 7, fontSize: 13, fontWeight: 600, cursor: 'pointer', transition: 'background 0.2s' }
+const btnSec = { padding: '9px 14px', background: 'var(--white)', color: 'var(--mid)', border: '1px solid var(--border)', borderRadius: 7, fontSize: 13, fontWeight: 600, cursor: 'pointer' }
+const actionBtn = { display: 'block', width: '100%', padding: '9px 14px', borderRadius: 7, border: '1px solid', fontSize: 13, fontWeight: 600, cursor: 'pointer', textDecoration: 'none', textAlign: 'center', boxSizing: 'border-box' }

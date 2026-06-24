@@ -2,6 +2,7 @@ import { useContext, useState } from 'react'
 import { AppContext } from '../App.jsx'
 import AddLeadModal from './AddLeadModal.jsx'
 import ExportButton from './ExportButton.jsx'
+import QuickLogPanel from './QuickLogPanel.jsx'
 
 const STAGE_PROB = {
   'Prospected': 5, 'Outreached': 10, 'Connected': 20, 'Meeting Done': 30,
@@ -45,6 +46,7 @@ export default function PipelineView() {
   const [showAdd, setShowAdd] = useState(false)
   const [dragging, setDragging] = useState(null)
   const [dragOver, setDragOver] = useState(null)
+  const [quickLogLead, setQuickLogLead] = useState(null)
 
   const filtered = leads.filter(l => {
     if (filterOwner !== 'All' && l.owner !== filterOwner) return false
@@ -201,10 +203,15 @@ export default function PipelineView() {
                             👤 {primary.name}
                           </div>
                         )}
-                        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: 10, color: 'var(--muted)' }}>{lead.owner}</span>
+                        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center' }}>
+                          <span style={{ fontSize: 10, color: 'var(--muted)', flex: 1 }}>{lead.owner}</span>
                           {stuck && <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--red)', background: 'var(--red-light)', padding: '1px 5px', borderRadius: 4 }}>STUCK {d}d</span>}
                           {newLead && <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--purple)', background: 'var(--purple-light)', padding: '1px 5px', borderRadius: 4 }}>NEW</span>}
+                          <button
+                            onClick={e => { e.stopPropagation(); setQuickLogLead(lead) }}
+                            title="Log activity"
+                            style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 4, fontSize: 11, padding: '1px 6px', cursor: 'pointer', color: 'var(--teal-dark)', fontWeight: 700, lineHeight: 1.4 }}
+                          >+ Log</button>
                         </div>
                       </div>
                     )
@@ -217,6 +224,15 @@ export default function PipelineView() {
       </div>
 
       {showAdd && <AddLeadModal onClose={() => setShowAdd(false)} />}
+      {quickLogLead && (
+        <QuickLogPanel
+          lead={quickLogLead}
+          settings={settings}
+          currentOwner={owner}
+          onClose={() => setQuickLogLead(null)}
+          onLogged={refresh}
+        />
+      )}
     </div>
   )
 }
