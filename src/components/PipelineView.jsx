@@ -3,6 +3,19 @@ import { AppContext } from '../App.jsx'
 import AddLeadModal from './AddLeadModal.jsx'
 import ExportButton from './ExportButton.jsx'
 
+const STAGE_PROB = {
+  'Prospected': 5, 'Outreached': 10, 'Connected': 20, 'Meeting Done': 30,
+  'Site Audit': 40, 'Proposal Sent': 50, 'Negotiation': 70, 'Pilot': 85, 'Customer': 100
+}
+
+function fmtValue(v) {
+  if (!v || isNaN(v) || v === 0) return null
+  const n = Number(v)
+  if (n >= 10000000) return `₹${(n/10000000).toFixed(1)}Cr`
+  if (n >= 100000) return `₹${(n/100000).toFixed(1)}L`
+  return `₹${n.toLocaleString('en-IN')}`
+}
+
 const STAGE_COLORS = {
   'Prospected':   { bg: '#F3F4F6', border: '#D1D5DB', dot: '#9CA3AF' },
   'Outreached':   { bg: '#DBEAFE', border: '#BFDBFE', dot: '#3B82F6' },
@@ -81,6 +94,35 @@ export default function PipelineView() {
         <button onClick={() => setShowAdd(true)} style={btnPrimary}>+ Add Lead</button>
       </div>
 
+      {/* Pipeline value summary */}
+      {(() => {
+        const leadsWithValue = filtered.filter(l => l.dealValue && !isNaN(l.dealValue) && l.stage !== 'Customer')
+        if (leadsWithValue.length === 0) return null
+        const totalPipeline = leadsWithValue.reduce((sum, l) => sum + Number(l.dealValue), 0)
+        const weightedPipeline = leadsWithValue.reduce((sum, l) => sum + Number(l.dealValue) * (STAGE_PROB[l.stage] || 0) / 100, 0)
+        const wonValue = filtered.filter(l => l.stage === 'Customer' && l.dealValue).reduce((sum, l) => sum + Number(l.dealValue), 0)
+        return (
+          <div style={{ padding: '10px 24px', background: '#0a1628', display: 'flex', gap: 32, alignItems: 'center' }}>
+            <div>
+              <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 2 }}>Total Pipeline</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: '#fff' }}>{fmtValue(totalPipeline) || '—'}</div>
+            </div>
+            <div>
+              <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 2 }}>Weighted (Expected)</div>
+              <div style={{ fontSize: 16, fontWeight: 700, color: '#0d9488' }}>{fmtValue(weightedPipeline) || '—'}</div>
+            </div>
+            {wonValue > 0 && (
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 2 }}>Won</div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: '#4ade80' }}>{fmtValue(wonValue)}</div>
+              </div>
+            )}
+            <div style={{ flex: 1 }} />
+            <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)' }}>Weighted = value × stage probability</div>
+          </div>
+        )
+      })()}
+
       {/* Kanban board */}
       <div style={{ flex: 1, overflow: 'auto', padding: '16px 20px' }}>
         <div style={{ display: 'flex', gap: 12, height: '100%', minWidth: 'max-content' }}>
@@ -101,18 +143,28 @@ export default function PipelineView() {
                 onDrop={e => handleDrop(e, stage)}
               >
                 {/* Column header */}
-                <div style={{
-                  padding: '12px 14px 10px', borderBottom: '1px solid var(--border)',
-                  display: 'flex', alignItems: 'center', gap: 6
-                }}>
-                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: col.dot, display: 'inline-block' }} />
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--mid)', flex: 1 }}>{stage}</span>
-                  <span style={{
-                    fontSize: 11, fontWeight: 700, color: col.dot,
-                    background: col.bg, border: `1px solid ${col.border}`,
-                    borderRadius: 10, padding: '1px 7px'
-                  }}>{stageLeads.length}</span>
-                </div>
+                {(() => {
+                  const stageTotal = stageLeads.filter(l => l.dealValue).reduce((s, l) => s + Number(l.dealValue), 0)
+                  return (
+                    <div style={{
+                      padding: '12px 14px 10px', borderBottom: '1px solid var(--border)',
+                      display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap'
+                    }}>
+                      <span style={{ width: 8, height: 8, borderRadius: '50%', background: col.dot, display: 'inline-block', flexShrink: 0 }} />
+                      <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--mid)', flex: 1 }}>{stage}</span>
+                      <span style={{
+                        fontSize: 11, fontWeight: 700, color: col.dot,
+                        background: col.bg, border: `1px solid ${col.border}`,
+                        borderRadius: 10, padding: '1px 7px'
+                      }}>{stageLeads.length}</span>
+                      {stageTotal > 0 && (
+                        <div style={{ width: '100%', fontSize: 10, fontWeight: 600, color: 'var(--muted)', paddingLeft: 14, marginTop: -4 }}>
+                          {fmtValue(stageTotal)}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })()}
 
                 {/* Cards */}
                 <div style={{ flex: 1, overflowY: 'auto', padding: '8px 8px' }}>

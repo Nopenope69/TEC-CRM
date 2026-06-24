@@ -4,6 +4,7 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { createRequire } from 'module'
+import nodemailer from 'nodemailer'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -384,6 +385,189 @@ app.get('/api/export-data', (req, res) => {
     stuck,
     recentActivities: allActivities.sort((a, b) => new Date(b.date) - new Date(a.date))
   })
+})
+
+// ── DAILY DIGEST EMAIL ────────────────────────────────────────────────────────
+// Called by cron-job.org each morning at 8am IST
+// Requires env vars: GMAIL_USER, GMAIL_PASS, DIGEST_RECIPIENTS, CRM_URL
+
+function computeDigest(leads, settings) {
+  const now = new Date()
+  const emailDays = settings.cadence?.emailFollowUpDays ?? 3
+  const waDays = settings.cadence?.whatsappFollowUpDays ?? 3
+
+  function daysSince(dateStr) {
+    if (!dateStr) return 999
+    return (now - new Date(dateStr)) / (1000 * 60 * 60 * 24)
+  }
+
+  function lastActivity(lead) {
+    if (!lead.activities || lead.activities.length === 0) return null
+    return lead.activities.sort((a, b) => new Date(b.date) - new Date(a.date))[0]
+  }
+
+  const sendEmail = []
+  const sendWhatsApp = []
+  const overdue = []
+
+  leads.forEach(lead => {
+    const last = lastActivity(lead)
+    const lastType = last?.type || ''
+    const lastDate = last?.date || lead.updatedAt
+
+    const emailTypes = ['Email', 'Cold Email', 'Follow-up Email']
+    const waTypes = ['WhatsApp', 'Follow-up']
+
+    if (emailTypes.includes(lastType) && daysSince(lastDate) >= emailDays) {
+      sendEmail.push(lead)
+    } else if (waTypes.includes(lastType) && daysSince(lastDate) >= waDays) {
+      sendWhatsApp.push(lead)
+    }
+
+    if (lead.nextActionDue && new Date(lead.nextActionDue) < now && lead.stage !== 'Customer') {
+      overdue.push(lead)
+    }
+  })
+
+  return { sendEmail, sendWhatsApp, overdue }
+}
+
+function buildDigestHTML(owners, digestByOwner, crmUrl, date) {
+  const STAGE_COLORS = {
+    'Prospected': '#64748b', 'Outreached': '#7c3aed', 'Connected': '#2563eb',
+    'Meeting Done': '#0891b2', 'Site Audit': '#0d9488', 'Proposal Sent': '#d97706',
+    'Negotiation': '#ea580c', 'Pilot': '#dc2626', 'Customer': '#16a34a'
+  }
+
+  function stageChip(stage) {
+    const color = STAGE_COLORS[stage] || '#64748b'
+    return `<span style="background:${color};color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">${stage}</span>`
+  }
+
+  function leadRow(lead) {
+    const primary = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
+    return `
+      <tr style="border-bottom:1px solid #f1f5f9">
+        <td style="padding:10px 8px;font-weight:600;font-size:13px">${lead.company}</td>
+        <td style="padding:10px 8px">${stageChip(lead.stage)}</td>
+        <td style="padding:10px 8px;font-size:12px;color:#64748b">${primary?.name || '—'}</td>
+        <td style="padding:10px 8px;font-size:11px;color:#94a3b8">${lead.category || ''}</td>
+      </tr>`
+  }
+
+  function section(title, emoji, leads, color) {
+    if (leads.length === 0) return ''
+    return `
+      <div style="margin-bottom:28px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <span style="font-size:18px">${emoji}</span>
+          <h3 style="margin:0;font-size:14px;font-weight:700;color:${color}">${title} <span style="font-weight:400;color:#94a3b8">(${leads.length})</span></h3>
+        </div>
+        <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden">
+          <thead>
+            <tr style="background:#f8fafc">
+              <th style="padding:8px;text-align:left;font-size:11px;color:#94a3b8;font-weight:600">COMPANY</th>
+              <th style="padding:8px;text-align:left;font-size:11px;color:#94a3b8;font-weight:600">STAGE</th>
+              <th style="padding:8px;text-align:left;font-size:11px;color:#94a3b8;font-weight:600">CONTACT</th>
+              <th style="padding:8px;text-align:left;font-size:11px;color:#94a3b8;font-weight:600">CATEGORY</th>
+            </tr>
+          </thead>
+          <tbody>${leads.map(leadRow).join('')}</tbody>
+        </table>
+      </div>`
+  }
+
+  const ownerBlocks = owners.map(owner => {
+    const d = digestByOwner[owner]
+    if (!d) return ''
+    const total = d.sendEmail.length + d.sendWhatsApp.length + d.overdue.length
+    if (total === 0) return `<div style="margin-bottom:32px"><h2 style="color:#0d9488;font-size:16px;margin-bottom:4px">📋 ${owner}'s Queue</h2><p style="color:#94a3b8;font-size:13px">All clear — nothing due today.</p></div>`
+    return `
+      <div style="margin-bottom:40px">
+        <h2 style="color:#0d9488;font-size:16px;margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid #0d9488">📋 ${owner}'s Queue — ${total} action${total !== 1 ? 's' : ''}</h2>
+        ${section('Send Email Follow-up', '📧', d.sendEmail, '#2563eb')}
+        ${section('Send WhatsApp', '💬', d.sendWhatsApp, '#16a34a')}
+        ${section('Overdue Next Actions', '🔴', d.overdue, '#dc2626')}
+      </div>`
+  }).join('')
+
+  return `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <div style="max-width:680px;margin:0 auto;padding:24px 16px">
+
+    <div style="background:#0a1628;border-radius:12px;padding:24px 28px;margin-bottom:24px">
+      <div style="color:#0d9488;font-size:11px;font-weight:700;letter-spacing:0.08em;margin-bottom:4px">THE ENERGY COMPANY</div>
+      <div style="color:#fff;font-size:20px;font-weight:700">BD Morning Brief</div>
+      <div style="color:rgba(255,255,255,0.4);font-size:13px;margin-top:4px">${date}</div>
+    </div>
+
+    <div style="background:#fff;border-radius:12px;padding:28px;border:1px solid #e2e8f0">
+      ${ownerBlocks}
+      <div style="text-align:center;padding-top:20px;border-top:1px solid #f1f5f9">
+        <a href="${crmUrl}" style="background:#0d9488;color:#fff;text-decoration:none;padding:10px 24px;border-radius:8px;font-size:13px;font-weight:600">Open CRM →</a>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:16px;color:#94a3b8;font-size:11px">
+      TEC BD CRM · Sent automatically each morning
+    </div>
+  </div>
+</body>
+</html>`
+}
+
+app.post('/api/send-digest', async (req, res) => {
+  try {
+    const gmailUser = process.env.GMAIL_USER
+    const gmailPass = process.env.GMAIL_PASS
+    const crmUrl = process.env.CRM_URL || 'https://tec-crm.onrender.com'
+    const recipientsRaw = process.env.DIGEST_RECIPIENTS || gmailUser
+
+    if (!gmailUser || !gmailPass) {
+      return res.status(500).json({ error: 'GMAIL_USER and GMAIL_PASS env vars not set' })
+    }
+
+    const db = readDB()
+    const { settings, leads } = db
+
+    // Build digest per owner
+    const owners = settings.owners || []
+    const digestByOwner = {}
+    owners.forEach(owner => {
+      const ownerLeads = leads.filter(l => l.owner === owner)
+      digestByOwner[owner] = computeDigest(ownerLeads, settings)
+    })
+
+    const date = new Date().toLocaleDateString('en-IN', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+      timeZone: 'Asia/Kolkata'
+    })
+
+    const html = buildDigestHTML(owners, digestByOwner, crmUrl, date)
+
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: { user: gmailUser, pass: gmailPass }
+    })
+
+    const recipients = recipientsRaw.split(',').map(r => r.trim()).filter(Boolean)
+
+    await transporter.sendMail({
+      from: `"TEC BD CRM" <${gmailUser}>`,
+      to: recipients.join(', '),
+      subject: `BD Morning Brief — ${date}`,
+      html
+    })
+
+    console.log(`Digest sent to ${recipients.join(', ')}`)
+    res.json({ success: true, sentTo: recipients })
+  } catch (err) {
+    console.error('Digest error:', err)
+    res.status(500).json({ error: err.message })
+  }
 })
 
 // ── SPA fallback ──────────────────────────────────────────────────────────────

@@ -20,6 +20,14 @@ function stageChip(stage) {
   return { fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 20, background: bg, color, display: 'inline-block', whiteSpace: 'nowrap' }
 }
 
+function fmtValue(v) {
+  if (!v || isNaN(v)) return null
+  const n = Number(v)
+  if (n >= 10000000) return `₹${(n/10000000).toFixed(1)}Cr`
+  if (n >= 100000) return `₹${(n/100000).toFixed(1)}L`
+  return `₹${n.toLocaleString('en-IN')}`
+}
+
 function daysSince(dateStr) {
   if (!dateStr) return null
   return Math.floor((Date.now() - new Date(dateStr)) / (1000 * 60 * 60 * 24))
@@ -109,6 +117,7 @@ export default function LeadsTable() {
                 ['stage', 'Stage'],
                 ['owner', 'Owner'],
                 ['updatedAt', 'Last Updated'],
+                ['dealValue', 'Deal Value'],
               ].map(([col, label]) => (
                 <th key={col} onClick={() => toggleSort(col)} style={th}>{label}{sortIcon(col)}</th>
               ))}
@@ -147,6 +156,11 @@ export default function LeadsTable() {
                     </div>
                   </td>
                   <td style={td}>{lead.owner}</td>
+                  <td style={td}>
+                    {fmtValue(lead.dealValue)
+                      ? <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--deep)' }}>{fmtValue(lead.dealValue)}</span>
+                      : <span style={{ color: 'var(--muted)', fontSize: 11 }}>—</span>}
+                  </td>
                   <td style={td}>
                     <span style={{ color: d > 7 ? 'var(--red)' : 'var(--muted)', fontSize: 12 }}>{d}d ago</span>
                   </td>

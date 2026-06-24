@@ -18,6 +18,19 @@ const ACT_ICONS = {
   'Meeting': '🤝', 'Site Audit': '🔍', 'Proposal': '📄', 'Follow-up': '🔁', 'Internal Note': '📝'
 }
 
+const STAGE_PROB = {
+  'Prospected': 5, 'Outreached': 10, 'Connected': 20, 'Meeting Done': 30,
+  'Site Audit': 40, 'Proposal Sent': 50, 'Negotiation': 70, 'Pilot': 85, 'Customer': 100
+}
+
+function fmtValue(v) {
+  if (!v || isNaN(v)) return '—'
+  const n = Number(v)
+  if (n >= 10000000) return `₹${(n/10000000).toFixed(1)}Cr`
+  if (n >= 100000) return `₹${(n/100000).toFixed(1)}L`
+  return `₹${n.toLocaleString('en-IN')}`
+}
+
 function fmtDate(d) {
   return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 }
@@ -50,6 +63,7 @@ export default function LeadDetail({ leadId, onBack }) {
       company: data.company, website: data.website, industry: data.industry,
       size: data.size, category: data.category, product: data.product,
       owner: data.owner, priority: data.priority, notes: data.notes,
+      dealValue: data.dealValue || '',
       nextAction: data.nextAction, nextActionDue: data.nextActionDue ? data.nextActionDue.slice(0,10) : ''
     })
   }
@@ -192,6 +206,7 @@ export default function LeadDetail({ leadId, onBack }) {
               <EditField label="Product" value={form.product} onChange={v => setForm(f=>({...f, product:v}))} />
               <EditField label="Owner" type="select" value={form.owner} onChange={v => setForm(f=>({...f, owner:v}))} options={settings?.owners} />
               <EditField label="Priority" type="select" value={form.priority} onChange={v => setForm(f=>({...f, priority:v}))} options={['low','medium','high']} />
+              <EditField label="Deal Value (₹)" type="number" value={form.dealValue} onChange={v => setForm(f=>({...f, dealValue:v}))} />
               <EditField label="Next Action" value={form.nextAction} onChange={v => setForm(f=>({...f, nextAction:v}))} />
               <EditField label="Due Date" type="date" value={form.nextActionDue} onChange={v => setForm(f=>({...f, nextActionDue:v}))} />
               <EditField label="Notes" type="textarea" value={form.notes} onChange={v => setForm(f=>({...f, notes:v}))} />
@@ -205,6 +220,15 @@ export default function LeadDetail({ leadId, onBack }) {
               <InfoRow label="Owner" value={lead.owner} />
               <InfoRow label="Priority" value={lead.priority?.toUpperCase()} />
               <InfoRow label="Source" value={lead.source} />
+              {lead.dealValue ? (
+                <div style={{ marginBottom: 10 }}>
+                  <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>Deal Value</div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--deep)' }}>{fmtValue(lead.dealValue)}</div>
+                  <div style={{ fontSize: 11, color: 'var(--muted)' }}>
+                    {STAGE_PROB[lead.stage] || 0}% probability → weighted {fmtValue(lead.dealValue * (STAGE_PROB[lead.stage] || 0) / 100)}
+                  </div>
+                </div>
+              ) : <InfoRow label="Deal Value" value="—" />}
               {lead.website && <InfoRow label="Website" value={<a href={`https://${lead.website}`} target="_blank" style={{ color: 'var(--teal)' }}>{lead.website}</a>} />}
               <InfoRow label="Added" value={fmtDate(lead.createdAt)} />
               <InfoRow label="Updated" value={fmtDate(lead.updatedAt)} />
@@ -442,7 +466,7 @@ function EditField({ label, value, onChange, type = 'text', options }) {
         ? <select style={inp} value={value || ''} onChange={e => onChange(e.target.value)}>
             {options?.map(o => <option key={o}>{o}</option>)}
           </select>
-        : <input type={type} style={inp} value={value || ''} onChange={e => onChange(e.target.value)} />
+        : <input type={type} min={type === 'number' ? 0 : undefined} style={inp} value={value || ''} onChange={e => onChange(e.target.value)} />
       }
     </div>
   )

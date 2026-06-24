@@ -10,6 +10,7 @@ export default function AddLeadModal({ onClose }) {
     stage: settings?.stages[0] || 'Prospected',
     owner: owner,
     priority: 'medium',
+    dealValue: '',
     notes: '',
     nextAction: '',
     nextActionDue: '',
@@ -85,6 +86,9 @@ export default function AddLeadModal({ onClose }) {
               <select style={inp} value={form.owner} onChange={e => set('owner', e.target.value)}>
                 {settings?.owners.map(o => <option key={o}>{o}</option>)}
               </select>
+            </Field>
+            <Field label="Deal Value (₹)">
+              <input style={inp} type="number" min="0" value={form.dealValue} onChange={e => set('dealValue', e.target.value)} placeholder="e.g. 2500000" />
             </Field>
           </div>
 
