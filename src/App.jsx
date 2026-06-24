@@ -25,7 +25,7 @@ const styles = {
     flexDirection: 'column', flexShrink: 0
   },
   logo: {
-    padding: '20px 20px 16px', borderBottom: '1px solid rgba(255,255,255,0.08)'
+    padding: '18px 18px 14px', borderBottom: '1px solid rgba(255,255,255,0.08)'
   },
   logoText: { color: 'var(--white)', fontWeight: 700, fontSize: 15, letterSpacing: '-0.01em' },
   logoSub: { color: 'rgba(255,255,255,0.4)', fontSize: 11, marginTop: 2 },
@@ -110,9 +110,13 @@ export default function App() {
       <div style={styles.app}>
         <aside style={styles.sidebar} className="tec-sidebar">
           <div style={styles.logo} className="tec-sidebar-logo">
-            <div style={styles.logoText}>TEC BD CRM</div>
-            <div style={styles.logoSub}>The Energy Company</div>
-            <button onClick={() => setShowSearch(true)} style={{ marginTop: 10, width: '100%', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 7, padding: '6px 10px', color: 'rgba(255,255,255,0.45)', fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <img
+              src="/tec-logo.svg"
+              alt="The Energy Company"
+              style={{ width: '100%', maxWidth: 160, display: 'block', marginBottom: 10 }}
+            />
+            <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.35)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 10 }}>BD Pipeline</div>
+            <button onClick={() => setShowSearch(true)} style={{ width: '100%', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 7, padding: '6px 10px', color: 'rgba(255,255,255,0.45)', fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
               🔍 <span style={{ flex: 1, textAlign: 'left' }}>Search</span>
               <kbd style={{ fontSize: 10, opacity: 0.5, background: 'rgba(255,255,255,0.08)', padding: '1px 5px', borderRadius: 3, border: '1px solid rgba(255,255,255,0.15)' }}>⌘K</kbd>
             </button>
