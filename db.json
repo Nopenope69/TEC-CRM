@@ -35,7 +35,44 @@
     "cadence": {
       "emailFollowUpDays": 3,
       "whatsappFollowUpDays": 3
-    }
+    },
+    "templates": [
+      {
+        "id": "t-001",
+        "name": "Initial Outreach",
+        "type": "Email",
+        "subject": "Energy Storage Solutions for {{company}}",
+        "body": "Hi {{contact_name}},\n\nI'm Vishvender from The Energy Company. We help companies like {{company}} reduce energy costs and improve operational uptime through customised battery energy storage systems.\n\nGiven your operations, I think there's a strong fit — would you be open to a 20-minute call this week to explore?\n\nBest,\nVishvender\nThe Energy Company"
+      },
+      {
+        "id": "t-002",
+        "name": "Day 3 Follow-up",
+        "type": "Email",
+        "subject": "Following up — The Energy Company",
+        "body": "Hi {{contact_name}},\n\nJust following up on my earlier note about energy storage for {{company}}. Happy to keep this brief — even a quick 15-minute call would help me understand if there's a fit.\n\nWould either of these work?\n- [Date/Time 1]\n- [Date/Time 2]\n\nBest,\nVishvender"
+      },
+      {
+        "id": "t-003",
+        "name": "Post-Meeting Follow-up",
+        "type": "Email",
+        "subject": "Great speaking with you — next steps",
+        "body": "Hi {{contact_name}},\n\nThank you for the time today — really insightful conversation about {{company}}'s setup.\n\nAs discussed, I'll put together a preliminary proposal covering [scope]. You can expect it by [date].\n\nIn the meantime, feel free to reach out with any questions.\n\nBest,\nVishvender\nThe Energy Company"
+      },
+      {
+        "id": "t-004",
+        "name": "WhatsApp First Touch",
+        "type": "WhatsApp",
+        "subject": "",
+        "body": "Hi {{contact_name}}, this is Vishvender from The Energy Company. I sent you an email about energy storage solutions for {{company}} — just wanted to make sure it didn't get buried. Would love 15 minutes whenever you have a moment. 🙏"
+      },
+      {
+        "id": "t-005",
+        "name": "WhatsApp Follow-up",
+        "type": "WhatsApp",
+        "subject": "",
+        "body": "Hi {{contact_name}}, following up from The Energy Company. Just wanted to check if you had a chance to look at my earlier note on energy storage for {{company}}. Happy to answer any questions or set up a quick call at your convenience."
+      }
+    ]
   },
   "leads": [
     {

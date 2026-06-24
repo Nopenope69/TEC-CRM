@@ -44,7 +44,7 @@ export default function LeadDetail({ leadId, onBack }) {
   const [tab, setTab] = useState('activity')
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({})
-  const [actForm, setActForm] = useState({ type: 'Email', note: '', contactId: '', date: new Date().toISOString().slice(0,16) })
+  const [actForm, setActForm] = useState({ type: 'Email', note: '', subject: '', contactId: '', date: new Date().toISOString().slice(0,16) })
   const [showActForm, setShowActForm] = useState(false)
   const [showAddContact, setShowAddContact] = useState(false)
   const [contactForm, setContactForm] = useState({ name:'', title:'', email:'', phone:'', whatsapp:'', linkedin:'', isPrimary: false })
@@ -96,13 +96,41 @@ export default function LeadDetail({ leadId, onBack }) {
     refresh()
   }
 
+  function applyTemplate(t) {
+    if (!t) return
+    const contact = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
+    const vars = {
+      '{{contact_name}}': contact?.name || 'there',
+      '{{company}}': lead.company || '',
+      '{{owner}}': currentOwner || 'Vishvender'
+    }
+    const filled = (str) => str.replace(/\{\{[^}]+\}\}/g, m => vars[m] || m)
+    setActForm(f => ({ ...f, note: filled(t.body), subject: filled(t.subject || '') }))
+  }
+
+  function buildEmailLink() {
+    const contact = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
+    if (!contact?.email) return null
+    const subject = encodeURIComponent(actForm.subject || '')
+    const body = encodeURIComponent(actForm.note || '')
+    return `mailto:${contact.email}?subject=${subject}&body=${body}`
+  }
+
+  function buildWhatsAppLink() {
+    const contact = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
+    if (!contact?.whatsapp && !contact?.phone) return null
+    const num = (contact.whatsapp || contact.phone).replace(/[^0-9]/g, '')
+    const text = encodeURIComponent(actForm.note || '')
+    return `https://wa.me/${num}?text=${text}`
+  }
+
   async function logActivity() {
     if (!actForm.note.trim()) return
     await fetch(`/api/leads/${lead.id}/activities`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...actForm, owner: currentOwner, date: new Date(actForm.date).toISOString() })
     })
-    setActForm({ type: 'Email', note: '', contactId: '', date: new Date().toISOString().slice(0,16) })
+    setActForm({ type: 'Email', note: '', subject: '', contactId: '', date: new Date().toISOString().slice(0,16) })
     setShowActForm(false)
     load()
   }
@@ -295,13 +323,60 @@ export default function LeadDetail({ leadId, onBack }) {
                         <input type="datetime-local" style={inp} value={actForm.date} onChange={e => setActForm(f=>({...f, date:e.target.value}))} />
                       </div>
                     </div>
+
+                    {/* Template picker — shows for Email and WhatsApp */}
+                    {(() => {
+                      const emailTypes = ['Email', 'Cold Email', 'Follow-up Email']
+                      const waTypes = ['WhatsApp', 'Follow-up']
+                      const isEmail = emailTypes.includes(actForm.type)
+                      const isWA = waTypes.includes(actForm.type)
+                      const relevantTemplates = (settings?.templates || []).filter(t =>
+                        (isEmail && t.type === 'Email') || (isWA && t.type === 'WhatsApp')
+                      )
+                      if (!relevantTemplates.length) return null
+                      return (
+                        <div style={{ marginBottom: 10, display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <label style={{ ...labelStyle, margin: 0, whiteSpace: 'nowrap' }}>Use Template</label>
+                          <select style={{ ...inp, flex: 1 }} defaultValue="" onChange={e => {
+                            const t = relevantTemplates.find(t => t.id === e.target.value)
+                            if (t) applyTemplate(t)
+                            e.target.value = ''
+                          }}>
+                            <option value="" disabled>Pick a template...</option>
+                            {relevantTemplates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                          </select>
+                        </div>
+                      )
+                    })()}
+
+                    {/* Subject line — email only */}
+                    {['Email', 'Cold Email', 'Follow-up Email'].includes(actForm.type) && (
+                      <div style={{ marginBottom: 10 }}>
+                        <label style={labelStyle}>Subject</label>
+                        <input style={inp} value={actForm.subject || ''} onChange={e => setActForm(f=>({...f, subject:e.target.value}))} placeholder="Email subject line..." />
+                      </div>
+                    )}
+
                     <div style={{ marginBottom: 10 }}>
-                      <label style={labelStyle}>Notes</label>
-                      <textarea style={{ ...inp, height: 72, resize: 'vertical' }} value={actForm.note} onChange={e => setActForm(f=>({...f, note:e.target.value}))} placeholder="What happened? Key points from the conversation..." />
+                      <label style={labelStyle}>Body / Notes</label>
+                      <textarea style={{ ...inp, height: 120, resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.6 }} value={actForm.note} onChange={e => setActForm(f=>({...f, note:e.target.value}))} placeholder="Write your message or paste notes from the call..." />
                     </div>
-                    <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                      {/* Action buttons */}
+                      {['Email', 'Cold Email', 'Follow-up Email'].includes(actForm.type) && buildEmailLink() && (
+                        <a href={buildEmailLink()} target="_blank" style={{ ...btnSec, textDecoration: 'none', fontSize: 12, padding: '6px 12px', color: '#1D4ED8', borderColor: '#BFDBFE', background: '#EFF6FF' }}>
+                          📧 Open in Email
+                        </a>
+                      )}
+                      {['WhatsApp', 'Follow-up'].includes(actForm.type) && buildWhatsAppLink() && (
+                        <a href={buildWhatsAppLink()} target="_blank" style={{ ...btnSec, textDecoration: 'none', fontSize: 12, padding: '6px 12px', color: '#15803D', borderColor: '#BBF7D0', background: '#F0FDF4' }}>
+                          💬 Open WhatsApp
+                        </a>
+                      )}
+                      <div style={{ flex: 1 }} />
                       <button onClick={() => setShowActForm(false)} style={btnSec}>Cancel</button>
-                      <button onClick={logActivity} style={btnPrimary}>Log</button>
+                      <button onClick={logActivity} style={btnPrimary}>Log Activity</button>
                     </div>
                   </div>
                 )}
