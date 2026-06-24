@@ -4,6 +4,7 @@ import PipelineView from './components/PipelineView.jsx'
 import LeadsTable from './components/LeadsTable.jsx'
 import LeadDetail from './components/LeadDetail.jsx'
 import SettingsView from './components/SettingsView.jsx'
+import AnalyticsView from './components/AnalyticsView.jsx'
 import IntakeForm from './components/IntakeForm.jsx'
 
 export const AppContext = createContext(null)
@@ -12,6 +13,7 @@ const NAV = [
   { id: 'today', label: 'Today', icon: '⚡' },
   { id: 'pipeline', label: 'Pipeline', icon: '📊' },
   { id: 'leads', label: 'All Leads', icon: '📋' },
+  { id: 'analytics', label: 'Analytics', icon: '📈' },
   { id: 'settings', label: 'Settings', icon: '⚙️' },
 ]
 
@@ -127,6 +129,7 @@ export default function App() {
           {view === 'pipeline' && <PipelineView />}
           {view === 'leads' && <LeadsTable />}
           {view === 'detail' && <LeadDetail leadId={selectedLeadId} onBack={goBack} />}
+          {view === 'analytics' && <AnalyticsView />}
           {view === 'settings' && <SettingsView />}
         </main>
       </div>

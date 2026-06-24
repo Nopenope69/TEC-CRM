@@ -1,0 +1,264 @@
+import { useContext, useMemo, useState } from 'react'
+import { AppContext } from '../App.jsx'
+
+const STAGES = ['Prospected','Outreached','Connected','Meeting Done','Site Audit','Proposal Sent','Negotiation','Pilot','Customer']
+const STAGE_PROB = { 'Prospected':5,'Outreached':10,'Connected':20,'Meeting Done':30,'Site Audit':40,'Proposal Sent':50,'Negotiation':70,'Pilot':85,'Customer':100 }
+const STAGE_COLORS = ['#9CA3AF','#3B82F6','#8B5CF6','#0D9488','#D97706','#EA580C','#DC2626','#16A34A','#166534']
+const CAT_COLORS = { ESS:'#0D9488', Mobility:'#3B82F6', MHE:'#D97706', VPP:'#8B5CF6' }
+
+function fmtValue(v) {
+  if (!v || isNaN(v) || v === 0) return '—'
+  const n = Number(v)
+  if (n >= 10000000) return `₹${(n/10000000).toFixed(1)}Cr`
+  if (n >= 100000) return `₹${(n/100000).toFixed(1)}L`
+  return `₹${n.toLocaleString('en-IN')}`
+}
+
+function avgDaysInStage(leads, stage) {
+  const relevant = leads.filter(l => {
+    const h = l.stageHistory || []
+    return h.some(s => s.stage === stage)
+  })
+  if (!relevant.length) return 0
+  const durations = relevant.map(l => {
+    const h = l.stageHistory || []
+    const entry = h.find(s => s.stage === stage)
+    if (!entry) return 0
+    const idx = h.indexOf(entry)
+    const exitDate = h[idx + 1] ? new Date(h[idx + 1].movedAt) : new Date()
+    return (exitDate - new Date(entry.movedAt)) / (1000 * 60 * 60 * 24)
+  })
+  return Math.round(durations.reduce((a, b) => a + b, 0) / durations.length)
+}
+
+// Simple horizontal bar
+function HBar({ label, value, max, color, suffix = '', sublabel = '' }) {
+  const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0
+  return (
+    <div style={{ marginBottom: 10 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+        <span style={{ fontSize: 12, color: 'var(--mid)', fontWeight: 500 }}>{label}</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--deep)' }}>{value}{suffix}</span>
+      </div>
+      <div style={{ height: 8, background: 'var(--border)', borderRadius: 4, overflow: 'hidden' }}>
+        <div style={{ height: '100%', width: `${pct}%`, background: color, borderRadius: 4, transition: 'width 0.4s ease' }} />
+      </div>
+      {sublabel && <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{sublabel}</div>}
+    </div>
+  )
+}
+
+function KpiCard({ label, value, sub, color = 'var(--teal)' }) {
+  return (
+    <div style={{ background: 'var(--white)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 20px', flex: 1, minWidth: 130 }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 6 }}>{label}</div>
+      <div style={{ fontSize: 22, fontWeight: 800, color, marginBottom: 3 }}>{value}</div>
+      {sub && <div style={{ fontSize: 11, color: 'var(--muted)' }}>{sub}</div>}
+    </div>
+  )
+}
+
+function Card({ title, children, style = {} }) {
+  return (
+    <div style={{ background: 'var(--white)', border: '1px solid var(--border)', borderRadius: 10, padding: '18px 20px', ...style }}>
+      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--deep)', marginBottom: 16 }}>{title}</div>
+      {children}
+    </div>
+  )
+}
+
+export default function AnalyticsView() {
+  const { leads, settings } = useContext(AppContext)
+  const [period, setPeriod] = useState(30)
+
+  const stats = useMemo(() => {
+    const now = new Date()
+    const cutoff = new Date(now - period * 24 * 60 * 60 * 1000)
+
+    const totalLeads = leads.length
+    const customers = leads.filter(l => l.stage === 'Customer')
+    const winRate = totalLeads > 0 ? Math.round((customers.length / totalLeads) * 100) : 0
+
+    const leadsWithValue = leads.filter(l => l.dealValue && !isNaN(l.dealValue))
+    const totalPipeline = leadsWithValue.reduce((s, l) => s + Number(l.dealValue), 0)
+    const weightedPipeline = leadsWithValue.reduce((s, l) => s + Number(l.dealValue) * (STAGE_PROB[l.stage] || 0) / 100, 0)
+
+    // Stage funnel
+    const funnel = STAGES.map((stage, i) => ({
+      stage,
+      count: leads.filter(l => l.stage === stage).length,
+      value: leads.filter(l => l.stage === stage).reduce((s, l) => s + Number(l.dealValue || 0), 0),
+      color: STAGE_COLORS[i]
+    }))
+
+    // Stage velocity
+    const velocity = STAGES.map((stage, i) => ({
+      stage,
+      avgDays: avgDaysInStage(leads, stage),
+      color: STAGE_COLORS[i]
+    }))
+
+    // Activities in period
+    const allActivities = []
+    leads.forEach(l => l.activities?.forEach(a => {
+      if (new Date(a.date) >= cutoff) allActivities.push({ ...a, company: l.company, owner: l.owner })
+    }))
+
+    const byType = {}
+    allActivities.forEach(a => { byType[a.type] = (byType[a.type] || 0) + 1 })
+    const actByType = Object.entries(byType).sort((a, b) => b[1] - a[1])
+
+    // Owner breakdown
+    const owners = settings?.owners || []
+    const ownerStats = owners.map(owner => {
+      const ownerLeads = leads.filter(l => l.owner === owner)
+      const ownerActs = allActivities.filter(a => a.owner === owner)
+      const pipeline = ownerLeads.filter(l => l.dealValue).reduce((s, l) => s + Number(l.dealValue), 0)
+      return { owner, leads: ownerLeads.length, activities: ownerActs.length, pipeline }
+    })
+
+    // Category breakdown
+    const categories = settings?.categories || []
+    const catStats = categories.map(cat => {
+      const catLeads = leads.filter(l => l.category === cat)
+      const pipeline = catLeads.filter(l => l.dealValue).reduce((s, l) => s + Number(l.dealValue), 0)
+      const customers = catLeads.filter(l => l.stage === 'Customer').length
+      return { cat, leads: catLeads.length, pipeline, customers }
+    })
+
+    // New leads per week (last 8 weeks)
+    const weeks = Array.from({ length: 8 }, (_, i) => {
+      const end = new Date(now - i * 7 * 24 * 60 * 60 * 1000)
+      const start = new Date(now - (i + 1) * 7 * 24 * 60 * 60 * 1000)
+      const count = leads.filter(l => {
+        const d = new Date(l.createdAt)
+        return d >= start && d < end
+      }).length
+      const label = `W-${i === 0 ? 'now' : i}`
+      return { label, count, start, end }
+    }).reverse()
+
+    return { totalLeads, winRate, totalPipeline, weightedPipeline, funnel, velocity, actByType, ownerStats, catStats, weeks, allActivities }
+  }, [leads, settings, period])
+
+  const maxFunnel = Math.max(...stats.funnel.map(f => f.count), 1)
+  const maxVelocity = Math.max(...stats.velocity.map(v => v.avgDays), 1)
+  const maxActType = Math.max(...stats.actByType.map(a => a[1]), 1)
+  const maxWeek = Math.max(...stats.weeks.map(w => w.count), 1)
+
+  return (
+    <div style={{ flex: 1, overflow: 'auto', padding: '24px 28px', background: 'var(--surface)' }}>
+      {/* Header */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+        <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--deep)' }}>Analytics</h2>
+        <div style={{ display: 'flex', gap: 6 }}>
+          {[7, 30, 90].map(d => (
+            <button key={d} onClick={() => setPeriod(d)} style={{
+              padding: '5px 12px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 12,
+              fontWeight: 600, cursor: 'pointer',
+              background: period === d ? 'var(--teal)' : 'var(--white)',
+              color: period === d ? 'var(--white)' : 'var(--mid)'
+            }}>Last {d}d</button>
+          ))}
+        </div>
+      </div>
+
+      {/* KPI row */}
+      <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
+        <KpiCard label="Total Leads" value={stats.totalLeads} sub={`${leads.filter(l => l.stage === 'Customer').length} customers`} />
+        <KpiCard label="Total Pipeline" value={fmtValue(stats.totalPipeline)} sub="Leads with deal value" color="var(--deep)" />
+        <KpiCard label="Weighted Pipeline" value={fmtValue(stats.weightedPipeline)} sub="Value × stage probability" color="#0D9488" />
+        <KpiCard label="Win Rate" value={`${stats.winRate}%`} sub="Leads reached Customer" color={stats.winRate > 10 ? '#16A34A' : '#EA580C'} />
+        <KpiCard label="Activities" value={stats.allActivities.length} sub={`Last ${period} days`} color="#7C3AED" />
+      </div>
+
+      {/* Row 2: Funnel + Activity by type */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+        <Card title="Pipeline Funnel">
+          {stats.funnel.map(f => (
+            <HBar key={f.stage} label={f.stage} value={f.count} max={maxFunnel} color={f.color}
+              sublabel={f.value > 0 ? fmtValue(f.value) : undefined} />
+          ))}
+        </Card>
+
+        <Card title={`Activity by Type — last ${period}d`}>
+          {stats.actByType.length === 0
+            ? <div style={{ color: 'var(--muted)', fontSize: 13 }}>No activities in this period.</div>
+            : stats.actByType.map(([type, count]) => (
+              <HBar key={type} label={type} value={count} max={maxActType} color="#7C3AED" />
+            ))
+          }
+        </Card>
+      </div>
+
+      {/* Row 3: Stage velocity + Owner comparison */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+        <Card title="Stage Velocity — avg days per stage">
+          <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 12 }}>How long leads typically spend in each stage before moving forward.</div>
+          {stats.velocity.map(v => (
+            <HBar key={v.stage} label={v.stage} value={v.avgDays} max={maxVelocity} color={v.avgDays > 30 ? '#DC2626' : v.avgDays > 14 ? '#D97706' : '#0D9488'} suffix=" days" />
+          ))}
+        </Card>
+
+        <Card title="Owner Comparison">
+          {stats.ownerStats.map((o, i) => (
+            <div key={o.owner} style={{ marginBottom: 16, paddingBottom: 16, borderBottom: i < stats.ownerStats.length - 1 ? '1px solid var(--border)' : 'none' }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--deep)', marginBottom: 10 }}>{o.owner}</div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
+                <div style={{ background: 'var(--surface)', borderRadius: 8, padding: '10px 12px', textAlign: 'center' }}>
+                  <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--teal)' }}>{o.leads}</div>
+                  <div style={{ fontSize: 11, color: 'var(--muted)' }}>Leads</div>
+                </div>
+                <div style={{ background: 'var(--surface)', borderRadius: 8, padding: '10px 12px', textAlign: 'center' }}>
+                  <div style={{ fontSize: 20, fontWeight: 800, color: '#7C3AED' }}>{o.activities}</div>
+                  <div style={{ fontSize: 11, color: 'var(--muted)' }}>Activities</div>
+                </div>
+                <div style={{ background: 'var(--surface)', borderRadius: 8, padding: '10px 12px', textAlign: 'center' }}>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: '#D97706' }}>{fmtValue(o.pipeline)}</div>
+                  <div style={{ fontSize: 11, color: 'var(--muted)' }}>Pipeline</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </Card>
+      </div>
+
+      {/* Row 4: Category breakdown + New leads trend */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        <Card title="Category Breakdown">
+          {stats.catStats.map(c => (
+            <div key={c.cat} style={{ marginBottom: 14, paddingBottom: 14, borderBottom: '1px solid var(--border)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <span style={{ width: 10, height: 10, borderRadius: '50%', background: CAT_COLORS[c.cat] || 'var(--teal)', display: 'inline-block', flexShrink: 0 }} />
+                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--deep)', flex: 1 }}>{c.cat}</span>
+                <span style={{ fontSize: 12, color: 'var(--muted)' }}>{c.leads} leads · {c.customers} customers</span>
+              </div>
+              <div style={{ height: 6, background: 'var(--border)', borderRadius: 3, overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${(c.leads / stats.totalLeads) * 100}%`, background: CAT_COLORS[c.cat] || 'var(--teal)', borderRadius: 3 }} />
+              </div>
+              {c.pipeline > 0 && <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>{fmtValue(c.pipeline)} pipeline value</div>}
+            </div>
+          ))}
+        </Card>
+
+        <Card title="New Leads — weekly trend">
+          <div style={{ display: 'flex', align: 'flex-end', gap: 6, height: 140, alignItems: 'flex-end', justifyContent: 'space-around', padding: '0 4px', marginBottom: 8 }}>
+            {stats.weeks.map((w, i) => {
+              const h = maxWeek > 0 ? Math.max((w.count / maxWeek) * 120, w.count > 0 ? 8 : 2) : 2
+              return (
+                <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, gap: 4 }}>
+                  {w.count > 0 && <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--deep)' }}>{w.count}</span>}
+                  <div style={{ width: '100%', maxWidth: 32, height: h, background: i === stats.weeks.length - 1 ? 'var(--teal)' : '#BFDBFE', borderRadius: '3px 3px 0 0', transition: 'height 0.3s ease' }} />
+                  <span style={{ fontSize: 9, color: 'var(--muted)', textAlign: 'center' }}>{w.label}</span>
+                </div>
+              )
+            })}
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--muted)', textAlign: 'center' }}>
+            {stats.weeks[stats.weeks.length - 1]?.count || 0} new leads this week
+          </div>
+        </Card>
+      </div>
+    </div>
+  )
+}
