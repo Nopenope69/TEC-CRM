@@ -1,0 +1,135 @@
+import { useState, useEffect, createContext, useContext } from 'react'
+import TodayView from './components/TodayView.jsx'
+import PipelineView from './components/PipelineView.jsx'
+import LeadsTable from './components/LeadsTable.jsx'
+import LeadDetail from './components/LeadDetail.jsx'
+import SettingsView from './components/SettingsView.jsx'
+import IntakeForm from './components/IntakeForm.jsx'
+
+export const AppContext = createContext(null)
+
+const NAV = [
+  { id: 'today', label: 'Today', icon: '⚡' },
+  { id: 'pipeline', label: 'Pipeline', icon: '📊' },
+  { id: 'leads', label: 'All Leads', icon: '📋' },
+  { id: 'settings', label: 'Settings', icon: '⚙️' },
+]
+
+const styles = {
+  app: { display: 'flex', height: '100vh', overflow: 'hidden' },
+  sidebar: {
+    width: 220, background: 'var(--deep)', display: 'flex',
+    flexDirection: 'column', flexShrink: 0
+  },
+  logo: {
+    padding: '20px 20px 16px', borderBottom: '1px solid rgba(255,255,255,0.08)'
+  },
+  logoText: { color: 'var(--white)', fontWeight: 700, fontSize: 15, letterSpacing: '-0.01em' },
+  logoSub: { color: 'rgba(255,255,255,0.4)', fontSize: 11, marginTop: 2 },
+  nav: { flex: 1, padding: '12px 0' },
+  navItem: (active) => ({
+    display: 'flex', alignItems: 'center', gap: 10,
+    padding: '10px 20px', cursor: 'pointer', fontSize: 13.5,
+    color: active ? 'var(--white)' : 'rgba(255,255,255,0.5)',
+    background: active ? 'rgba(13,148,136,0.25)' : 'transparent',
+    borderLeft: active ? '3px solid var(--teal-mid)' : '3px solid transparent',
+    transition: 'all 0.15s', fontWeight: active ? 600 : 400,
+    userSelect: 'none'
+  }),
+  ownerBar: {
+    padding: '16px 20px', borderTop: '1px solid rgba(255,255,255,0.08)'
+  },
+  ownerLabel: { color: 'rgba(255,255,255,0.4)', fontSize: 11, marginBottom: 8 },
+  ownerBtns: { display: 'flex', gap: 6 },
+  ownerBtn: (active) => ({
+    flex: 1, padding: '6px 0', borderRadius: 6, border: 'none', fontSize: 12,
+    fontWeight: 600, cursor: 'pointer',
+    background: active ? 'var(--teal)' : 'rgba(255,255,255,0.08)',
+    color: active ? 'var(--white)' : 'rgba(255,255,255,0.5)',
+    transition: 'all 0.15s'
+  }),
+  main: { flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column' }
+}
+
+export default function App() {
+  const isIntake = window.location.pathname === '/intake'
+  if (isIntake) return <IntakeForm />
+
+  const [view, setView] = useState('today')
+  const [selectedLeadId, setSelectedLeadId] = useState(null)
+  const [owner, setOwner] = useState('Vishvender')
+  const [leads, setLeads] = useState([])
+  const [settings, setSettings] = useState(null)
+  const [refreshTick, setRefreshTick] = useState(0)
+
+  const refresh = () => setRefreshTick(t => t + 1)
+
+  useEffect(() => {
+    fetch('/api/settings').then(r => r.json()).then(setSettings)
+  }, [refreshTick])
+
+  useEffect(() => {
+    fetch('/api/leads').then(r => r.json()).then(setLeads)
+  }, [refreshTick])
+
+  function openLead(id) {
+    setSelectedLeadId(id)
+    setView('detail')
+  }
+
+  function goBack() {
+    setSelectedLeadId(null)
+    setView('leads')
+  }
+
+  const ctx = { leads, settings, owner, setOwner, refresh, openLead }
+
+  if (!settings) return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', color: 'var(--muted)', fontSize: 14 }}>
+      Loading TEC CRM...
+    </div>
+  )
+
+  return (
+    <AppContext.Provider value={ctx}>
+      <div style={styles.app}>
+        <aside style={styles.sidebar}>
+          <div style={styles.logo}>
+            <div style={styles.logoText}>TEC BD CRM</div>
+            <div style={styles.logoSub}>The Energy Company</div>
+          </div>
+          <nav style={styles.nav}>
+            {NAV.map(n => (
+              <div
+                key={n.id}
+                style={styles.navItem(view === n.id || (n.id === 'leads' && view === 'detail'))}
+                onClick={() => { setView(n.id); setSelectedLeadId(null) }}
+              >
+                <span>{n.icon}</span>
+                <span>{n.label}</span>
+              </div>
+            ))}
+          </nav>
+          <div style={styles.ownerBar}>
+            <div style={styles.ownerLabel}>VIEW AS</div>
+            <div style={styles.ownerBtns}>
+              {settings.owners.map(o => (
+                <button key={o} style={styles.ownerBtn(owner === o)} onClick={() => setOwner(o)}>
+                  {o}
+                </button>
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        <main style={styles.main}>
+          {view === 'today' && <TodayView />}
+          {view === 'pipeline' && <PipelineView />}
+          {view === 'leads' && <LeadsTable />}
+          {view === 'detail' && <LeadDetail leadId={selectedLeadId} onBack={goBack} />}
+          {view === 'settings' && <SettingsView />}
+        </main>
+      </div>
+    </AppContext.Provider>
+  )
+}

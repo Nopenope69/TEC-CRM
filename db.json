@@ -1,0 +1,4370 @@
+{
+  "settings": {
+    "stages": [
+      "Prospected",
+      "Outreached",
+      "Connected",
+      "Meeting Done",
+      "Site Audit",
+      "Proposal Sent",
+      "Negotiation",
+      "Pilot",
+      "Customer"
+    ],
+    "categories": [
+      "ESS",
+      "Mobility",
+      "MHE",
+      "VPP"
+    ],
+    "owners": [
+      "Rahul",
+      "Vishvender"
+    ],
+    "activityTypes": [
+      "Email",
+      "WhatsApp",
+      "Call",
+      "LinkedIn",
+      "Meeting",
+      "Site Audit",
+      "Proposal",
+      "Follow-up",
+      "Internal Note"
+    ],
+    "cadence": {
+      "emailFollowUpDays": 3,
+      "whatsappFollowUpDays": 3
+    }
+  },
+  "leads": [
+    {
+      "id": "lead-mqsc4mf4affn",
+      "company": "Maruti Suzuki",
+      "website": "",
+      "industry": "Automotive",
+      "size": "",
+      "category": "ESS",
+      "product": "Mobile Service Van Battery (FlexiPOD)",
+      "stage": "Customer",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Scale to 500 units FY26–27. ARR at scale ₹11 Cr. Market size 2000 vans - ₹44 Cr.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.845Z",
+      "updatedAt": "2026-06-24T17:16:14.845Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf4marn",
+          "stage": "Prospected",
+          "movedAt": "2026-04-29T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf48pgs",
+          "stage": "Outreached",
+          "movedAt": "2026-05-06T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4p58g",
+          "stage": "Connected",
+          "movedAt": "2026-05-13T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4z8as",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-20T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4qsop",
+          "stage": "Site Audit",
+          "movedAt": "2026-05-27T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf48zow",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-03T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4z38r",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-10T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4hoh8",
+          "stage": "Pilot",
+          "movedAt": "2026-06-17T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4f9bl",
+          "stage": "Customer",
+          "movedAt": "2026-06-24T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Increase battery size for 1st gen deployed products (1MWh visibility only by upgrading smaller units)",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf49dun",
+      "company": "Mahindra & Mahindra",
+      "website": "",
+      "industry": "Automotive",
+      "size": "",
+      "category": "ESS",
+      "product": "Mobile Service Van Battery (FlexiPOD)",
+      "stage": "Customer",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Scale to 500 units FY26–27. ARR at scale ₹9 Cr. Market size 1000 vans - ₹22 Cr.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.848Z",
+      "updatedAt": "2026-06-24T17:16:14.848Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf4jw8b",
+          "stage": "Prospected",
+          "movedAt": "2026-04-29T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4j5vz",
+          "stage": "Outreached",
+          "movedAt": "2026-05-06T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4x308",
+          "stage": "Connected",
+          "movedAt": "2026-05-13T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf40w1r",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-20T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4kxya",
+          "stage": "Site Audit",
+          "movedAt": "2026-05-27T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf458lu",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-03T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4vsrd",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-10T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4cbdm",
+          "stage": "Pilot",
+          "movedAt": "2026-06-17T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4b76j",
+          "stage": "Customer",
+          "movedAt": "2026-06-24T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Plan FY27 fleet rollout",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf4wt7v",
+      "company": "Montra Electric",
+      "website": "",
+      "industry": "Automotive",
+      "size": "",
+      "category": "ESS",
+      "product": "Mobile Service Van Battery (FlexiPOD)",
+      "stage": "Customer",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Scale to 300 units FY26–27. Market size 1000 vans - ₹22 Cr.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.848Z",
+      "updatedAt": "2026-06-24T17:16:14.848Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf43zet",
+          "stage": "Prospected",
+          "movedAt": "2026-04-29T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4ffwh",
+          "stage": "Outreached",
+          "movedAt": "2026-05-06T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4xzpc",
+          "stage": "Connected",
+          "movedAt": "2026-05-13T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf47a8x",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-20T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4ccju",
+          "stage": "Site Audit",
+          "movedAt": "2026-05-27T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf43vbs",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-03T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4vg9l",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-10T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4kn59",
+          "stage": "Pilot",
+          "movedAt": "2026-06-17T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4oqv2",
+          "stage": "Customer",
+          "movedAt": "2026-06-24T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Scale deployment plan",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf46ir0",
+      "company": "TVS Motor",
+      "website": "",
+      "industry": "Automotive",
+      "size": "",
+      "category": "ESS",
+      "product": "Mobile Service Van Battery (FlexiPOD)",
+      "stage": "Pilot",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Demo done. Field pilot to be planned. Market size 2200 MY TVS locations - ₹50 Cr.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.848Z",
+      "updatedAt": "2026-06-24T17:16:14.848Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf4csh0",
+          "stage": "Prospected",
+          "movedAt": "2026-05-06T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4cqp0",
+          "stage": "Outreached",
+          "movedAt": "2026-05-13T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4oamf",
+          "stage": "Connected",
+          "movedAt": "2026-05-20T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4n4vk",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-27T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4jo4u",
+          "stage": "Site Audit",
+          "movedAt": "2026-06-03T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4b0bp",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-10T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4iqlz",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-17T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4hb2p",
+          "stage": "Pilot",
+          "movedAt": "2026-06-24T17:16:14.848Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Next steps discussion after pilot",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf44qm7",
+      "company": "MG Motor",
+      "website": "",
+      "industry": "Automotive",
+      "size": "",
+      "category": "ESS",
+      "product": "Mobile Service Van Battery (FlexiPOD)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Working on second life of batteries for service vans & dealer site backup.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.848Z",
+      "updatedAt": "2026-06-24T17:16:14.848Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf49zai",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.848Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf442z8",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.848Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4fwur",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.848Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Pilot planned — schedule date",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf4w9br",
+      "company": "Tata Motors",
+      "website": "",
+      "industry": "Automotive",
+      "size": "",
+      "category": "ESS",
+      "product": "Mobile Service Van Battery (FlexiPOD)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "EV service van deployment. Market size 3000+ vans - ₹60 Cr.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.848Z",
+      "updatedAt": "2026-06-24T17:16:14.848Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf4taz8",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.848Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4cdw3",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.848Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4d9fi",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.848Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Pilot planned — schedule date",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf4emeu",
+      "company": "Euler Motors",
+      "website": "",
+      "industry": "Automotive",
+      "size": "",
+      "category": "ESS",
+      "product": "Mobile Service Van Battery (FlexiPOD)",
+      "stage": "Outreached",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "AMC enrolled customers, 90 min service via mobile van. Initial discussions via Ajay's friend.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.848Z",
+      "updatedAt": "2026-06-24T17:16:14.848Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf4wd3t",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.848Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf4t3fp",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.848Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Warm intro via Ajay — follow up",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5y1ec",
+      "company": "Kia India",
+      "website": "",
+      "industry": "Automotive",
+      "size": "",
+      "category": "ESS",
+      "product": "Mobile Service Van Battery (FlexiPOD)",
+      "stage": "Outreached",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Currently do not operate mobile service vans but has fleet of roadside assistance vehicles.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf52uqg",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf51gul",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Direct reach out — Lico India lead is dead",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5ksvf",
+      "company": "Clove Dental",
+      "website": "",
+      "industry": "Healthcare",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Dental Clinic Backup)",
+      "stage": "Customer",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Empanelled. Looking to work alongside for 100% attach rate across all new outlets. Pricing locked in.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf571ic",
+          "stage": "Prospected",
+          "movedAt": "2026-04-29T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf55pa5",
+          "stage": "Outreached",
+          "movedAt": "2026-05-06T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf552kv",
+          "stage": "Connected",
+          "movedAt": "2026-05-13T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5wrul",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-20T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5l0af",
+          "stage": "Site Audit",
+          "movedAt": "2026-05-27T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5xoo7",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5z0s4",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5qgai",
+          "stage": "Pilot",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5uwvm",
+          "stage": "Customer",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Expand to 60+ units immediately in JAS",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5sm68",
+      "company": "Ampro Dental (Distributor)",
+      "website": "",
+      "industry": "Healthcare",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Dental Distributor)",
+      "stage": "Customer",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "1 distributor appointed. Successful paid deployments done at 2 most premium dental chains. Market: 60000+ clinics - ₹1500 Cr.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5lah2",
+          "stage": "Prospected",
+          "movedAt": "2026-04-29T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf50e4e",
+          "stage": "Outreached",
+          "movedAt": "2026-05-06T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5faoz",
+          "stage": "Connected",
+          "movedAt": "2026-05-13T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5zbxl",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-20T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5lmud",
+          "stage": "Site Audit",
+          "movedAt": "2026-05-27T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5gdry",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5wbs1",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf53ev3",
+          "stage": "Pilot",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5x864",
+          "stage": "Customer",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Scale distributor channel",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5znob",
+      "company": "Apollo Dental",
+      "website": "",
+      "industry": "Healthcare",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Dental Clinic Backup)",
+      "stage": "Pilot",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Under discussion. Market size 200 clinics - ₹4.4 Cr.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5bvnn",
+          "stage": "Prospected",
+          "movedAt": "2026-05-06T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5uer6",
+          "stage": "Outreached",
+          "movedAt": "2026-05-13T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5timr",
+          "stage": "Connected",
+          "movedAt": "2026-05-20T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5ui6a",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-27T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf598sn",
+          "stage": "Site Audit",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5cs1e",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf50y9m",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5rsa3",
+          "stage": "Pilot",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Discuss pilot terms and timeline",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5tc8p",
+      "company": "Redcliffe Labs",
+      "website": "",
+      "industry": "Healthcare",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Lab/Collection Centre Backup)",
+      "stage": "Outreached",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Market size: 2000+ collection centres & 80+ labs - ₹50 Cr.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5pg0v",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf511r3",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Initial outreach — schedule intro call",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf52t2p",
+      "company": "Spencers (Ambulance)",
+      "website": "",
+      "industry": "Healthcare",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Ambulance Manufacturer)",
+      "stage": "Pilot",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Deploys 300+ ambulances yearly, 2000+ deployed to date. Through Ampro Dental channel.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5h0xs",
+          "stage": "Prospected",
+          "movedAt": "2026-05-06T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5dvhi",
+          "stage": "Outreached",
+          "movedAt": "2026-05-13T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5b8om",
+          "stage": "Connected",
+          "movedAt": "2026-05-20T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5w6qe",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-27T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf58dvj",
+          "stage": "Site Audit",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5d4iu",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5ou7u",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5wii2",
+          "stage": "Pilot",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Through Ampro — coordinate P2 pilot",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5d2ir",
+      "company": "Lenskart",
+      "website": "",
+      "industry": "Retail",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Eye Clinic Backup)",
+      "stage": "Outreached",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "COCO based ops. Market size 2000+ stores (70% standalone) + 600 new stores to be added.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5uduu",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5ewi0",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Initial outreach — find right POC",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5wq5k",
+      "company": "Burger Singh",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (QSR Restaurant)",
+      "stage": "Customer",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Empanelled. Looking to work alongside for 100% attach rate across all new outlets. One unit deployed successfully.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf52egj",
+          "stage": "Prospected",
+          "movedAt": "2026-04-29T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5r0ou",
+          "stage": "Outreached",
+          "movedAt": "2026-05-06T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf59l46",
+          "stage": "Connected",
+          "movedAt": "2026-05-13T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5pa9f",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-20T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5cd2t",
+          "stage": "Site Audit",
+          "movedAt": "2026-05-27T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5uh43",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf53s20",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5bm88",
+          "stage": "Pilot",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5e7di",
+          "stage": "Customer",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Expand to 60+ units immediately in JAS",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5xoub",
+      "company": "Wow Momo",
+      "website": "wowmomo.com",
+      "industry": "QSR / Food & Beverage",
+      "size": "1001-5000",
+      "category": "ESS",
+      "product": "FlexiPOD (QSR Restaurant)",
+      "stage": "Meeting Done",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Market size 800+ outlets (mix standalone & malls). Discussion held with expansion team.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:28:20.770Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5pko1",
+          "stage": "Prospected",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5ougp",
+          "stage": "Outreached",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf59fet",
+          "stage": "Connected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5ujb2",
+          "stage": "Meeting Done",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-mqsck6jrfh1f",
+          "name": "Sharat Batra",
+          "title": "Vice President Operations",
+          "email": "",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "linkedin.com/in/sharat-batra-11553858",
+          "isPrimary": true
+        },
+        {
+          "id": "c-mqsck6jri8ck",
+          "name": "Biplob Khotel",
+          "title": "General Manager - Retail Operations & Restaurant Excellence (PAN India)",
+          "email": "",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "linkedin.com/in/biplob-khotel-6a12607",
+          "isPrimary": false
+        },
+        {
+          "id": "c-mqsck6jrvkk9",
+          "name": "SUBRATA CHAKRABORTY",
+          "title": "Senior General Manager - Retail Operations",
+          "email": "",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "linkedin.com/in/subrata-chakraborty-67536a88",
+          "isPrimary": false
+        },
+        {
+          "id": "c-mqsck6jr4vcs",
+          "name": "KANNAN NAIR",
+          "title": "General Manager - Retail Operations",
+          "email": "",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "linkedin.com/in/kannan-nair-703a01117",
+          "isPrimary": false
+        }
+      ],
+      "activities": [],
+      "nextAction": "Pilot to be planned after meeting",
+      "nextActionDue": null,
+      "enrichmentStatus": "enriched",
+      "enrichedAt": "2026-06-24T17:28:20.770Z"
+    },
+    {
+      "id": "lead-mqsc4mf5dnlc",
+      "company": "Rebel Foods",
+      "website": "rebelfoods.com",
+      "industry": "Cloud Kitchen / QSR",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Cloud Kitchen)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Market size 450+ multi-brand cloud kitchens - ₹11 Cr. Discussion with ops team done.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:28:20.770Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5vuqw",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf55ysr",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5q9zp",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Field visit to be done",
+      "nextActionDue": null,
+      "enrichmentStatus": "pending",
+      "enrichmentDomain": "rebelfoods.com"
+    },
+    {
+      "id": "lead-mqsc4mf5e0yd",
+      "company": "EatClub",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Cloud Kitchen)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Market size 300+ multi-brand cloud kitchens - ₹9 Cr. Discussion with ops team done.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf502id",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5xvcr",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5psvl",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Field visit to be done",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5jlmr",
+      "company": "CureFoods (EatFit)",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Cloud Kitchen)",
+      "stage": "Outreached",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Market size 300+ cloud kitchens, 150+ restaurants - ₹11 Cr.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5somr",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5ekgt",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Draft and send outreach email",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5357p",
+      "company": "LaPinos Pizza",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (QSR Restaurant)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Market size 600+ outlets (80% standalone stores ~500 outlets) - ₹11 Cr. Discussed with founder.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5eoy2",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf58072",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf55hkd",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Pilot to be planned",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5o6kt",
+      "company": "BlueTokai Coffee",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Coffee Chain)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Market size 100+ stores (80 standalone) - ₹1.8 Cr. Discussed with founder.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf53z8q",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5a6cg",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf58vhj",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Pilot to be planned",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf55a8m",
+      "company": "Chaayos",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Tea Chain)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "200+ locations. 12kVA 25kWh is a direct fit. Discussed with founder.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5hi09",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5stsa",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf57ru7",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Pilot to be planned",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf59tua",
+      "company": "Subway India",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (QSR Restaurant)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "1000+ outlets. Pinged procurement head Twazo — said he will review and get back.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf509ik",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf509cr",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5q3px",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Follow up with Twazo on proposal review",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5vo2o",
+      "company": "Haldirams",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (QSR Restaurant)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "80 COCO outlets, load is 50kVA+. High value per unit.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5be3h",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5ww7k",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5erlo",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Schedule meeting with ops team",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5mxh5",
+      "company": "Barbeque Nation",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Casual Dining)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "200 outlets. Single phase + kitchen backup positioning.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf587om",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5zjf1",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5klun",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Pilot to be planned",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5gist",
+      "company": "Theobroma",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Bakery Café)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "200 outlets. Discussed with founder.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5oq0l",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5nbj2",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5b41t",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Pilot to be planned",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5ljqg",
+      "company": "Monginis",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Bakery QSR)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "700+ stores. Discussed with founder.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5qc9k",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5ziml",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf51pzf",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Pilot to be planned",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5nbnr",
+      "company": "Belgian Waffle & Co",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Dessert Chain)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "700+ stores. Discussed with founder.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5ddwt",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5r79d",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5xclw",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Pilot to be planned",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5zb7f",
+      "company": "Keventers",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Beverage Chain)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "200+ stores. Discussed with founder.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5x5l7",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5yj5i",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5y3sz",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Pilot to be planned",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf50gis",
+      "company": "Salad Days",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Cloud Kitchen)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "low",
+      "notes": "30+ cloud kitchens - ₹0.66 Cr. Discussed with founder.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5qmdo",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5hib7",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf56ps9",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Pilot to be planned",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf53l6r",
+      "company": "Taco Bell India",
+      "website": "",
+      "industry": "QSR / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (QSR Restaurant)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Messaged CEO on LinkedIn 26-Aug. Connected to head of projects. Proposal shared over email.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5upma",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5pxc2",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf54rg5",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Follow up on proposal",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf577ph",
+      "company": "HPCL",
+      "website": "",
+      "industry": "Petrol Pumps",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Petrol Pump DG + UPS)",
+      "stage": "Site Audit",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Got in touch with retail engineering team. Proposal to be shared. Getting empanelled as approved product by Central Ops team. Market size 24000 outlets - ₹744 Cr.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5giq6",
+          "stage": "Prospected",
+          "movedAt": "2026-05-27T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf56z16",
+          "stage": "Outreached",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5ar8w",
+          "stage": "Connected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf55kgr",
+          "stage": "Meeting Done",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5fddv",
+          "stage": "Site Audit",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Pilot → getting empanelled as approved product",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5rsrm",
+      "company": "BPCL",
+      "website": "",
+      "industry": "Petrol Pumps",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Petrol Pump DG + UPS)",
+      "stage": "Outreached",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Got in touch with retail engineering team. Market size 24000 outlets - ₹744 Cr.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf546vx",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5b3fu",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Follow up with retail engineering team",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5gzlv",
+      "company": "IOCL",
+      "website": "",
+      "industry": "Petrol Pumps",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Petrol Pump DG + UPS)",
+      "stage": "Outreached",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Market size 41000 outlets - ₹1271 Cr.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5vbw9",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf55anz",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to retail engineering team",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5vyiu",
+      "company": "Max Fashion India",
+      "website": "",
+      "industry": "Retail",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Retail)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "500+ stores. Load in range of 35-50kVA.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5tnmo",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Identify POC and reach out",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5kk63",
+      "company": "Lakme Salon",
+      "website": "",
+      "industry": "Beauty & Wellness",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Beauty & Wellness)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "450+ salons, 10-15kVA load.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5kwq6",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Identify POC and reach out",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5nvj5",
+      "company": "VLCC",
+      "website": "",
+      "industry": "Beauty & Wellness",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Beauty & Wellness)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "220+ salons, 20kVA load.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5e2ma",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Identify POC and reach out",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5iwwo",
+      "company": "Physics Wallah",
+      "website": "",
+      "industry": "Education",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Education)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "350+ offline centres.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5yup9",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Identify POC and reach out",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf52ro0",
+      "company": "RentOK (RushGro PGs)",
+      "website": "",
+      "industry": "Co-living / PG",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (PG Rentals)",
+      "stage": "Pilot",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "82k+ people staying at their PGs. Paid pilot with 5 units at a single site. Call held with founder.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5epd9",
+          "stage": "Prospected",
+          "movedAt": "2026-05-06T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5ea0o",
+          "stage": "Outreached",
+          "movedAt": "2026-05-13T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5m7np",
+          "stage": "Connected",
+          "movedAt": "2026-05-20T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5o2ft",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-27T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf51ii8",
+          "stage": "Site Audit",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5i1jt",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5vus3",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf59t1x",
+          "stage": "Pilot",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Pilot site to be confirmed — follow up founder",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5f7mc",
+      "company": "Hocco Ice Cream",
+      "website": "",
+      "industry": "Ice Cream / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Ice Cream Parlour)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "150 outlets. Playbook: pilot at largest player → get empanelled.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5hhlu",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out and pitch pilot",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5fmdr",
+      "company": "Naturals Ice Cream",
+      "website": "",
+      "industry": "Ice Cream / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Ice Cream Parlour)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "170+ outlets.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf501ui",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out and pitch pilot",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5afgk",
+      "company": "Baskin Robbins India",
+      "website": "",
+      "industry": "Ice Cream / F&B",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Ice Cream Parlour)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "1000+ stores, 5-10kVA load profile.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5slm8",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out — large market size",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5zs0m",
+      "company": "Tata Power Mumbai",
+      "website": "",
+      "industry": "DISCOM",
+      "size": "",
+      "category": "VPP",
+      "product": "Demand Response / VPP",
+      "stage": "Pilot",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Proposal submitted. Expecting paid pilot in May/June. Market size 10k locations - ₹230 Cr. May not be direct sale but more of aggregation model.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5nss2",
+          "stage": "Prospected",
+          "movedAt": "2026-05-06T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5zeww",
+          "stage": "Outreached",
+          "movedAt": "2026-05-13T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5tc2u",
+          "stage": "Connected",
+          "movedAt": "2026-05-20T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5qnjh",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-27T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5gykh",
+          "stage": "Site Audit",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5xtq2",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5owdr",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5gp8o",
+          "stage": "Pilot",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Confirm paid pilot timeline",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5drjc",
+      "company": "Nxtra by Airtel",
+      "website": "",
+      "industry": "Telecom / Data Centre",
+      "size": "",
+      "category": "VPP",
+      "product": "VPP / BESS for Data Centres",
+      "stage": "Meeting Done",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Exploration as to how TEC with VPP or BESS can support their data centre operations. POC: Priyam Handa.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5nhc4",
+          "stage": "Prospected",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf59jjy",
+          "stage": "Outreached",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5h443",
+          "stage": "Connected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf54lhr",
+          "stage": "Meeting Done",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-mqsc4mf501t6",
+          "name": "Priyam Handa",
+          "title": "Business Development",
+          "email": "",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "",
+          "isPrimary": true
+        }
+      ],
+      "activities": [],
+      "nextAction": "Follow up with Priyam on VPP proposal",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5t793",
+      "company": "Volt Seal",
+      "website": "",
+      "industry": "Energy / BESS",
+      "size": "",
+      "category": "VPP",
+      "product": "VPP Integration with C&I BESS",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "VPP integration with their C&I BESS. POC: Garima Raj.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5bav0",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5pd0d",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5u8dy",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-mqsc4mf5yhh7",
+          "name": "Garima Raj",
+          "title": "",
+          "email": "",
+          "phone": "8130474343",
+          "whatsapp": "8130474343",
+          "linkedin": "",
+          "isPrimary": true
+        }
+      ],
+      "activities": [],
+      "nextAction": "Follow up on integration proposal",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5zwb9",
+      "company": "GIZ GmbH",
+      "website": "",
+      "industry": "Development / NGO",
+      "size": "",
+      "category": "VPP",
+      "product": "VPP",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "International development organization interested in VPP. POC: Bernard Max Voelcker.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5h7b9",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf56ug1",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf54052",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-mqsc4mf5ag90",
+          "name": "Bernard Max Voelcker",
+          "title": "",
+          "email": "Bernhard.voelcker@giz.de",
+          "phone": "8448831668",
+          "whatsapp": "8448831668",
+          "linkedin": "",
+          "isPrimary": true
+        }
+      ],
+      "activities": [],
+      "nextAction": "Follow up on VPP scope discussion",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5oc3j",
+      "company": "PVVNL",
+      "website": "",
+      "industry": "DISCOM",
+      "size": "",
+      "category": "VPP",
+      "product": "Demand Flexibility / VPP",
+      "stage": "Outreached",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Proposal under discussion for demand flexibility.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5zww5",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5k6cl",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Follow up on proposal",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5yysm",
+      "company": "GUVNL",
+      "website": "",
+      "industry": "DISCOM",
+      "size": "",
+      "category": "VPP",
+      "product": "Distributed Storage Aggregation / VPP",
+      "stage": "Outreached",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Proposal under discussion for distributed storage aggregation via VPP.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5mb3l",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5cfp2",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Follow up on proposal",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5uces",
+      "company": "Motovolt",
+      "website": "",
+      "industry": "2W EV OEM",
+      "size": "",
+      "category": "Mobility",
+      "product": "2.7 kWh Battery Pack (2W)",
+      "stage": "Pilot",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Homologation completed. Dominos pilot to be scheduled. Certification complete. Commercials and deployment plan to be done.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf540vs",
+          "stage": "Prospected",
+          "movedAt": "2026-05-06T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf53mmf",
+          "stage": "Outreached",
+          "movedAt": "2026-05-13T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5u0dz",
+          "stage": "Connected",
+          "movedAt": "2026-05-20T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5gvjx",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-27T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5k6qy",
+          "stage": "Site Audit",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5ri3g",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5793d",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5c02y",
+          "stage": "Pilot",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-mqsc4mf5nyqs",
+          "name": "Tushar Chaudhary",
+          "title": "MD",
+          "email": "",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "",
+          "isPrimary": true
+        }
+      ],
+      "activities": [],
+      "nextAction": "Schedule Dominos pilot. Discuss 3-year BaaS with Tushar.",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5hvoq",
+      "company": "Konwert",
+      "website": "",
+      "industry": "3W EV OEM",
+      "size": "",
+      "category": "Mobility",
+      "product": "9.6 kWh Battery Pack (3W)",
+      "stage": "Pilot",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Pilot completed. 2 batteries sent to Sri Lanka. Volumes visibility expected next month. Pre-homologation to start.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf57kjt",
+          "stage": "Prospected",
+          "movedAt": "2026-05-06T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf53nk7",
+          "stage": "Outreached",
+          "movedAt": "2026-05-13T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5wgxk",
+          "stage": "Connected",
+          "movedAt": "2026-05-20T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5yqk8",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-27T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5dlht",
+          "stage": "Site Audit",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5n99o",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5kgpj",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5fv2v",
+          "stage": "Pilot",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-mqsc4mf5zjxg",
+          "name": "Nickendra",
+          "title": "CEO",
+          "email": "",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "",
+          "isPrimary": true
+        }
+      ],
+      "activities": [],
+      "nextAction": "Track volumes from Sri Lanka pilot. PO expected.",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf59v0g",
+      "company": "DSR Mobility",
+      "website": "",
+      "industry": "3W EV OEM",
+      "size": "",
+      "category": "Mobility",
+      "product": "9.6 kWh Battery Pack (3W)",
+      "stage": "Pilot",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Pilot underway in cargo vehicle. Pricing negotiations at ₹84k. Bolt charger installed at DSR plant. Business dependent on Konwert certification.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf57frn",
+          "stage": "Prospected",
+          "movedAt": "2026-05-06T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5vdew",
+          "stage": "Outreached",
+          "movedAt": "2026-05-13T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5clyl",
+          "stage": "Connected",
+          "movedAt": "2026-05-20T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf526vh",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-27T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5r8do",
+          "stage": "Site Audit",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf572z0",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5fhvr",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5n1e1",
+          "stage": "Pilot",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-mqsc4mf5cb8t",
+          "name": "Rakesh Sharma",
+          "title": "Director",
+          "email": "",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "",
+          "isPrimary": true
+        }
+      ],
+      "activities": [],
+      "nextAction": "Finalise pricing and communicate cell price increase. Check charger evaluation.",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5pfel",
+      "company": "Atul Auto",
+      "website": "",
+      "industry": "3W EV OEM",
+      "size": "",
+      "category": "Mobility",
+      "product": "Custom Battery Pack (3W L3 & L5)",
+      "stage": "Outreached",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Planning F2F with MD. Ahmedabad visit planned April. Email and product brochures sent.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5ufrs",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf58vmx",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-mqsc4mf5e14b",
+          "name": "Jai Prakash Chaurasia",
+          "title": "Plant Head",
+          "email": "",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "",
+          "isPrimary": true
+        }
+      ],
+      "activities": [],
+      "nextAction": "F2F with MD — Ahmedabad visit",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5f4gx",
+      "company": "Bgauss",
+      "website": "",
+      "industry": "2W EV OEM",
+      "size": "",
+      "category": "Mobility",
+      "product": "2W Battery Pack (N/A)",
+      "stage": "Outreached",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Warm lead. Email and product brochures sent.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5xbu9",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5kp5o",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Follow up — schedule call",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5ra9d",
+      "company": "Piaggio",
+      "website": "",
+      "industry": "3W EV OEM",
+      "size": "",
+      "category": "Mobility",
+      "product": "Custom Battery Pack (3W)",
+      "stage": "Outreached",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Cold lead. Email and product brochures sent.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5hmqk",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5kb7j",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-mqsc4mf54bbs",
+          "name": "Ajay Kumar Bajpai",
+          "title": "",
+          "email": "",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "",
+          "isPrimary": true
+        }
+      ],
+      "activities": [],
+      "nextAction": "Follow up email",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5qqbz",
+      "company": "Royal Enfield",
+      "website": "",
+      "industry": "2W EV OEM",
+      "size": "",
+      "category": "Mobility",
+      "product": "BMS (2W)",
+      "stage": "Outreached",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Cold lead. Email and product brochures sent. Contacts: Thanigaivel, Harish.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5g0fq",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5umia",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Follow up — request meeting",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5o0nz",
+      "company": "Lohia Auto",
+      "website": "",
+      "industry": "3W EV OEM",
+      "size": "",
+      "category": "Mobility",
+      "product": "48V Battery Pack (3W)",
+      "stage": "Outreached",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Warm lead. Email and product brochures sent.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf58pbx",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf50duf",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Follow up — schedule call",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf587gh",
+      "company": "Hala Mobility",
+      "website": "",
+      "industry": "Fleet Operator",
+      "size": "",
+      "category": "Mobility",
+      "product": "2.7 kWh Battery Pack (Fleet)",
+      "stage": "Prospected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "low",
+      "notes": "Cold. Not connected yet. Hyderabad potential visit.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5lc0n",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Identify POC and reach out",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5566t",
+      "company": "Astro Motors",
+      "website": "",
+      "industry": "3W EV OEM",
+      "size": "",
+      "category": "Mobility",
+      "product": "Custom Battery Pack (3W)",
+      "stage": "Outreached",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Warm lead. Email and product brochures sent.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf51bis",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf55whc",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Follow up — schedule call",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5rx71",
+      "company": "Vorc Motors",
+      "website": "",
+      "industry": "3W EV OEM",
+      "size": "",
+      "category": "Mobility",
+      "product": "Custom Battery Pack (3W)",
+      "stage": "Connected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "NDA pending/done. Good engagement.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5txvf",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf541n2",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf54muo",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-mqsc4mf5f9r2",
+          "name": "Rajmohan Selvaraj",
+          "title": "",
+          "email": "",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "",
+          "isPrimary": true
+        }
+      ],
+      "activities": [],
+      "nextAction": "Finalise NDA and share proposal",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf56ub5",
+      "company": "OLS",
+      "website": "",
+      "industry": "Other",
+      "size": "",
+      "category": "Mobility",
+      "product": "FlexiPOD",
+      "stage": "Customer",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Business won. Deployed.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5k3yj",
+          "stage": "Prospected",
+          "movedAt": "2026-04-29T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5p056",
+          "stage": "Outreached",
+          "movedAt": "2026-05-06T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5ipde",
+          "stage": "Connected",
+          "movedAt": "2026-05-13T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf580tg",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-20T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5nfxo",
+          "stage": "Site Audit",
+          "movedAt": "2026-05-27T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5vwjk",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5j3av",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5a99a",
+          "stage": "Pilot",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5j7ig",
+          "stage": "Customer",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Account management and scale",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf58tgp",
+      "company": "OBSS",
+      "website": "",
+      "industry": "Other",
+      "size": "",
+      "category": "Mobility",
+      "product": "FlexiPOD",
+      "stage": "Customer",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Business won. Deployed.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5tby4",
+          "stage": "Prospected",
+          "movedAt": "2026-04-29T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5ywvb",
+          "stage": "Outreached",
+          "movedAt": "2026-05-06T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5b5zs",
+          "stage": "Connected",
+          "movedAt": "2026-05-13T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5wymp",
+          "stage": "Meeting Done",
+          "movedAt": "2026-05-20T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5hcjs",
+          "stage": "Site Audit",
+          "movedAt": "2026-05-27T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf56sbj",
+          "stage": "Proposal Sent",
+          "movedAt": "2026-06-03T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5uzmr",
+          "stage": "Negotiation",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5skd5",
+          "stage": "Pilot",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5oxw1",
+          "stage": "Customer",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Account management and scale",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5cc0m",
+      "company": "ATS Elgi",
+      "website": "",
+      "industry": "Industrial / Auto Service",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD 1285",
+      "stage": "Connected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "NDA done. FlexiPOD for auto service centres. Market size 2200 locations - ₹50 Cr.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5hcfk",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5k1nx",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5t4eu",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Share proposal after NDA signing",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5isoq",
+      "company": "Nexilon",
+      "website": "",
+      "industry": "Energy",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD",
+      "stage": "Connected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "NDA done. Warm lead.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5nrgo",
+          "stage": "Prospected",
+          "movedAt": "2026-06-10T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5sa1p",
+          "stage": "Outreached",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5fmnn",
+          "stage": "Connected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Share proposal after NDA signing",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5sp45",
+      "company": "JBM Auto",
+      "website": "",
+      "industry": "EV OEM / Bus",
+      "size": "",
+      "category": "Mobility",
+      "product": "Custom Battery Pack",
+      "stage": "Outreached",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Cold. Email and product brochures sent.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf53ony",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5xjan",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-mqsc4mf5ibur",
+          "name": "Arun Kapur",
+          "title": "",
+          "email": "",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "",
+          "isPrimary": true
+        }
+      ],
+      "activities": [],
+      "nextAction": "Follow up — schedule call",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5qrui",
+      "company": "L&T EV",
+      "website": "",
+      "industry": "Industrial / EV",
+      "size": "",
+      "category": "Mobility",
+      "product": "Custom Battery Pack",
+      "stage": "Outreached",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Warm. Email and product brochures sent.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5odr9",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5spqe",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Follow up — schedule call",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5lqql",
+      "company": "Honda 2 Wheelers (HMSI)",
+      "website": "",
+      "industry": "2W EV OEM",
+      "size": "",
+      "category": "Mobility",
+      "product": "2.7 kWh Battery Pack (2W)",
+      "stage": "Prospected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Cold. Not connected yet.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf598vm",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Identify POC and reach out",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5vq7i",
+      "company": "Universal Power Systems",
+      "website": "",
+      "industry": "ESS Distributor",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Distributor)",
+      "stage": "Outreached",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Warm. Email and product brochures sent. Potential ESS distribution partner.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5vdsu",
+          "stage": "Prospected",
+          "movedAt": "2026-06-17T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        },
+        {
+          "id": "sh-mqsc4mf5xbqf",
+          "stage": "Outreached",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Follow up — scope distributor opportunity",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5wkmh",
+      "company": "State Bank of India",
+      "website": "",
+      "industry": "Banking",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Bank Branch DG Replacement)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "22,000+ branches pan India. Every branch runs a DG set / UPS — massive replacement opportunity. Central procurement via corporate office.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5f859",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Identify central procurement POC via RFP/tender route",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5v2z1",
+      "company": "HDFC Bank",
+      "website": "hdfcbank.com",
+      "industry": "Banking",
+      "size": "10001+",
+      "category": "ESS",
+      "product": "FlexiPOD (Bank Branch DG Replacement)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "8,000+ branches pan India. ESG committed — strong alignment with battery backup replacement.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:28:20.770Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf59c53",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [
+        {
+          "id": "c-mqsck6jmy7op",
+          "name": "Ashish Parthasarthy",
+          "title": "Group Head - Branch Banking, Infrastructure, Treasury & Virtual Channels",
+          "email": "ashish.parthasarthy@hdfcbank.com",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "linkedin.com/in/ashish-parthasarthy-66679a5",
+          "isPrimary": true
+        },
+        {
+          "id": "c-mqsck6jmlre8",
+          "name": "Manish Srivastava",
+          "title": "Regional Head & VP - Corporate Real Estate & Infrastructure",
+          "email": "mani.srivastava@hdfcbank.com",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "linkedin.com/in/manish-srivastava-00ba88a",
+          "isPrimary": false
+        },
+        {
+          "id": "c-mqsck6jm08b0",
+          "name": "Venkat N.",
+          "title": "VP and Regional Head - Administration",
+          "email": "venkat.narayan@hdfcbank.com",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "linkedin.com/in/venkatnarayank",
+          "isPrimary": false
+        },
+        {
+          "id": "c-mqsck6jmfspd",
+          "name": "Devesh Mande",
+          "title": "Corporate Real Estate Manager",
+          "email": "devesh.mande@hdfcbank.com",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "linkedin.com/in/devesh-mande-b9760389",
+          "isPrimary": false
+        },
+        {
+          "id": "c-mqsck6jmglp1",
+          "name": "Naveen Koshy Raji",
+          "title": "Project Manager Infrastructure",
+          "email": "naveen.raji@hdfcbank.com",
+          "phone": "",
+          "whatsapp": "",
+          "linkedin": "linkedin.com/in/naveen-koshy-raji-a21501194",
+          "isPrimary": false
+        }
+      ],
+      "activities": [],
+      "nextAction": "Reach out to head of facilities / sustainability",
+      "nextActionDue": null,
+      "enrichmentStatus": "enriched",
+      "enrichedAt": "2026-06-24T17:28:20.770Z"
+    },
+    {
+      "id": "lead-mqsc4mf5l971",
+      "company": "ICICI Bank",
+      "website": "",
+      "industry": "Banking",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Bank Branch DG Replacement)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "6,000+ branches pan India. Energy cost reduction is a key ops priority.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5iox6",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to facilities / green ops team",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5snz9",
+      "company": "Axis Bank",
+      "website": "",
+      "industry": "Banking",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Bank Branch DG Replacement)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "5,000+ branches pan India.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5eaea",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to facilities head",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf5lhvt",
+      "company": "Punjab National Bank",
+      "website": "",
+      "industry": "Banking",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Bank Branch DG Replacement)",
+      "stage": "Prospected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "10,000+ branches pan India. PSU bank — tender/RFP procurement route.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5vumb",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Research tender portal for energy backup tenders",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf53zox",
+      "company": "Bank of Baroda",
+      "website": "",
+      "industry": "Banking",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Bank Branch DG Replacement)",
+      "stage": "Prospected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "5,400+ branches pan India. PSU bank.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf5b1ba",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.849Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Research tender portal for energy backup tenders",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6wb19",
+      "company": "Canara Bank",
+      "website": "",
+      "industry": "Banking",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Bank Branch DG Replacement)",
+      "stage": "Prospected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "10,000+ branches pan India. PSU bank.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.849Z",
+      "updatedAt": "2026-06-24T17:16:14.849Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6z8ia",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Research tender portal for energy backup tenders",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6e801",
+      "company": "Union Bank of India",
+      "website": "",
+      "industry": "Banking",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Bank Branch DG Replacement)",
+      "stage": "Prospected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "8,700+ branches pan India. PSU bank.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf69f5t",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Research tender portal for energy backup tenders",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf688ec",
+      "company": "Kotak Mahindra Bank",
+      "website": "",
+      "industry": "Banking",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Bank Branch DG Replacement)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "2,000+ branches pan India. Private bank — faster procurement cycle.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf61t6a",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to facilities head",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6wuw5",
+      "company": "Bajaj Finance",
+      "website": "",
+      "industry": "NBFC",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (NBFC Branch Backup)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "3,000+ branches, 50M+ customers. Strong ESG commitment. Fast-growing NBFC infrastructure.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6lxjm",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to facilities / infra head",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6k9cj",
+      "company": "Shriram Finance",
+      "website": "",
+      "industry": "NBFC",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (NBFC Branch Backup)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "2,500+ branches across India. Strong rural and semi-urban presence — high power outage areas = high ESS value.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf69dg6",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to facilities / operations head",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6rp3i",
+      "company": "HDB Financial Services",
+      "website": "",
+      "industry": "NBFC",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (NBFC Branch Backup)",
+      "stage": "Prospected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "1,600+ branches in 27 states. HDFC Bank subsidiary.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf64r6r",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out via HDFC Bank channel — same facilities team likely",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6vyi4",
+      "company": "Cholamandalam Finance",
+      "website": "",
+      "industry": "NBFC",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (NBFC Branch Backup)",
+      "stage": "Prospected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "1,600+ branches pan India. Murugappa Group. Strong South India presence.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6oxw4",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to infra / facilities head",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6wxee",
+      "company": "Piramal Capital & Housing Finance",
+      "website": "",
+      "industry": "NBFC",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (NBFC Branch Backup)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "300+ branches. Piramal Group — ESG focus.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf65ixd",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to facilities head",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6jave",
+      "company": "Delhivery",
+      "website": "",
+      "industry": "Logistics / 3PL",
+      "size": "",
+      "category": "MHE",
+      "product": "Forklift / MHE Battery Systems",
+      "stage": "Prospected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "150+ fulfillment centres, 18,000+ pin codes. One of India's largest logistics companies. Heavy MHE use in sortation centres.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6ue9a",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Identify head of fleet / operations and reach out",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf615vr",
+      "company": "Safexpress",
+      "website": "",
+      "industry": "Logistics / 3PL",
+      "size": "",
+      "category": "MHE",
+      "product": "Forklift / MHE Battery Systems",
+      "stage": "Prospected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "84 warehouses and logistical parks across India, 19.2M sq ft combined area. High MHE intensity.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6wasb",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to head of operations",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6dfkb",
+      "company": "Blue Dart",
+      "website": "",
+      "industry": "Logistics / Courier",
+      "size": "",
+      "category": "MHE",
+      "product": "Forklift / MHE Battery Systems",
+      "stage": "Prospected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "500+ facilities and service centres pan India. DHL subsidiary — ESG committed.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6371j",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to head of ground operations / facilities",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6fqw2",
+      "company": "Amazon India",
+      "website": "",
+      "industry": "E-commerce / Logistics",
+      "size": "",
+      "category": "MHE",
+      "product": "Forklift / MHE Battery Systems",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "60+ fulfilment centres, 200+ delivery stations across India. Very high MHE density in fulfilment centres.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6st37",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to India ops / sustainability team",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6rsry",
+      "company": "Reliance Retail",
+      "website": "",
+      "industry": "Retail / Logistics",
+      "size": "",
+      "category": "MHE",
+      "product": "Forklift / MHE Battery Systems + ESS",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "15,000+ stores, 50+ warehouses. Largest retailer in India. Both MHE in warehouses and ESS in stores.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6z28n",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Identify facilities procurement POC",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6a58r",
+      "company": "DMart (Avenue Supermarts)",
+      "website": "",
+      "industry": "Retail",
+      "size": "",
+      "category": "MHE",
+      "product": "Forklift / MHE Battery Systems + ESS",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "370+ stores pan India with in-store warehousing. Strong focus on cost reduction — ESS aligns with their opex model.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6w4c1",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to head of store operations",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf63984",
+      "company": "Mahindra Logistics",
+      "website": "",
+      "industry": "Logistics / 3PL",
+      "size": "",
+      "category": "MHE",
+      "product": "Forklift / MHE Battery Systems",
+      "stage": "Prospected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Listed Mahindra Group company. 50+ warehouses across India serving multiple sectors.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6e1yf",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to ops / fleet head",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6wmmf",
+      "company": "TVS Supply Chain Solutions",
+      "website": "",
+      "industry": "Logistics / 3PL",
+      "size": "",
+      "category": "MHE",
+      "product": "Forklift / MHE Battery Systems",
+      "stage": "Prospected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "high",
+      "notes": "Part of TVS Group. 100+ warehouses pan India.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6uw4k",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out — leverage TVS Motor relationship",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6gd41",
+      "company": "Apollo Hospitals",
+      "website": "",
+      "industry": "Healthcare",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Hospital Critical Backup)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "high",
+      "notes": "70+ hospitals pan India. Critical power backup is mandatory for hospitals. ESS + DG hybrid use case.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6bz8n",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to head of engineering / facilities",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6qsbp",
+      "company": "Fortis Healthcare",
+      "website": "",
+      "industry": "Healthcare",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD (Hospital Critical Backup)",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "27+ hospitals pan India. Regulated backup power requirement.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6it6s",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to head of facilities",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf62npg",
+      "company": "Cipla (Manufacturing Plants)",
+      "website": "",
+      "industry": "Pharma / Manufacturing",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD / Industrial ESS",
+      "stage": "Prospected",
+      "owner": "Vishvender",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "50+ manufacturing and R&D facilities. Power quality and uptime are critical for pharma manufacturing.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6jogh",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Vishvender",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to head of energy / facilities",
+      "nextActionDue": null
+    },
+    {
+      "id": "lead-mqsc4mf6lu0j",
+      "company": "Sun Pharma",
+      "website": "",
+      "industry": "Pharma / Manufacturing",
+      "size": "",
+      "category": "ESS",
+      "product": "FlexiPOD / Industrial ESS",
+      "stage": "Prospected",
+      "owner": "Rahul",
+      "source": "manual",
+      "priority": "medium",
+      "notes": "Largest pharma company in India. 50+ manufacturing plants. Power reliability is critical.",
+      "stuckDays": 0,
+      "createdAt": "2026-06-24T17:16:14.850Z",
+      "updatedAt": "2026-06-24T17:16:14.850Z",
+      "stageHistory": [
+        {
+          "id": "sh-mqsc4mf6gy0e",
+          "stage": "Prospected",
+          "movedAt": "2026-06-24T17:16:14.850Z",
+          "movedBy": "Rahul",
+          "note": ""
+        }
+      ],
+      "contacts": [],
+      "activities": [],
+      "nextAction": "Reach out to head of energy / EHS",
+      "nextActionDue": null
+    }
+  ]
+}
