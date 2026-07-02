@@ -199,6 +199,37 @@ app.get('/api/leads', (req, res) => {
   res.json(leads)
 })
 
+// Lightweight pipeline export — small payload so it fits in a single fetch.
+// JSON by default; add ?format=csv for a spreadsheet-friendly download.
+app.get('/api/leads-slim', (req, res) => {
+  const db = readDB()
+  const rows = (db.leads || []).map(l => ({
+    id: l.id,
+    company: l.company,
+    stage: l.stage,
+    owner: l.owner,
+    expectedVolume: l.expectedVolume,
+    unitPrice: l.unitPrice,
+    dealValue: l.dealValue,
+    source: l.source,
+    updatedAt: l.updatedAt
+  }))
+
+  if ((req.query.format || '').toLowerCase() === 'csv') {
+    const cols = ['id', 'company', 'stage', 'owner', 'expectedVolume', 'unitPrice', 'dealValue', 'source', 'updatedAt']
+    const esc = v => {
+      const s = v == null ? '' : String(v)
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
+    }
+    const csv = [cols.join(',')].concat(rows.map(r => cols.map(c => esc(r[c])).join(','))).join('\n')
+    res.setHeader('Content-Type', 'text/csv')
+    res.setHeader('Content-Disposition', 'attachment; filename="tec-leads.csv"')
+    return res.send(csv)
+  }
+
+  res.json(rows)
+})
+
 app.post('/api/leads', (req, res) => {
   const db = readDB()
   const now = new Date().toISOString()
