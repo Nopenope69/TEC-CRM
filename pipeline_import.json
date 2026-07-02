@@ -1,0 +1,922 @@
+[
+ {
+  "company": "Maruti Suzuki",
+  "stage": "Customer",
+  "owner": "Rahul",
+  "expectedVolume": 500,
+  "unitPrice": 220000,
+  "nextAction": "Solar Container Project to be taken live \nUpdating the Battery pack size opportunity to be explored.",
+  "priority": "high"
+ },
+ {
+  "company": "Mahindra & Mahindra",
+  "stage": "Customer",
+  "owner": "Rahul",
+  "expectedVolume": 100,
+  "unitPrice": 220000,
+  "nextAction": "Direct contact to be found and Opportunities to be explored.",
+  "priority": "high"
+ },
+ {
+  "company": "Montra Electric",
+  "stage": "Customer",
+  "owner": "Rahul",
+  "expectedVolume": 10,
+  "unitPrice": 220000,
+  "nextAction": "ESS: via ATS ELGI",
+  "priority": "medium"
+ },
+ {
+  "company": "TVS Motor",
+  "stage": "Prospected",
+  "owner": "Rahul",
+  "expectedVolume": 20,
+  "unitPrice": 220000,
+  "nextAction": "1 Container live via OLS. Need to get in touch with the team regarding Solar opportunity and any other opportunities (2nd life)",
+  "priority": "high"
+ },
+ {
+  "company": "MG Motor",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 60,
+  "unitPrice": 220000,
+  "nextAction": "Lico Pilot completed and reached a dead end. Direct contact to be found and Opportunities to be explored.",
+  "priority": "high"
+ },
+ {
+  "company": "Tata Motors",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 3,
+  "unitPrice": 230000,
+  "nextAction": "Sanand Plant leads are cold. Alternate HO contacts to be established.",
+  "priority": "high"
+ },
+ {
+  "company": "Euler Motors",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 20,
+  "unitPrice": 220000,
+  "nextAction": "Meeting setup next week.",
+  "priority": "high"
+ },
+ {
+  "company": "Kia India",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 50,
+  "unitPrice": 220000,
+  "nextAction": "Operates no Service Vans. HO Connect to be established.",
+  "priority": "high"
+ },
+ {
+  "company": "Clove Dental",
+  "stage": "Customer",
+  "owner": "Vishvender",
+  "expectedVolume": 50,
+  "unitPrice": 208000,
+  "nextAction": "They are currently not entirely convinced by the ROI of this as compared to a DG. So the will scale slowly.",
+  "priority": "high"
+ },
+ {
+  "company": "Ampro Dental (Distributor)",
+  "stage": "Customer",
+  "owner": "Vishvender",
+  "expectedVolume": 20,
+  "unitPrice": 252000,
+  "nextAction": "Trying to Scale in Sticky rice (Cloud kitchens), Spencer and lastly Uttarakhand remote clinic segment.",
+  "priority": "medium"
+ },
+ {
+  "company": "Apollo Dental",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 30,
+  "unitPrice": 220000,
+  "nextAction": "Reach out to the HO this week",
+  "priority": "high"
+ },
+ {
+  "company": "Redcliffe Labs",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 5,
+  "unitPrice": 250000,
+  "priority": "medium"
+ },
+ {
+  "company": "Spencers (Ambulance)",
+  "stage": "Meeting Done",
+  "owner": "Vishvender",
+  "expectedVolume": 40,
+  "unitPrice": 250000,
+  "priority": "low"
+ },
+ {
+  "company": "Lenskart",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 500,
+  "unitPrice": 220000,
+  "nextAction": "Connect with NIT KKR alumni this week via Atul sir",
+  "priority": "medium"
+ },
+ {
+  "company": "Burger Singh",
+  "stage": "Customer",
+  "owner": "Vishvender",
+  "expectedVolume": 150,
+  "unitPrice": 200000,
+  "nextAction": "Currently 100% attach rate at COCO stores. Meet with SAI and team to identify what's stopping 100% attach rate for all new stores. \nConfirmation on volume for July",
+  "priority": "high"
+ },
+ {
+  "company": "Wow Momo",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 30,
+  "unitPrice": 220000,
+  "nextAction": "Connected via Rushgro. Establish direct connect",
+  "priority": "medium"
+ },
+ {
+  "company": "Rebel Foods",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 30,
+  "unitPrice": 220000,
+  "nextAction": "Connected via Rushgro. Establish direct connect",
+  "priority": "medium"
+ },
+ {
+  "company": "EatClub",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 50,
+  "unitPrice": 220000,
+  "nextAction": "Connected via Rushgro. Establish direct connect",
+  "priority": "medium"
+ },
+ {
+  "company": "CureFoods (EatFit)",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 50,
+  "unitPrice": 220000,
+  "nextAction": "Connected via Rushgro. Establish direct connect",
+  "priority": "medium"
+ },
+ {
+  "company": "LaPinos Pizza",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 30,
+  "unitPrice": 220000,
+  "nextAction": "Connected via Rushgro. Establish direct connect",
+  "priority": "medium"
+ },
+ {
+  "company": "BlueTokai Coffee",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 30,
+  "unitPrice": 220000,
+  "nextAction": "Connected via Rushgro. Establish direct connect",
+  "priority": "medium"
+ },
+ {
+  "company": "Chaayos",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 20,
+  "unitPrice": 220000,
+  "nextAction": "Connected via Rushgro. Establish direct connect",
+  "priority": "medium"
+ },
+ {
+  "company": "Subway India",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 50,
+  "unitPrice": 220000,
+  "nextAction": "Connected via Rushgro. Establish direct connect",
+  "priority": "medium"
+ },
+ {
+  "company": "Haldirams",
+  "stage": "Connected",
+  "owner": "Vishvender",
+  "unitPrice": 220000,
+  "nextAction": "To re-connect when we have a 3phase 60kVA solution.",
+  "priority": "medium"
+ },
+ {
+  "company": "Barbeque Nation",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "unitPrice": 220000,
+  "priority": "medium"
+ },
+ {
+  "company": "Theobroma",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 50,
+  "unitPrice": 220000,
+  "nextAction": "Reach out to the HO this week",
+  "priority": "medium"
+ },
+ {
+  "company": "Monginis",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 50,
+  "unitPrice": 220000,
+  "nextAction": "Reach out to the HO this week",
+  "priority": "medium"
+ },
+ {
+  "company": "Belgian Waffle & Co",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 20,
+  "unitPrice": 220000,
+  "nextAction": "Reach out to the HO this week",
+  "priority": "medium"
+ },
+ {
+  "company": "Keventers",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 20,
+  "unitPrice": 220000,
+  "nextAction": "Reach out to the HO this week",
+  "priority": "medium"
+ },
+ {
+  "company": "Salad Days",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 10,
+  "unitPrice": 220000,
+  "priority": "medium"
+ },
+ {
+  "company": "Taco Bell India",
+  "stage": "Connected",
+  "owner": "Vishvender",
+  "nextAction": "To re-connect when we have a 3phase 60kVA solution.",
+  "priority": "medium"
+ },
+ {
+  "company": "HPCL",
+  "stage": "Connected",
+  "owner": "Rahul",
+  "expectedVolume": 50,
+  "unitPrice": 310000,
+  "nextAction": "120 petrol pumps in Karnal alone. Try to approach to mandate hybrid solar to UP govt on 8th July. Good starting points for VPP.",
+  "priority": "high"
+ },
+ {
+  "company": "BPCL",
+  "stage": "Prospected",
+  "owner": "Rahul",
+  "expectedVolume": 20,
+  "unitPrice": 310000,
+  "nextAction": "120 petrol pumps in Karnal alone. Try to approach to mandate hybrid solar to UP govt on 8th July. Good starting points for VPP.",
+  "priority": "high"
+ },
+ {
+  "company": "IOCL",
+  "stage": "Prospected",
+  "owner": "Rahul",
+  "expectedVolume": 20,
+  "unitPrice": 310000,
+  "nextAction": "120 petrol pumps in Karnal alone. Try to approach to mandate hybrid solar to UP govt on 8th July. Good starting points for VPP.",
+  "priority": "high"
+ },
+ {
+  "company": "Max Fashion India",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 0,
+  "nextAction": "Outreach post 3 phase",
+  "priority": "low"
+ },
+ {
+  "company": "Lakme Salon",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 50,
+  "unitPrice": 220000,
+  "nextAction": "Reach out to the HO this week",
+  "priority": "medium"
+ },
+ {
+  "company": "VLCC",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 50,
+  "unitPrice": 220000,
+  "nextAction": "Connected via Email and interns. Find HO connect this week",
+  "priority": "medium"
+ },
+ {
+  "company": "Physics Wallah",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 50,
+  "unitPrice": 220000,
+  "nextAction": "Setup meeting next week"
+ },
+ {
+  "company": "RentOK (RushGro PGs)",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 5,
+  "unitPrice": 220000,
+  "nextAction": "Connected via Rushgro. Establish direct connect"
+ },
+ {
+  "company": "Hocco Ice Cream",
+  "stage": "Connected",
+  "owner": "Vishvender",
+  "expectedVolume": 20,
+  "unitPrice": 220000,
+  "nextAction": "Chetan lead dead. Japesh yet to connect to the team. Status of rahul's cold outreach?"
+ },
+ {
+  "company": "Naturals Ice Cream",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 20,
+  "unitPrice": 220000,
+  "nextAction": "Outreach this week"
+ },
+ {
+  "company": "Baskin Robbins India",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 100,
+  "unitPrice": 220000,
+  "nextAction": "Outreach this week"
+ },
+ {
+  "company": "Tata Power Mumbai",
+  "stage": "Pilot",
+  "owner": "Rahul"
+ },
+ {
+  "company": "Nxtra by Airtel",
+  "stage": "Connected",
+  "owner": "Vishvender",
+  "nextAction": "1st Meeting to be setup next week"
+ },
+ {
+  "company": "Volt Seal",
+  "stage": "Connected",
+  "owner": "Vishvender",
+  "nextAction": "1st Meeting to be setup next week"
+ },
+ {
+  "company": "GIZ GmbH",
+  "stage": "Connected",
+  "owner": "Vishvender",
+  "nextAction": "Followup email today"
+ },
+ {
+  "company": "PVVNL",
+  "stage": "Prospected",
+  "owner": "Rahul",
+  "nextAction": "Post working proto of VPP"
+ },
+ {
+  "company": "GUVNL",
+  "stage": "Connected",
+  "owner": "Vishvender",
+  "nextAction": "Post working proto of VPP"
+ },
+ {
+  "company": "Motovolt",
+  "stage": "Pilot",
+  "owner": "Rahul",
+  "nextAction": "??"
+ },
+ {
+  "company": "Konwert",
+  "stage": "Pilot",
+  "owner": "Rahul",
+  "nextAction": "??"
+ },
+ {
+  "company": "DSR Mobility",
+  "stage": "Pilot",
+  "owner": "Rahul",
+  "nextAction": "??"
+ },
+ {
+  "company": "Atul Auto",
+  "stage": "Outreached",
+  "owner": "Vishvender",
+  "nextAction": "Client decided to proceed with Exponent's battery as exponent as leasing Atul auto's vehicles via their leasing platform"
+ },
+ {
+  "company": "Bgauss",
+  "stage": "Outreached",
+  "owner": "Rahul",
+  "nextAction": "Nothing on the Inverter front. Do we approach others on the inverter + Battery as 1 front ?"
+ },
+ {
+  "company": "Piaggio",
+  "stage": "Outreached",
+  "owner": "Vishvender",
+  "nextAction": "72125 outreach or No?"
+ },
+ {
+  "company": "Royal Enfield",
+  "stage": "Connected",
+  "owner": "Rahul",
+  "nextAction": "CTO meeting. this is very important- Pitch inverter + battery to them."
+ },
+ {
+  "company": "Lohia Auto",
+  "stage": "Outreached",
+  "owner": "Vishvender",
+  "nextAction": "not connected this FY. Will re-connect to see if L5 can be an entry point now."
+ },
+ {
+  "company": "Hala Mobility",
+  "stage": "Prospected",
+  "owner": "Rahul",
+  "nextAction": "??"
+ },
+ {
+  "company": "Astro Motors",
+  "stage": "Outreached",
+  "owner": "Rahul",
+  "nextAction": "Reach out to CEO directly as abhishek has been unresponsive. reached out last month via phone and text"
+ },
+ {
+  "company": "Vorc Motors",
+  "stage": "Connected",
+  "owner": "Vishvender",
+  "nextAction": "Call next week to see if any opportunity has arisen- on  ESS front or L5 front"
+ },
+ {
+  "company": "OLS",
+  "stage": "Customer",
+  "owner": "Rahul"
+ },
+ {
+  "company": "OBSS",
+  "stage": "Customer",
+  "owner": "Rahul"
+ },
+ {
+  "company": "ATS Elgi",
+  "stage": "Connected",
+  "owner": "Rahul"
+ },
+ {
+  "company": "Nexilon",
+  "stage": "Connected",
+  "owner": "Rahul"
+ },
+ {
+  "company": "JBM Auto",
+  "stage": "Outreached",
+  "owner": "Vishvender",
+  "nextAction": "Dead Lead"
+ },
+ {
+  "company": "L&T",
+  "stage": "Outreached",
+  "owner": "Rahul",
+  "nextAction": "??"
+ },
+ {
+  "company": "Honda 2 Wheelers (HMSI)",
+  "stage": "Prospected",
+  "owner": "Rahul",
+  "nextAction": "Dead Lead"
+ },
+ {
+  "company": "Universal Power Systems",
+  "stage": "Outreached",
+  "owner": "Vishvender",
+  "nextAction": "Will call today to see if things have started moving"
+ },
+ {
+  "company": "State Bank of India",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "nextAction": "Outreach via to HO ASAP"
+ },
+ {
+  "company": "HDFC Bank",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "nextAction": "Outreach via to HO ASAP"
+ },
+ {
+  "company": "ICICI Bank",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "nextAction": "Outreach via to HO ASAP"
+ },
+ {
+  "company": "Axis Bank",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "nextAction": "Outreach via to HO ASAP"
+ },
+ {
+  "company": "Punjab National Bank",
+  "stage": "Prospected",
+  "owner": "Rahul",
+  "nextAction": "Outreach via to HO ASAP"
+ },
+ {
+  "company": "Bank of Baroda",
+  "stage": "Prospected",
+  "owner": "Rahul",
+  "nextAction": "Outreach via to HO ASAP"
+ },
+ {
+  "company": "Canara Bank",
+  "stage": "Prospected",
+  "owner": "Rahul",
+  "nextAction": "Outreach via to HO ASAP"
+ },
+ {
+  "company": "Union Bank of India",
+  "stage": "Prospected",
+  "owner": "Rahul",
+  "nextAction": "Outreach via to HO ASAP"
+ },
+ {
+  "company": "Kotak Mahindra Bank",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "nextAction": "Outreach via to HO ASAP"
+ },
+ {
+  "company": "Bajaj Finance",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "nextAction": "Outreach via to HO ASAP"
+ },
+ {
+  "company": "Shriram Finance",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "nextAction": "Outreach via to HO ASAP"
+ },
+ {
+  "company": "HDB Financial Services",
+  "stage": "Prospected",
+  "owner": "Rahul",
+  "nextAction": "Outreach via to HO ASAP"
+ },
+ {
+  "company": "Cholamandalam Finance",
+  "stage": "Prospected",
+  "owner": "Rahul",
+  "nextAction": "Outreach via to HO ASAP"
+ },
+ {
+  "company": "Piramal Capital & Housing Finance",
+  "stage": "Prospected",
+  "owner": "Vishvender"
+ },
+ {
+  "company": "Dental Distributor Ampro",
+  "stage": "Customer",
+  "owner": "Vishvender",
+  "expectedVolume": 130,
+  "unitPrice": 250000
+ },
+ {
+  "company": "RushGro",
+  "stage": "Customer",
+  "owner": "Vishvender",
+  "unitPrice": 220000
+ },
+ {
+  "company": "AlienKind",
+  "stage": "Customer",
+  "owner": "Vishvender",
+  "expectedVolume": 2,
+  "unitPrice": 220000,
+  "nextAction": "Via Rushgro- Outreach directly"
+ },
+ {
+  "company": "Boba Chai",
+  "stage": "Customer",
+  "owner": "Vishvender",
+  "expectedVolume": 30,
+  "unitPrice": 220000,
+  "nextAction": "Via Rushgro- Outreach directly"
+ },
+ {
+  "company": "Burger Maa",
+  "stage": "Connected",
+  "owner": "Vishvender",
+  "expectedVolume": 10,
+  "unitPrice": 220000,
+  "nextAction": "Via Rushgro- Outreach directly"
+ },
+ {
+  "company": "Samosa Party",
+  "stage": "Connected",
+  "owner": "Vishvender",
+  "expectedVolume": 20,
+  "unitPrice": 220000,
+  "nextAction": "Via Rushgro- Outreach directly"
+ },
+ {
+  "company": "Ab Coffee",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 20,
+  "unitPrice": 220000,
+  "nextAction": "Via Rushgro- Outreach directly"
+ },
+ {
+  "company": "Chai Sutta Bar",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 0,
+  "unitPrice": 220000,
+  "nextAction": "Via Rushgro- Outreach directly"
+ },
+ {
+  "company": "Sticky Rice (Ampro)",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 20,
+  "unitPrice": 252000,
+  "nextAction": "Meeting was due this week. Couldn't meet due to Udit's health. Now meeting next week to discuss for pilot"
+ },
+ {
+  "company": "SELCO Foundation",
+  "stage": "Customer",
+  "owner": "Vishvender",
+  "expectedVolume": 50,
+  "unitPrice": 310000,
+  "nextAction": "Connect with someone from sourcing team/strategy team"
+ },
+ {
+  "company": "CSR of large organisations",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 100,
+  "unitPrice": 310000,
+  "nextAction": "-"
+ },
+ {
+  "company": "Polar Bear",
+  "stage": "Meeting Done",
+  "owner": "Rahul",
+  "expectedVolume": 40,
+  "unitPrice": 220000,
+  "nextAction": "Rahul"
+ },
+ {
+  "company": "Giani's",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 30,
+  "unitPrice": 220000
+ },
+ {
+  "company": "Cream Stone",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 20,
+  "unitPrice": 220000
+ },
+ {
+  "company": "Go Zero",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 0,
+  "nextAction": "Do not operate retail stores"
+ },
+ {
+  "company": "NOTO Ice Cream",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 0
+ },
+ {
+  "company": "Geetanjali",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 50,
+  "unitPrice": 220000
+ },
+ {
+  "company": "Allen",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 20,
+  "unitPrice": 220000
+ },
+ {
+  "company": "NewShop (RushGro)",
+  "stage": "Prospected",
+  "owner": "Vishvender",
+  "expectedVolume": 30,
+  "unitPrice": 220000
+ },
+ {
+  "company": "FairDeal",
+  "stage": "Prospected",
+  "owner": "Vishvender"
+ },
+ {
+  "company": "MY TVS",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Ampere",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Baxy",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Esprinto",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Mechanify",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Battery Smart",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Lico",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Zypp",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Loadshare",
+  "stage": "Prospected"
+ },
+ {
+  "company": "FLuxx",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Novace",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Jitender",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Ekko",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Icon autocraft",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Etrica power",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Revolt",
+  "stage": "Prospected",
+  "nextAction": "Dead lead"
+ },
+ {
+  "company": "Ajashy",
+  "stage": "Prospected",
+  "nextAction": "To Connect when 3 phase is developed for testing"
+ },
+ {
+  "company": "TICM",
+  "stage": "Prospected",
+  "nextAction": "Opportunities on Tractor front to be re-initiated again post Lithium supply crisis solved"
+ },
+ {
+  "company": "GMR",
+  "stage": "Prospected"
+ },
+ {
+  "company": "United Movers",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Adani Green energy",
+  "stage": "Prospected"
+ },
+ {
+  "company": "EV Start",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Khalsa EV",
+  "stage": "Prospected",
+  "nextAction": "Went AWOL post connecting Re-inittiate talks for L5.",
+  "priority": "low"
+ },
+ {
+  "company": "Zomato",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Letsdriev",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Hero Motocorp",
+  "stage": "Prospected"
+ },
+ {
+  "company": "DSL Sales",
+  "stage": "Prospected"
+ },
+ {
+  "company": "3EV",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Terra Motors",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Om Sweets",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Motohom",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Nothing before Coffee.",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Modern Energy",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Dominos",
+  "stage": "Prospected"
+ },
+ {
+  "company": "McDonalds",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Taark Equipments",
+  "stage": "Prospected",
+  "nextAction": "Re-connect again for L5 and e-loader vehicles."
+ },
+ {
+  "company": "E3.ai",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Sudhir Power",
+  "stage": "Prospected",
+  "nextAction": "Will reconnect once we have a 3 phase solution."
+ },
+ {
+  "company": "Hyundai",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Lotus Wireless Technologies India",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Yamaha- Golfcart division",
+  "stage": "Prospected"
+ },
+ {
+  "company": "Dabangg EV",
+  "stage": "Prospected",
+  "nextAction": "Meet for L5 segment."
+ },
+ {
+  "company": "ACSG systems",
+  "stage": "Meeting Done",
+  "owner": "Vishvender",
+  "nextAction": "Meet with Megha of ACSG in Delhi next week"
+ }
+]

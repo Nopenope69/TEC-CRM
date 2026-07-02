@@ -157,6 +157,76 @@ app.get('/api/import-ess', (req, res) => {
   res.json({ ok: true, records: records.length, updated, added, updatedNames, addedNames })
 })
 
+// One-shot pipeline import (3 Jul sheet): upsert by exact company-name match.
+// Trigger via /api/import-pipeline?key=tec2026
+app.get('/api/import-pipeline', (req, res) => {
+  if ((req.query.key || '') !== (process.env.IMPORT_KEY || 'tec2026')) {
+    return res.status(403).json({ error: 'Invalid or missing key' })
+  }
+  let records
+  try {
+    records = JSON.parse(fs.readFileSync(path.join(__dirname, 'pipeline_import.json'), 'utf8'))
+  } catch (e) {
+    return res.status(500).json({ error: 'pipeline_import.json not found or invalid: ' + e.message })
+  }
+  const db = readDB()
+  db.leads = db.leads || []
+  const now = new Date().toISOString()
+  let updated = 0, added = 0
+  const updatedNames = [], addedNames = []
+
+  const recompute = (lead) => {
+    const vol = Number(lead.expectedVolume), price = Number(lead.unitPrice)
+    if (vol > 0 && price > 0) lead.dealValue = vol * price
+  }
+
+  // Known name-variant aliases: sheet name -> also accept this live normName
+  const ALIAS = { lt: 'ltev' }
+
+  for (const rec of records) {
+    const n = normName(rec.company)
+    const existing = db.leads.find(l => {
+      const e = normName(l.company)
+      return e === n || (ALIAS[n] && e === ALIAS[n])
+    })
+
+    if (existing) {
+      if (rec.stage && existing.stage !== rec.stage) {
+        existing.stageHistory = existing.stageHistory || []
+        existing.stageHistory.push({ id: 'sh-' + uid(), stage: rec.stage, movedAt: now, movedBy: existing.owner || 'import', note: 'Pipeline import 3 Jul' })
+        existing.stage = rec.stage
+        existing.stuckDays = 0
+      }
+      if (rec.owner) existing.owner = rec.owner
+      if (rec.expectedVolume !== '' && rec.expectedVolume != null) existing.expectedVolume = rec.expectedVolume
+      if (rec.unitPrice !== '' && rec.unitPrice != null) existing.unitPrice = rec.unitPrice
+      if (rec.nextAction) existing.nextAction = rec.nextAction
+      if (rec.priority) existing.priority = rec.priority
+      recompute(existing)
+      existing.updatedAt = now
+      updated++; updatedNames.push(existing.company)
+    } else {
+      const lead = {
+        id: 'lead-' + uid(),
+        company: rec.company, website: '', industry: '', size: '',
+        category: '', product: '',
+        stage: rec.stage || 'Prospected', owner: rec.owner || 'Vishvender', source: 'Pipeline 3 Jul',
+        priority: rec.priority || 'medium', notes: '',
+        expectedVolume: rec.expectedVolume ?? '', unitPrice: rec.unitPrice ?? '', dealValue: '',
+        stuckDays: 0, createdAt: now, updatedAt: now,
+        stageHistory: [{ id: 'sh-' + uid(), stage: rec.stage || 'Prospected', movedAt: now, movedBy: 'import', note: 'Pipeline import 3 Jul' }],
+        contacts: [], activities: [], nextAction: rec.nextAction || '', nextActionDue: null,
+        expectedCloseDate: null, closeDateHistory: [], slippageCount: 0, slippageDays: 0
+      }
+      recompute(lead)
+      db.leads.push(lead)
+      added++; addedNames.push(rec.company)
+    }
+  }
+  writeDB(db)
+  res.json({ ok: true, records: records.length, updated, added, total: db.leads.length, updatedNames, addedNames })
+})
+
 // One-shot cleanup: remove seed/sample leads by exact company name.
 // Trigger once via /api/purge-seed?key=tec2026 then it can be removed.
 app.get('/api/purge-seed', (req, res) => {
