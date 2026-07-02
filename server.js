@@ -12,7 +12,9 @@ const require = createRequire(import.meta.url)
 
 const app = express()
 const PORT = process.env.PORT || 3001
-const DB_PATH = path.join(__dirname, 'db.json')
+const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'db.json')
+const MONGODB_URI = process.env.MONGODB_URI || ''
+const MONGO_DB_NAME = process.env.MONGODB_DB || 'tec_crm'
 
 app.use(cors())
 app.use(express.json())
@@ -22,12 +24,76 @@ if (process.env.NODE_ENV === 'production') {
   app.use(express.static(path.join(__dirname, 'dist')))
 }
 
-// ── DB helpers ──────────────────────────────────────────────────────────────
+// ── DB layer ──────────────────────────────────────────────────────────────
+// Data is held in memory so existing routes can read/write synchronously.
+// Persistence goes to MongoDB when MONGODB_URI is set, otherwise to a local
+// db.json file (dev fallback). The whole app state lives in one Mongo document.
+let dbCache = { leads: [], settings: {} }
+let mongoCollection = null
+let mongoConnected = false
+
+async function initDB() {
+  if (MONGODB_URI) {
+    const { MongoClient } = await import('mongodb')
+    const client = new MongoClient(MONGODB_URI)
+    await client.connect()
+    mongoCollection = client.db(MONGO_DB_NAME).collection('appdata')
+    mongoConnected = true
+    const existing = await mongoCollection.findOne({ _id: 'main' })
+    if (existing) {
+      dbCache = { leads: existing.leads || [], settings: existing.settings || {} }
+      console.log(`Loaded ${dbCache.leads.length} leads from MongoDB`)
+    } else {
+      // First run: seed Mongo from the bundled db.json if present
+      let seed = { leads: [], settings: {} }
+      if (fs.existsSync(DB_PATH)) {
+        try { seed = JSON.parse(fs.readFileSync(DB_PATH, 'utf8')) } catch {}
+      }
+      dbCache = { leads: seed.leads || [], settings: seed.settings || {} }
+      await mongoCollection.replaceOne({ _id: 'main' }, { _id: 'main', ...dbCache }, { upsert: true })
+      console.log(`Seeded MongoDB with ${dbCache.leads.length} leads from db.json`)
+    }
+  } else {
+    // Local/dev fallback: use the JSON file
+    if (fs.existsSync(DB_PATH)) {
+      dbCache = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'))
+    } else {
+      fs.writeFileSync(DB_PATH, JSON.stringify(dbCache, null, 2))
+    }
+    console.log('MONGODB_URI not set — using local db.json (data will not persist on Render free tier)')
+  }
+}
+
+// ── Health check ──────────────────────────────────────────────────────────
+app.get('/api/health', async (req, res) => {
+  let pingOk = false
+  if (mongoCollection) {
+    try { await mongoCollection.findOne({ _id: 'main' }, { projection: { _id: 1 } }); pingOk = true } catch {}
+  }
+  res.json({
+    ok: true,
+    storage: MONGODB_URI ? 'mongodb' : 'file',
+    mongoConfigured: Boolean(MONGODB_URI),
+    mongoConnected,
+    mongoReachable: pingOk,
+    leadCount: (dbCache.leads || []).length,
+    persistent: Boolean(MONGODB_URI) && mongoConnected,
+    time: new Date().toISOString()
+  })
+})
+
 function readDB() {
-  return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'))
+  return dbCache
 }
 function writeDB(data) {
-  fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2))
+  dbCache = data
+  if (mongoCollection) {
+    // Persist in the background; log errors but don't block the request
+    mongoCollection.replaceOne({ _id: 'main' }, { _id: 'main', ...data }, { upsert: true })
+      .catch(err => console.error('MongoDB write failed:', err.message))
+  } else {
+    try { fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2)) } catch (err) { console.error('File write failed:', err.message) }
+  }
 }
 function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
@@ -74,6 +140,11 @@ app.post('/api/leads', (req, res) => {
     source: req.body.source || 'manual',
     priority: req.body.priority || 'medium',
     notes: req.body.notes || '',
+    expectedVolume: req.body.expectedVolume || '',
+    unitPrice: req.body.unitPrice || '',
+    dealValue: (Number(req.body.expectedVolume) > 0 && Number(req.body.unitPrice) > 0)
+      ? Number(req.body.expectedVolume) * Number(req.body.unitPrice)
+      : (req.body.dealValue || ''),
     stuckDays: 0,
     createdAt: now,
     updatedAt: now,
@@ -89,7 +160,11 @@ app.post('/api/leads', (req, res) => {
     contacts: req.body.contacts || [],
     activities: [],
     nextAction: req.body.nextAction || '',
-    nextActionDue: req.body.nextActionDue || null
+    nextActionDue: req.body.nextActionDue || null,
+    expectedCloseDate: req.body.expectedCloseDate || null,
+    closeDateHistory: req.body.expectedCloseDate ? [{ from: null, to: req.body.expectedCloseDate, changedAt: now }] : [],
+    slippageCount: 0,
+    slippageDays: 0
   }
   db.leads.push(lead)
   writeDB(db)
@@ -111,6 +186,27 @@ app.put('/api/leads/:id', (req, res) => {
   const prev = db.leads[idx]
   const now = new Date().toISOString()
   const updated = { ...prev, ...req.body, id: prev.id, updatedAt: now }
+
+  // Recompute dealValue from volume × price when either is provided
+  if (req.body.expectedVolume !== undefined || req.body.unitPrice !== undefined) {
+    const vol = Number(updated.expectedVolume)
+    const price = Number(updated.unitPrice)
+    if (vol > 0 && price > 0) updated.dealValue = vol * price
+  }
+
+  // Track close-date slippage
+  if (req.body.expectedCloseDate !== undefined && req.body.expectedCloseDate !== prev.expectedCloseDate) {
+    const oldDate = prev.expectedCloseDate || null
+    const newDate = req.body.expectedCloseDate || null
+    updated.closeDateHistory = [...(prev.closeDateHistory || []), { from: oldDate, to: newDate, changedAt: now }]
+    if (oldDate && newDate) {
+      const diffDays = Math.round((new Date(newDate) - new Date(oldDate)) / 86400000)
+      if (diffDays > 0) {
+        updated.slippageCount = (prev.slippageCount || 0) + 1
+        updated.slippageDays = (prev.slippageDays || 0) + diffDays
+      }
+    }
+  }
 
   // If stage changed, push to stageHistory
   if (req.body.stage && req.body.stage !== prev.stage) {
@@ -577,6 +673,13 @@ if (process.env.NODE_ENV === 'production') {
   })
 }
 
-app.listen(PORT, () => {
-  console.log(`TEC CRM server running on port ${PORT}`)
-})
+initDB()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`TEC CRM server running on port ${PORT}`)
+    })
+  })
+  .catch(err => {
+    console.error('Failed to initialize database:', err.message)
+    process.exit(1)
+  })

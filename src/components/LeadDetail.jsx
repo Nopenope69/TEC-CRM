@@ -66,8 +66,10 @@ export default function LeadDetail({ leadId, onBack }) {
       company: data.company, website: data.website, industry: data.industry,
       size: data.size, category: data.category, product: data.product,
       owner: data.owner, priority: data.priority, notes: data.notes,
+      expectedVolume: data.expectedVolume || '', unitPrice: data.unitPrice || '',
       dealValue: data.dealValue || '',
-      nextAction: data.nextAction, nextActionDue: data.nextActionDue ? data.nextActionDue.slice(0,10) : ''
+      nextAction: data.nextAction, nextActionDue: data.nextActionDue ? data.nextActionDue.slice(0,10) : '',
+      expectedCloseDate: data.expectedCloseDate ? data.expectedCloseDate.slice(0,10) : ''
     })
   }
 
@@ -269,9 +271,15 @@ export default function LeadDetail({ leadId, onBack }) {
               <EditField label="Product" value={form.product} onChange={v => setForm(f=>({...f, product:v}))} />
               <EditField label="Owner" type="select" value={form.owner} onChange={v => setForm(f=>({...f, owner:v}))} options={settings?.owners} />
               <EditField label="Priority" type="select" value={form.priority} onChange={v => setForm(f=>({...f, priority:v}))} options={['low','medium','high']} />
-              <EditField label="Deal Value (₹)" type="number" value={form.dealValue} onChange={v => setForm(f=>({...f, dealValue:v}))} />
+              <EditField label="Expected Volume" type="number" value={form.expectedVolume} onChange={v => setForm(f=>({...f, expectedVolume:v}))} />
+              <EditField label="Unit Price (₹)" type="number" value={form.unitPrice} onChange={v => setForm(f=>({...f, unitPrice:v}))} />
+              <div style={{ marginBottom: 12, padding: '8px 10px', background: '#F6F8F8', borderRadius: 6, border: '1px solid var(--border)' }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>Deal Value (Volume × Price)</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--deep)' }}>{(Number(form.expectedVolume) > 0 && Number(form.unitPrice) > 0) ? fmtValue(Number(form.expectedVolume) * Number(form.unitPrice)) : (form.dealValue ? fmtValue(form.dealValue) : '—')}</div>
+              </div>
               <EditField label="Next Action" value={form.nextAction} onChange={v => setForm(f=>({...f, nextAction:v}))} />
               <EditField label="Due Date" type="date" value={form.nextActionDue} onChange={v => setForm(f=>({...f, nextActionDue:v}))} />
+              <EditField label="Expected Close Date" type="date" value={form.expectedCloseDate} onChange={v => setForm(f=>({...f, expectedCloseDate:v}))} />
               <EditField label="Notes" type="textarea" value={form.notes} onChange={v => setForm(f=>({...f, notes:v}))} />
             </>
           ) : (
@@ -287,11 +295,25 @@ export default function LeadDetail({ leadId, onBack }) {
                 <div style={{ marginBottom: 10 }}>
                   <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>Deal Value</div>
                   <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--deep)' }}>{fmtValue(lead.dealValue)}</div>
+                  {(lead.expectedVolume && lead.unitPrice) ? (
+                    <div style={{ fontSize: 11, color: 'var(--muted)' }}>{Number(lead.expectedVolume).toLocaleString('en-IN')} × ₹{Number(lead.unitPrice).toLocaleString('en-IN')}</div>
+                  ) : null}
                   <div style={{ fontSize: 11, color: 'var(--muted)' }}>
                     {STAGE_PROB[lead.stage] || 0}% probability → weighted {fmtValue(lead.dealValue * (STAGE_PROB[lead.stage] || 0) / 100)}
                   </div>
                 </div>
               ) : <InfoRow label="Deal Value" value="—" />}
+              {lead.expectedCloseDate ? (
+                <div style={{ marginBottom: 10 }}>
+                  <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>Expected Close</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--deep)' }}>{fmtDate(lead.expectedCloseDate)}</div>
+                  {lead.slippageCount > 0 && (
+                    <div style={{ fontSize: 11, fontWeight: 600, color: '#DC2626', marginTop: 2 }}>
+                      ⚠ Slipped {lead.slippageCount}× · +{lead.slippageDays} days total
+                    </div>
+                  )}
+                </div>
+              ) : null}
               {lead.website && <InfoRow label="Website" value={<a href={`https://${lead.website}`} target="_blank" style={{ color: 'var(--teal)' }}>{lead.website}</a>} />}
               <InfoRow label="Added" value={fmtDate(lead.createdAt)} />
               <InfoRow label="Updated" value={fmtDate(lead.updatedAt)} />

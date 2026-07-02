@@ -10,10 +10,12 @@ export default function AddLeadModal({ onClose }) {
     stage: settings?.stages[0] || 'Prospected',
     owner: owner,
     priority: 'medium',
-    dealValue: '',
+    expectedVolume: '',
+    unitPrice: '',
     notes: '',
     nextAction: '',
     nextActionDue: '',
+    expectedCloseDate: '',
     contactName: '', contactTitle: '', contactEmail: '', contactPhone: ''
   })
   const [saving, setSaving] = useState(false)
@@ -25,6 +27,11 @@ export default function AddLeadModal({ onClose }) {
   }, [form.company, leads])
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
+
+  const computedValue = (Number(form.expectedVolume) > 0 && Number(form.unitPrice) > 0)
+    ? Number(form.expectedVolume) * Number(form.unitPrice)
+    : 0
+  const fmtINR = n => n >= 10000000 ? `₹${(n/10000000).toFixed(2)} Cr` : n >= 100000 ? `₹${(n/100000).toFixed(2)} L` : `₹${n.toLocaleString('en-IN')}`
 
   async function submit(e) {
     e.preventDefault()
@@ -105,9 +112,17 @@ export default function AddLeadModal({ onClose }) {
                 {settings?.owners.map(o => <option key={o}>{o}</option>)}
               </select>
             </Field>
-            <Field label="Deal Value (₹)">
-              <input style={inp} type="number" min="0" value={form.dealValue} onChange={e => set('dealValue', e.target.value)} placeholder="e.g. 2500000" />
+            <Field label="Expected Volume">
+              <input style={inp} type="number" min="0" value={form.expectedVolume} onChange={e => set('expectedVolume', e.target.value)} placeholder="e.g. 500 units / kWh" />
             </Field>
+            <Field label="Unit Price (₹)">
+              <input style={inp} type="number" min="0" value={form.unitPrice} onChange={e => set('unitPrice', e.target.value)} placeholder="e.g. 5000" />
+            </Field>
+          </div>
+
+          <div style={{ marginBottom: 16, padding: '10px 12px', background: 'var(--bg, #F6F8F8)', borderRadius: 7, border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Deal Value (Volume × Unit Price)</span>
+            <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--deep)' }}>{computedValue > 0 ? fmtINR(computedValue) : '—'}</span>
           </div>
 
           <div style={{ marginBottom: 16 }}>
@@ -131,6 +146,9 @@ export default function AddLeadModal({ onClose }) {
             </Field>
             <Field label="Due Date">
               <input type="date" style={inp} value={form.nextActionDue} onChange={e => set('nextActionDue', e.target.value)} />
+            </Field>
+            <Field label="Expected Close Date">
+              <input type="date" style={inp} value={form.expectedCloseDate} onChange={e => set('expectedCloseDate', e.target.value)} />
             </Field>
           </div>
 

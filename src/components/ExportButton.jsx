@@ -38,6 +38,9 @@ export default function ExportButton() {
           'Days in Stage': daysSinceStage(l),
           'Owner': l.owner,
           'Priority': l.priority,
+          'Expected Volume': l.expectedVolume ? Number(l.expectedVolume) : '',
+          'Unit Price (₹)': l.unitPrice ? Number(l.unitPrice) : '',
+          'Deal Value (₹)': l.dealValue ? Number(l.dealValue) : '',
           'Primary Contact': primary?.name || '',
           'Contact Email': primary?.email || '',
           'Next Action': l.nextAction || '',
@@ -129,7 +132,8 @@ function styleSheet(ws, rowCount) {
   // Set column widths
   ws['!cols'] = [
     {wch: 25}, {wch: 12}, {wch: 22}, {wch: 16}, {wch: 12},
-    {wch: 10}, {wch: 10}, {wch: 20}, {wch: 25}, {wch: 30},
+    {wch: 10}, {wch: 10}, {wch: 15}, {wch: 14}, {wch: 16},
+    {wch: 20}, {wch: 25}, {wch: 30},
     {wch: 12}, {wch: 14}, {wch: 14}, {wch: 40}
   ]
 }

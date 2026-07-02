@@ -98,6 +98,39 @@ export default function AnalyticsView() {
       color: STAGE_COLORS[i]
     }))
 
+    // Stage-to-stage conversion (based on how many leads ever reached each stage)
+    const reached = stage => leads.filter(l => (l.stageHistory || []).some(s => s.stage === stage)).length
+    const conversion = STAGES.slice(0, -1).map((stage, i) => {
+      const from = reached(stage)
+      const to = reached(STAGES[i + 1])
+      return { from: stage, to: STAGES[i + 1], rate: from > 0 ? Math.round((to / from) * 100) : 0, fromCount: from, toCount: to }
+    })
+
+    // Avg sales cycle: created → reached Customer, for won deals
+    const wonCycles = customers.map(l => {
+      const h = l.stageHistory || []
+      const won = h.find(s => s.stage === 'Customer')
+      if (!won) return null
+      return (new Date(won.movedAt) - new Date(l.createdAt)) / 86400000
+    }).filter(v => v != null && v >= 0)
+    const avgSalesCycle = wonCycles.length ? Math.round(wonCycles.reduce((a, b) => a + b, 0) / wonCycles.length) : 0
+
+    // Slippage: deals whose expected close date has been pushed later
+    const openStages = STAGES.filter(s => s !== 'Customer')
+    const slipped = leads
+      .filter(l => (l.slippageCount || 0) > 0)
+      .map(l => ({
+        company: l.company, stage: l.stage, owner: l.owner,
+        count: l.slippageCount || 0, days: l.slippageDays || 0,
+        dealValue: Number(l.dealValue || 0), expectedCloseDate: l.expectedCloseDate,
+        open: openStages.includes(l.stage)
+      }))
+      .sort((a, b) => b.days - a.days)
+    const slippedOpen = slipped.filter(s => s.open)
+    const totalSlipDays = slipped.reduce((s, d) => s + d.days, 0)
+    const avgSlipDays = slipped.length ? Math.round(totalSlipDays / slipped.length) : 0
+    const slippageStats = { slipped, slippedOpen, avgSlipDays, dealsSlipped: slipped.length, openSlipped: slippedOpen.length }
+
     // Activities in period
     const allActivities = []
     leads.forEach(l => l.activities?.forEach(a => {
@@ -138,7 +171,7 @@ export default function AnalyticsView() {
       return { label, count, start, end }
     }).reverse()
 
-    return { totalLeads, winRate, totalPipeline, weightedPipeline, funnel, velocity, actByType, ownerStats, catStats, weeks, allActivities }
+    return { totalLeads, winRate, totalPipeline, weightedPipeline, funnel, velocity, conversion, avgSalesCycle, slippageStats, actByType, ownerStats, catStats, weeks, allActivities }
   }, [leads, settings, period])
 
   const maxFunnel = Math.max(...stats.funnel.map(f => f.count), 1)
@@ -194,9 +227,20 @@ export default function AnalyticsView() {
       {/* Row 3: Stage velocity + Owner comparison */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
         <Card title="Stage Velocity — avg days per stage">
-          <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 12 }}>How long leads typically spend in each stage before moving forward.</div>
+          <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 12 }}>
+            How long leads typically spend in each stage before moving forward. Avg sales cycle (new → Customer): <b style={{ color: 'var(--deep)' }}>{stats.avgSalesCycle > 0 ? `${stats.avgSalesCycle} days` : '—'}</b>
+          </div>
           {stats.velocity.map(v => (
             <HBar key={v.stage} label={v.stage} value={v.avgDays} max={maxVelocity} color={v.avgDays > 30 ? '#DC2626' : v.avgDays > 14 ? '#D97706' : '#0D9488'} suffix=" days" />
+          ))}
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--deep)', margin: '16px 0 10px' }}>Stage-to-Stage Conversion</div>
+          {stats.conversion.map(c => (
+            <div key={c.from} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 0', borderBottom: '1px solid var(--border)' }}>
+              <span style={{ fontSize: 11, color: 'var(--mid)' }}>{c.from} → {c.to}</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: c.rate >= 60 ? '#16A34A' : c.rate >= 30 ? '#D97706' : '#DC2626' }}>
+                {c.rate}% <span style={{ fontSize: 10, fontWeight: 500, color: 'var(--muted)' }}>({c.toCount}/{c.fromCount})</span>
+              </span>
+            </div>
           ))}
         </Card>
 
@@ -220,6 +264,40 @@ export default function AnalyticsView() {
               </div>
             </div>
           ))}
+        </Card>
+      </div>
+
+      {/* Row 3.5: Slippage */}
+      <div style={{ marginBottom: 16 }}>
+        <Card title="Close-Date Slippage — deals whose expected close keeps getting pushed">
+          <div style={{ display: 'flex', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
+            <KpiCard label="Deals Slipped" value={stats.slippageStats.dealsSlipped} sub={`${stats.slippageStats.openSlipped} still open`} color="#DC2626" />
+            <KpiCard label="Avg Slip" value={`${stats.slippageStats.avgSlipDays}d`} sub="Per slipped deal" color="#D97706" />
+          </div>
+          {stats.slippageStats.slipped.length === 0 ? (
+            <div style={{ color: 'var(--muted)', fontSize: 13 }}>No deals have slipped their close date. Clean forecast.</div>
+          ) : (
+            <div>
+              <div style={{ display: 'flex', fontSize: 10, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em', padding: '0 4px 6px', borderBottom: '1px solid var(--border)' }}>
+                <span style={{ flex: 2 }}>Company</span>
+                <span style={{ flex: 1.4 }}>Stage</span>
+                <span style={{ flex: 1 }}>Owner</span>
+                <span style={{ width: 70, textAlign: 'right' }}>Slips</span>
+                <span style={{ width: 90, textAlign: 'right' }}>Days Late</span>
+                <span style={{ width: 90, textAlign: 'right' }}>Value</span>
+              </div>
+              {stats.slippageStats.slipped.slice(0, 12).map((s, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'center', fontSize: 12, padding: '7px 4px', borderBottom: '1px solid var(--border)', opacity: s.open ? 1 : 0.55 }}>
+                  <span style={{ flex: 2, fontWeight: 600, color: 'var(--deep)' }}>{s.company}</span>
+                  <span style={{ flex: 1.4, color: 'var(--mid)' }}>{s.stage}</span>
+                  <span style={{ flex: 1, color: 'var(--mid)' }}>{s.owner}</span>
+                  <span style={{ width: 70, textAlign: 'right', color: 'var(--mid)' }}>{s.count}×</span>
+                  <span style={{ width: 90, textAlign: 'right', fontWeight: 700, color: s.days > 30 ? '#DC2626' : '#D97706' }}>+{s.days}d</span>
+                  <span style={{ width: 90, textAlign: 'right', color: 'var(--deep)' }}>{fmtValue(s.dealValue)}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </Card>
       </div>
 
