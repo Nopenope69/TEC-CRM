@@ -25,6 +25,34 @@ function daysSince(dateStr) {
   return Math.floor((Date.now() - new Date(dateStr)) / (1000 * 60 * 60 * 24))
 }
 
+// Whole-days until a due date (negative = overdue). null if no date.
+function daysUntil(dateStr) {
+  if (!dateStr) return null
+  const today = new Date(); today.setHours(0, 0, 0, 0)
+  const due = new Date(dateStr); due.setHours(0, 0, 0, 0)
+  return Math.round((due - today) / (1000 * 60 * 60 * 24))
+}
+// "Due soon" = overdue or due within 3 days
+function isDueSoon(dateStr) {
+  const d = daysUntil(dateStr)
+  return d !== null && d <= 3
+}
+function fmtDue(dateStr) {
+  const d = daysUntil(dateStr)
+  if (d === null) return null
+  if (d < 0) return `${Math.abs(d)}d overdue`
+  if (d === 0) return 'Today'
+  if (d === 1) return 'Tomorrow'
+  return `in ${d}d`
+}
+function dueColor(dateStr) {
+  const d = daysUntil(dateStr)
+  if (d === null) return 'var(--muted)'
+  if (d < 0) return 'var(--red)'
+  if (d <= 3) return '#B45309'
+  return 'var(--mid)'
+}
+
 function fmtValue(v) {
   if (!v || isNaN(v)) return null
   const n = Number(v)
@@ -42,6 +70,17 @@ export default function LeadsTable() {
   const [sortBy, setSortBy] = useState('updatedAt')
   const [sortDir, setSortDir] = useState('desc')
   const [showAdd, setShowAdd] = useState(false)
+  const [priorityOnly, setPriorityOnly] = useState(false)
+
+  async function togglePin(e, lead) {
+    e.stopPropagation()
+    await fetch(`/api/leads/${lead.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pinned: !lead.pinned })
+    })
+    refresh()
+  }
 
   // Bulk selection
   const [selected, setSelected] = useState(new Set())
@@ -62,9 +101,20 @@ export default function LeadsTable() {
       if (filterStage !== 'All' && l.stage !== filterStage) return false
       if (filterOwner !== 'All' && l.owner !== filterOwner) return false
       if (filterCat !== 'All' && l.category !== filterCat) return false
+      if (priorityOnly && !l.pinned) return false
       return true
     })
     .sort((a, b) => {
+      // Tier 1: pinned/priority leads always float to the very top
+      if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1
+      // Tier 2: due-soon (overdue or <=3 days) sit just below pinned
+      const aDue = isDueSoon(a.nextActionDue), bDue = isDueSoon(b.nextActionDue)
+      if (aDue !== bDue) return aDue ? -1 : 1
+      // Among due-soon leads, soonest (most overdue) first
+      if (aDue && bDue) {
+        const da = daysUntil(a.nextActionDue), db = daysUntil(b.nextActionDue)
+        if (da !== db) return da - db
+      }
       let av = a[sortBy], bv = b[sortBy]
       if (sortBy === 'company') { av = av?.toLowerCase(); bv = bv?.toLowerCase() }
       if (av < bv) return sortDir === 'asc' ? -1 : 1
@@ -174,6 +224,16 @@ export default function LeadsTable() {
           <option>All</option>
           {settings?.categories.map(c => <option key={c}>{c}</option>)}
         </select>
+        <button
+          onClick={() => setPriorityOnly(v => !v)}
+          style={{
+            ...inp, cursor: 'pointer', fontWeight: 600,
+            color: priorityOnly ? '#B45309' : 'var(--muted)',
+            background: priorityOnly ? '#FFFBEB' : '#fff',
+            borderColor: priorityOnly ? '#FDE68A' : undefined
+          }}
+          title="Show only priority (starred) leads"
+        >★ Priority only</button>
         <div style={{ flex: 1 }} />
         <span style={{ fontSize: 13, color: 'var(--muted)' }}>{filtered.length} leads</span>
         <ExportButton />
@@ -185,7 +245,8 @@ export default function LeadsTable() {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>
             <tr style={{ background: 'var(--surface)', borderBottom: '2px solid var(--border)', position: 'sticky', top: 0, zIndex: 1 }}>
-              <th style={{ ...th, width: 36, padding: '10px 8px 10px 16px' }}>
+              <th style={{ ...th, width: 30, padding: '10px 0 10px 12px' }}></th>
+              <th style={{ ...th, width: 36, padding: '10px 8px 10px 8px' }}>
                 <input type="checkbox" checked={allSelected} onChange={toggleAll} style={{ cursor: 'pointer' }} />
               </th>
               {[
@@ -194,6 +255,7 @@ export default function LeadsTable() {
                 ['stage', 'Stage'],
                 ['owner', 'Owner'],
                 ['updatedAt', 'Last Updated'],
+                ['nextActionDue', 'Due'],
                 ['dealValue', 'Deal Value'],
               ].map(([col, label]) => (
                 <th key={col} onClick={() => toggleSort(col)} style={th}>{label}{sortIcon(col)}</th>
@@ -217,11 +279,18 @@ export default function LeadsTable() {
                 <tr
                   key={lead.id}
                   onClick={() => openLead(lead.id)}
-                  style={{ borderBottom: '1px solid var(--border)', cursor: 'pointer', transition: 'background 0.1s', background: isSelected ? '#F0FDF4' : 'transparent' }}
+                  style={{ borderBottom: '1px solid var(--border)', cursor: 'pointer', transition: 'background 0.1s', background: isSelected ? '#F0FDF4' : lead.pinned ? '#FFFDF5' : 'transparent' }}
                   onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = '#F8FAFC' }}
-                  onMouseLeave={e => { e.currentTarget.style.background = isSelected ? '#F0FDF4' : 'transparent' }}
+                  onMouseLeave={e => { e.currentTarget.style.background = isSelected ? '#F0FDF4' : lead.pinned ? '#FFFDF5' : 'transparent' }}
                 >
-                  <td style={{ ...td, padding: '12px 8px 12px 16px' }} onClick={e => { e.stopPropagation(); toggleOne(lead.id) }}>
+                  <td style={{ ...td, padding: '12px 0 12px 12px', textAlign: 'center' }}>
+                    <button
+                      onClick={e => togglePin(e, lead)}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, lineHeight: 1, color: lead.pinned ? '#F59E0B' : '#D1D5DB', padding: 0 }}
+                      title={lead.pinned ? 'Unpin from priority' : 'Mark as priority'}
+                    >{lead.pinned ? '★' : '☆'}</button>
+                  </td>
+                  <td style={{ ...td, padding: '12px 8px 12px 8px' }} onClick={e => { e.stopPropagation(); toggleOne(lead.id) }}>
                     <input type="checkbox" checked={isSelected} onChange={() => toggleOne(lead.id)} style={{ cursor: 'pointer' }} />
                   </td>
                   <td style={td}>
@@ -242,6 +311,13 @@ export default function LeadsTable() {
                   <td style={td}>{lead.owner}</td>
                   <td style={td}>
                     <span style={{ color: d > 7 ? 'var(--red)' : 'var(--muted)', fontSize: 12 }}>{d}d ago</span>
+                  </td>
+                  <td style={td}>
+                    {fmtDue(lead.nextActionDue)
+                      ? <span style={{ fontSize: 12, fontWeight: isDueSoon(lead.nextActionDue) ? 700 : 500, color: dueColor(lead.nextActionDue) }}>
+                          {isDueSoon(lead.nextActionDue) ? '⏰ ' : ''}{fmtDue(lead.nextActionDue)}
+                        </span>
+                      : <span style={{ color: 'var(--muted)', fontSize: 11 }}>—</span>}
                   </td>
                   <td style={td}>
                     {fmtValue(lead.dealValue)

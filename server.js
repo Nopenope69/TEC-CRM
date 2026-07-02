@@ -336,6 +336,12 @@ app.put('/api/leads/:id', (req, res) => {
     }
   }
 
+  // Stamp when the free-text notes blob was last edited (for staleness display)
+  if (req.body.notes !== undefined && req.body.notes !== prev.notes) {
+    updated.notesUpdatedAt = now
+    updated.notesUpdatedBy = req.body.owner || prev.owner
+  }
+
   // If stage changed, push to stageHistory
   if (req.body.stage && req.body.stage !== prev.stage) {
     updated.stageHistory = [

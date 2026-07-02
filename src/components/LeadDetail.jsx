@@ -37,6 +37,17 @@ function fmtDate(d) {
 function fmtDateTime(d) {
   return new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 }
+function timeAgo(d) {
+  if (!d) return ''
+  const s = Math.floor((Date.now() - new Date(d)) / 1000)
+  if (s < 60) return 'just now'
+  const m = Math.floor(s / 60); if (m < 60) return `${m}m ago`
+  const h = Math.floor(m / 60); if (h < 24) return `${h}h ago`
+  const days = Math.floor(h / 24); if (days < 7) return `${days}d ago`
+  const w = Math.floor(days / 7); if (w < 5) return `${w}w ago`
+  const mo = Math.floor(days / 30); if (mo < 12) return `${mo}mo ago`
+  return `${Math.floor(days / 365)}y ago`
+}
 
 export default function LeadDetail({ leadId, onBack }) {
   const { settings, owner: currentOwner, refresh } = useContext(AppContext)
@@ -56,6 +67,17 @@ export default function LeadDetail({ leadId, onBack }) {
   const [showHandoff, setShowHandoff] = useState(false)
   const [handoffOwner, setHandoffOwner] = useState('')
   const [handoffNote, setHandoffNote] = useState('')
+
+  async function togglePin() {
+    if (!lead) return
+    await fetch(`/api/leads/${lead.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pinned: !lead.pinned })
+    })
+    await load()
+    refresh()
+  }
 
   async function load() {
     if (!leadId) return
@@ -219,6 +241,7 @@ export default function LeadDetail({ leadId, onBack }) {
       {/* Header */}
       <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border)', background: 'var(--white)', display: 'flex', alignItems: 'center', gap: 12 }}>
         <button onClick={onBack} style={{ background: 'none', border: 'none', color: 'var(--teal)', cursor: 'pointer', fontSize: 13, fontWeight: 600, padding: '4px 0' }}>← Back</button>
+        <button onClick={togglePin} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, lineHeight: 1, color: lead.pinned ? '#F59E0B' : '#D1D5DB', padding: 0 }} title={lead.pinned ? 'Unpin from priority' : 'Mark as priority'}>{lead.pinned ? '★' : '☆'}</button>
         <div style={{ flex: 1 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--deep)' }}>{lead.company}</h2>
@@ -329,7 +352,14 @@ export default function LeadDetail({ leadId, onBack }) {
               {lead.notes && (
                 <>
                   <hr style={{ margin: '14px 0', border: 'none', borderTop: '1px solid var(--border)' }} />
-                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 6 }}>Notes</div>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Notes</span>
+                    {lead.notesUpdatedAt && (
+                      <span style={{ fontSize: 11, color: 'var(--muted)' }}>
+                        updated {timeAgo(lead.notesUpdatedAt)}{lead.notesUpdatedBy ? ` · ${lead.notesUpdatedBy}` : ''}
+                      </span>
+                    )}
+                  </div>
                   <div style={{ fontSize: 13, color: 'var(--mid)', lineHeight: 1.6 }}>{lead.notes}</div>
                 </>
               )}
@@ -458,7 +488,7 @@ export default function LeadDetail({ leadId, onBack }) {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                             <span style={{ fontWeight: 700, fontSize: 13, color: isInternal ? '#92400E' : 'var(--deep)' }}>{act.type}</span>
                             {contact && <span style={{ fontSize: 11, color: 'var(--muted)' }}>with {contact.name}</span>}
-                            <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 'auto' }}>{fmtDateTime(act.date)} · {act.owner}</span>
+                            <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 'auto' }}>{fmtDateTime(act.date)} · {timeAgo(act.date)} · {act.owner}</span>
                             <button onClick={() => deleteActivity(act.id)} style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: 14 }} title="Delete">×</button>
                           </div>
                           <div style={{ fontSize: 13, color: 'var(--mid)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
