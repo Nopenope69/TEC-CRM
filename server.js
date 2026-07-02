@@ -157,6 +157,28 @@ app.get('/api/import-ess', (req, res) => {
   res.json({ ok: true, records: records.length, updated, added, updatedNames, addedNames })
 })
 
+// One-shot cleanup: remove seed/sample leads by exact company name.
+// Trigger once via /api/purge-seed?key=tec2026 then it can be removed.
+app.get('/api/purge-seed', (req, res) => {
+  if ((req.query.key || '') !== (process.env.IMPORT_KEY || 'tec2026')) {
+    return res.status(403).json({ error: 'Invalid or missing key' })
+  }
+  const PURGE = [
+    'Delhivery', 'Safexpress', 'Blue Dart', 'Mahindra Logistics', 'TVS Supply Chain Solutions',
+    'Amazon India', 'Reliance Retail', 'DMart (Avenue Supermarts)',
+    'Apollo Hospitals', 'Fortis Healthcare', 'Cipla (Manufacturing Plants)', 'Sun Pharma'
+  ]
+  const db = readDB()
+  const before = db.leads.length
+  const removed = []
+  db.leads = db.leads.filter(l => {
+    if (PURGE.includes(l.company)) { removed.push(l.company); return false }
+    return true
+  })
+  writeDB(db)
+  res.json({ ok: true, before, after: db.leads.length, removedCount: removed.length, removed })
+})
+
 function readDB() {
   return dbCache
 }
