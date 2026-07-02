@@ -82,6 +82,81 @@ app.get('/api/health', async (req, res) => {
   })
 })
 
+// ── One-time ESS Master Sheet import ────────────────────────────────────────
+// Idempotent: matches by company name, updates existing leads, adds new ones.
+// Trigger by opening /api/import-ess?key=tec2026 in a browser once.
+function normName(x) {
+  return String(x || '')
+    .replace(/\(.*?\)/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, '')
+    .replace(/\b(pvt|ltd|limited|india|motors?|the|inc|llp|co)\b/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+app.get('/api/import-ess', (req, res) => {
+  if ((req.query.key || '') !== (process.env.IMPORT_KEY || 'tec2026')) {
+    return res.status(403).json({ error: 'Invalid or missing key' })
+  }
+  let records
+  try {
+    records = JSON.parse(fs.readFileSync(path.join(__dirname, 'ess_import.json'), 'utf8'))
+  } catch (e) {
+    return res.status(500).json({ error: 'ess_import.json not found or invalid: ' + e.message })
+  }
+  const db = readDB()
+  db.leads = db.leads || []
+  const now = new Date().toISOString()
+  const MARK = '[ESS Sheet]'
+  let updated = 0, added = 0
+  const updatedNames = [], addedNames = []
+
+  for (const rec of records) {
+    const n = normName(rec.company)
+    const existing = db.leads.find(l => {
+      const e = normName(l.company)
+      return e === n || (n.length >= 4 && (e.includes(n) || n.includes(e)))
+    })
+    const noteBlock = rec.essNotes ? `${MARK} ${rec.essNotes}` : ''
+
+    if (existing) {
+      if (rec.stage && existing.stage !== rec.stage) {
+        existing.stageHistory = existing.stageHistory || []
+        existing.stageHistory.push({ id: 'sh-' + uid(), stage: rec.stage, movedAt: now, movedBy: existing.owner || 'import', note: 'ESS sheet import' })
+        existing.stage = rec.stage
+      }
+      if (rec.expectedVolume !== '' && rec.expectedVolume != null) existing.expectedVolume = rec.expectedVolume
+      if (rec.unitPrice !== '' && rec.unitPrice != null) existing.unitPrice = rec.unitPrice
+      if (rec.dealValue !== '' && rec.dealValue != null) existing.dealValue = rec.dealValue
+      if (rec.nextAction) existing.nextAction = rec.nextAction
+      if (!existing.industry && rec.industry) existing.industry = rec.industry
+      if (!existing.product && rec.product) existing.product = rec.product
+      if (!existing.category && rec.category) existing.category = rec.category
+      // Refresh the ESS notes block without duplicating it on re-run
+      const base = String(existing.notes || '').split(MARK)[0].trim()
+      existing.notes = noteBlock ? (base ? base + '\n' + noteBlock : noteBlock) : existing.notes
+      existing.updatedAt = now
+      updated++; updatedNames.push(existing.company)
+    } else {
+      db.leads.push({
+        id: 'lead-' + uid(),
+        company: rec.company, website: '', industry: rec.industry || '', size: '',
+        category: rec.category || 'ESS', product: rec.product || '',
+        stage: rec.stage || 'Prospected', owner: 'Vishvender', source: rec.source || 'ESS Master Sheet',
+        priority: 'medium', notes: noteBlock,
+        expectedVolume: rec.expectedVolume ?? '', unitPrice: rec.unitPrice ?? '', dealValue: rec.dealValue ?? '',
+        stuckDays: 0, createdAt: now, updatedAt: now,
+        stageHistory: [{ id: 'sh-' + uid(), stage: rec.stage || 'Prospected', movedAt: now, movedBy: 'import', note: 'ESS sheet import' }],
+        contacts: [], activities: [], nextAction: rec.nextAction || '', nextActionDue: null,
+        expectedCloseDate: null, closeDateHistory: [], slippageCount: 0, slippageDays: 0
+      })
+      added++; addedNames.push(rec.company)
+    }
+  }
+  writeDB(db)
+  res.json({ ok: true, records: records.length, updated, added, updatedNames, addedNames })
+})
+
 function readDB() {
   return dbCache
 }
