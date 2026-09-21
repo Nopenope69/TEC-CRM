@@ -5,6 +5,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 import { createRequire } from 'module'
 import nodemailer from 'nodemailer'
+import XLSX from 'xlsx'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -17,6 +18,9 @@ const MONGODB_URI = process.env.MONGODB_URI || ''
 const MONGO_DB_NAME = process.env.MONGODB_DB || 'tec_crm'
 
 app.use(cors())
+// The generic importer sends spreadsheets as base64 JSON, so it needs a bigger body
+// limit than the 100kb default. Mounted first so the other routes keep the small cap.
+app.use('/api/import', express.json({ limit: '15mb' }))
 app.use(express.json())
 
 // Serve static React build in production
@@ -408,6 +412,297 @@ app.put('/api/leads/:id', (req, res) => {
   db.leads[idx] = updated
   writeDB(db)
   res.json(updated)
+})
+
+// ── GENERIC SHEET IMPORTER + DUPLICATE FINDER ────────────────────────────────
+// Replaces writing a bespoke /api/import-<name> route per spreadsheet.
+//   POST /api/import/preview -> headers, sample rows, guessed column mapping
+//   POST /api/import/commit  -> applies a confirmed mapping (dryRun:true = no writes)
+// The file travels as base64 in a JSON body (see the /api/import body-limit above).
+// Gated with the same key as the one-shot import routes (header x-import-key).
+const IMPORT_FIELDS = [
+  'company', 'category', 'product', 'stage', 'owner', 'priority', 'industry', 'website',
+  'expectedVolume', 'unitPrice', 'nextAction', 'source', 'notes'
+]
+const IMPORT_HEADER_GUESS = {
+  company: 'company', companyname: 'company', name: 'company', account: 'company', organisation: 'company', organization: 'company',
+  category: 'category', segment: 'category',
+  product: 'product', subsegment: 'product', variant: 'product',
+  stage: 'stage', status: 'stage',
+  owner: 'owner', rep: 'owner', assignedto: 'owner',
+  priority: 'priority',
+  industry: 'industry', sector: 'industry',
+  website: 'website', url: 'website', domain: 'website',
+  expectedvolume: 'expectedVolume', volume: 'expectedVolume', qty: 'expectedVolume', quantity: 'expectedVolume',
+  unitprice: 'unitPrice', price: 'unitPrice',
+  nextaction: 'nextAction', next: 'nextAction',
+  source: 'source',
+  notes: 'notes', note: 'notes', remarks: 'notes', comments: 'notes'
+}
+const MAX_IMPORT_ROWS = 5000
+
+function requireImportKey(req, res) {
+  const given = req.get('x-import-key') || req.query.key || ''
+  if (given !== (process.env.IMPORT_KEY || 'tec2026')) {
+    res.status(403).json({ error: 'Invalid or missing import key' })
+    return false
+  }
+  return true
+}
+
+function guessImportMapping(headers) {
+  const used = new Set()
+  const out = {}
+  headers.forEach(h => {
+    const f = IMPORT_HEADER_GUESS[String(h).toLowerCase().replace(/[^a-z]/g, '')] || null
+    if (f && !used.has(f)) { used.add(f); out[h] = f } else out[h] = null
+  })
+  return out
+}
+
+function parseSheet(fileBase64) {
+  if (!fileBase64 || typeof fileBase64 !== 'string') throw new Error('No file received')
+  const wb = XLSX.read(Buffer.from(fileBase64, 'base64'), { type: 'buffer' })
+  const sheet = wb.Sheets[wb.SheetNames[0]]
+  if (!sheet) throw new Error('No sheet found in file')
+  const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' })
+  if (rows.length > MAX_IMPORT_ROWS) throw new Error(`Too many rows (${rows.length}); limit is ${MAX_IMPORT_ROWS}`)
+  return rows
+}
+
+// Dice coefficient over character bigrams: cheap, dependency-free, good enough
+// to flag "look at this" — never used to auto-merge.
+function bigrams(s) {
+  const out = []
+  for (let i = 0; i < s.length - 1; i++) out.push(s.slice(i, i + 2))
+  return out
+}
+function dice(A, B, a = '', b = '') {
+  if (A.length === 0 || B.length === 0) return a === b ? 1 : 0
+  const bag = new Map()
+  A.forEach(g => bag.set(g, (bag.get(g) || 0) + 1))
+  let hits = 0
+  B.forEach(g => {
+    const c = bag.get(g) || 0
+    if (c > 0) { hits++; bag.set(g, c - 1) }
+  })
+  return (2 * hits) / (A.length + B.length)
+}
+
+// Words that don't identify a company on their own. Stripped before comparing so
+// "Patel Material Handling Equipment" and "SRE Material Handling Equipment" don't
+// look alike. Extend freely for new sectors.
+const GENERIC_WORDS = new Set([
+  'industries', 'industry', 'industrial', 'enterprise', 'enterprises', 'technologies', 'technology', 'systems', 'solutions',
+  'services', 'group', 'manufacturing', 'mfg', 'corporation', 'corp', 'trading', 'engineering', 'engineers', 'engineer',
+  'equipment', 'equipments', 'international', 'material', 'handling', 'lift', 'lifts', 'crane', 'cranes',
+  'hydraulics', 'elevators', 'machines', 'tools'
+])
+function levenshtein(a, b) {
+  const dp = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    let prev = dp[0]; dp[0] = i
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = dp[j]
+      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1))
+      prev = tmp
+    }
+  }
+  return dp[b.length]
+}
+// A name is split into aliases on " / " ("Vimal Industries / VimalNX"), each alias is
+// lower-cased, stripped of punctuation/suffixes/generic words, and compared separately.
+function nameKey(company) {
+  const parts = String(company || '').split(/\s+\/\s+|\s+aka\s+/i).map(p => {
+    const all = normName(p).split(' ').filter(Boolean)
+    let tokens = all.filter(t => !GENERIC_WORDS.has(t))
+    if (tokens.length === 0) tokens = all
+    const d = tokens.join(' ')
+    return { d, grams: bigrams(d) }
+  }).filter(p => p.d)
+  return { n: normName(company), parts }
+}
+// 0..1 similarity between two nameKey()s: best match over alias pairs. Flags for
+// human review — never used to auto-merge.
+function nameSim(a, b) {
+  let best = 0
+  for (const x of a.parts) {
+    for (const y of b.parts) {
+      let s = dice(x.grams, y.grams, x.d, y.d)
+      const shorter = Math.min(x.d.length, y.d.length)
+      if (shorter >= 5 && Math.abs(x.d.length - y.d.length) <= 2 &&
+          levenshtein(x.d, y.d) <= (shorter >= 8 ? 2 : 1)) s = Math.max(s, 0.9)   // Nandi / Nandhi
+      if (s > best) best = s
+    }
+  }
+  return best
+}
+
+function importNum(v) {
+  if (v === '' || v == null) return ''
+  const n = Number(String(v).replace(/[₹,\s]/g, ''))
+  return isNaN(n) ? '' : n
+}
+
+function runImport(rows, mapping, defaults, dryRun) {
+  const live = readDB()
+  const db = dryRun ? structuredClone(live) : live
+  db.leads = db.leads || []
+  const settings = db.settings || {}
+  const stages = settings.stages || [], owners = settings.owners || [], cats = settings.categories || []
+  const pick = (val, list) => list.find(x => x.toLowerCase() === String(val).trim().toLowerCase())
+  const defStage = pick(defaults.stage || '', stages) || stages[0] || 'Prospected'
+  const defOwner = pick(defaults.owner || '', owners) || owners[0] || ''
+  const now = new Date().toISOString()
+
+  const byNorm = new Map(db.leads.map(l => [normName(l.company), l]))
+  // Candidates for the "similar name" warning: every live lead + rows added so far in this file
+  const comparable = db.leads.map(l => ({ company: l.company, key: nameKey(l.company) }))
+  // Similarity is O(rows x leads) and grows as rows are added — skip it for very large files
+  const doSimilar = rows.length * (comparable.length + rows.length) <= 1500000
+
+  const addedNames = [], updatedNames = [], similar = []
+  const unknownStages = new Set(), unknownOwners = new Set(), unknownCategories = new Set()
+  let skipped = 0, unchanged = 0
+
+  for (const row of rows) {
+    const m = {}
+    for (const [h, f] of Object.entries(mapping || {})) {
+      if (!f || !IMPORT_FIELDS.includes(f)) continue
+      const v = row[h]
+      if (v !== undefined && String(v).trim() !== '') m[f] = typeof v === 'string' ? v.trim() : v
+    }
+    // Batch-level defaults only fill what the sheet left blank
+    for (const f of ['category', 'product', 'source']) {
+      if (!m[f] && defaults[f]) m[f] = String(defaults[f]).trim()
+    }
+    if (!m.company) { skipped++; continue }
+    const company = String(m.company)
+    const n = normName(company)
+
+    const existing = byNorm.get(n)
+    if (existing) {
+      // Fill blanks only — never clobber live stage/owner/priority/price with a re-run
+      let changed = false
+      for (const f of ['category', 'product', 'industry', 'website', 'source', 'nextAction']) {
+        if (!existing[f] && m[f]) { existing[f] = String(m[f]); changed = true }
+      }
+      for (const f of ['expectedVolume', 'unitPrice']) {
+        if ((existing[f] === '' || existing[f] == null) && importNum(m[f]) !== '') { existing[f] = importNum(m[f]); changed = true }
+      }
+      if (changed) {
+        const vol = Number(existing.expectedVolume), price = Number(existing.unitPrice)
+        if (vol > 0 && price > 0) existing.dealValue = vol * price
+        existing.updatedAt = now
+        updatedNames.push(existing.company)
+      } else {
+        unchanged++
+      }
+      continue
+    }
+
+    const stage = pick(m.stage || '', stages)
+    if (m.stage && !stage) unknownStages.add(String(m.stage))
+    const owner = pick(m.owner || '', owners)
+    if (m.owner && !owner) unknownOwners.add(String(m.owner))
+    if (m.category && !cats.includes(String(m.category))) unknownCategories.add(String(m.category))
+    let priority = String(m.priority || '').toLowerCase()
+    if (!['high', 'medium', 'low'].includes(priority)) priority = 'medium'
+    const vol = importNum(m.expectedVolume), price = importNum(m.unitPrice)
+    const finalStage = stage || defStage
+
+    if (doSimilar) {
+      const key = nameKey(company)
+      let best = null
+      for (const c of comparable) {
+        const s = nameSim(key, c.key)
+        if (s >= 0.8 && (!best || s > best.score)) best = { similarTo: c.company, score: Math.round(s * 100) / 100 }
+      }
+      if (best) similar.push({ added: company, ...best })
+      comparable.push({ company, key })
+    }
+
+    const lead = {
+      id: 'lead-' + uid(),
+      company, website: m.website ? String(m.website) : '', industry: m.industry ? String(m.industry) : '', size: '',
+      category: m.category ? String(m.category) : '', product: m.product ? String(m.product) : '',
+      stage: finalStage, owner: owner || defOwner, source: m.source ? String(m.source) : 'Sheet import',
+      priority, notes: m.notes ? String(m.notes) : '',
+      expectedVolume: vol, unitPrice: price, dealValue: (vol > 0 && price > 0) ? vol * price : '',
+      stuckDays: 0, createdAt: now, updatedAt: now,
+      stageHistory: [{ id: 'sh-' + uid(), stage: finalStage, movedAt: now, movedBy: 'import', note: 'Sheet import' }],
+      contacts: [], activities: [], nextAction: m.nextAction ? String(m.nextAction) : '', nextActionDue: null,
+      expectedCloseDate: null, closeDateHistory: [], slippageCount: 0, slippageDays: 0
+    }
+    db.leads.push(lead)
+    byNorm.set(n, lead) // repeats inside the same file update instead of double-adding
+    addedNames.push(company)
+  }
+
+  if (!dryRun && (addedNames.length || updatedNames.length)) writeDB(db)
+  return {
+    dryRun: !!dryRun, totalRows: rows.length, skipped, unchanged,
+    added: addedNames.length, updated: updatedNames.length, addedNames, updatedNames,
+    similar: similar.slice(0, 100),
+    warnings: { unknownStages: [...unknownStages], unknownOwners: [...unknownOwners], unknownCategories: [...unknownCategories] }
+  }
+}
+
+app.post('/api/import/preview', (req, res) => {
+  if (!requireImportKey(req, res)) return
+  try {
+    const rows = parseSheet(req.body?.fileBase64)
+    if (rows.length === 0) return res.status(400).json({ error: 'No rows found in the first sheet' })
+    const headers = Object.keys(rows[0])
+    const settings = readDB().settings || {}
+    res.json({
+      headers, suggestedMapping: guessImportMapping(headers),
+      totalRows: rows.length, previewRows: rows.slice(0, 5),
+      crmFields: IMPORT_FIELDS, stages: settings.stages || [], owners: settings.owners || [], categories: settings.categories || []
+    })
+  } catch (err) {
+    console.error('import/preview failed:', err)
+    res.status(400).json({ error: err.message })
+  }
+})
+
+// body: { fileBase64, mapping: {sheetHeader: crmField|null}, defaults: {category, product, source, stage, owner}, dryRun }
+app.post('/api/import/commit', (req, res) => {
+  if (!requireImportKey(req, res)) return
+  try {
+    const { fileBase64, mapping, defaults = {}, dryRun = false } = req.body || {}
+    const rows = parseSheet(fileBase64)
+    res.json(runImport(rows, mapping || {}, defaults, dryRun))
+  } catch (err) {
+    console.error('import/commit failed:', err)
+    res.status(400).json({ error: err.message })
+  }
+})
+
+// Possible duplicate leads: "exact" = same normName(); "similar" = high bigram
+// similarity but different. Read-only; merging stays a manual step.
+app.get('/api/possible-duplicates', (req, res) => {
+  const threshold = Math.min(0.99, Math.max(0.5, parseFloat(req.query.threshold) || 0.8))
+  const leads = (readDB().leads || []).map(l => {
+    const key = nameKey(l.company)
+    return { id: l.id, company: l.company, stage: l.stage, owner: l.owner, category: l.category, product: l.product, norm: key.n, key }
+  })
+  const strip = ({ key, ...rest }) => rest
+  const exact = [], similar = []
+  const byNorm = new Map()
+  for (const l of leads) {
+    if (byNorm.has(l.norm)) exact.push({ a: strip(byNorm.get(l.norm)), b: strip(l), score: 1 })
+    else byNorm.set(l.norm, l)
+  }
+  const uniq = [...byNorm.values()]
+  for (let i = 0; i < uniq.length; i++) {
+    for (let j = i + 1; j < uniq.length; j++) {
+      const score = nameSim(uniq[i].key, uniq[j].key)
+      if (score >= threshold) similar.push({ a: strip(uniq[i]), b: strip(uniq[j]), score: Math.round(score * 100) / 100 })
+    }
+  }
+  similar.sort((x, y) => y.score - x.score)
+  res.json({ exact, similar: similar.slice(0, 300), totalLeads: leads.length, threshold })
 })
 
 // ── CLAY ENRICHMENT ──────────────────────────────────────────────────────────

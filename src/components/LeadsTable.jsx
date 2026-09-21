@@ -67,6 +67,7 @@ export default function LeadsTable() {
   const [filterStage, setFilterStage] = useState('All')
   const [filterOwner, setFilterOwner] = useState('All')
   const [filterCat, setFilterCat] = useState('All')
+  const [filterProd, setFilterProd] = useState('All')
   const [sortBy, setSortBy] = useState('updatedAt')
   const [sortDir, setSortDir] = useState('desc')
   const [showAdd, setShowAdd] = useState(false)
@@ -88,6 +89,12 @@ export default function LeadsTable() {
   const [bulkOwner, setBulkOwner] = useState('')
   const [bulkWorking, setBulkWorking] = useState(false)
 
+  // Product options follow the selected Category and come straight from the data,
+  // so a new product tag shows up here without any settings change.
+  const productOptions = [...new Set(
+    leads.filter(l => filterCat === 'All' || l.category === filterCat).map(l => l.product).filter(Boolean)
+  )].sort()
+
   const filtered = leads
     .filter(l => {
       if (search) {
@@ -101,6 +108,7 @@ export default function LeadsTable() {
       if (filterStage !== 'All' && l.stage !== filterStage) return false
       if (filterOwner !== 'All' && l.owner !== filterOwner) return false
       if (filterCat !== 'All' && l.category !== filterCat) return false
+      if (filterProd !== 'All' && l.product !== filterProd) return false
       if (priorityOnly && !l.pinned) return false
       return true
     })
@@ -220,9 +228,13 @@ export default function LeadsTable() {
           <option>All</option>
           {settings?.owners.map(o => <option key={o}>{o}</option>)}
         </select>
-        <select value={filterCat} onChange={e => setFilterCat(e.target.value)} style={inp}>
+        <select value={filterCat} onChange={e => { setFilterCat(e.target.value); setFilterProd('All') }} style={inp}>
           <option>All</option>
           {settings?.categories.map(c => <option key={c}>{c}</option>)}
+        </select>
+        <select value={filterProd} onChange={e => setFilterProd(e.target.value)} style={{ ...inp, maxWidth: 200 }} title="Filter by product">
+          <option value="All">All products</option>
+          {productOptions.map(p => <option key={p}>{p}</option>)}
         </select>
         <button
           onClick={() => setPriorityOnly(v => !v)}
