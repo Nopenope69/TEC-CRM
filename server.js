@@ -157,60 +157,6 @@ app.get('/api/import-ess', (req, res) => {
   res.json({ ok: true, records: records.length, updated, added, updatedNames, addedNames })
 })
 
-// One-time MHE Mobility Target DB import (72 rows from mhe_mobility_import.json)
-// Idempotent: exact normName() match. Existing leads only get blank
-// category/product/source backfilled — stage/owner/volume/price/priority are
-// never touched. New leads use the same shape as import-ess / POST /api/leads.
-// Trigger once via /api/import-mhe-mobility?key=tec2026, then remove this route.
-app.get('/api/import-mhe-mobility', (req, res) => {
-  if ((req.query.key || '') !== (process.env.IMPORT_KEY || 'tec2026')) {
-    return res.status(403).json({ error: 'Invalid or missing key' })
-  }
-  let records
-  try {
-    records = JSON.parse(fs.readFileSync(path.join(__dirname, 'mhe_mobility_import.json'), 'utf8'))
-  } catch (e) {
-    return res.status(500).json({ error: 'mhe_mobility_import.json not found or invalid: ' + e.message })
-  }
-  const db = readDB()
-  db.leads = db.leads || []
-  const now = new Date().toISOString()
-  let updated = 0, added = 0
-  const updatedNames = [], addedNames = []
-
-  const byNorm = new Map(db.leads.map(l => [normName(l.company), l]))
-
-  for (const rec of records) {
-    const n = normName(rec.company)
-    const existing = byNorm.get(n)
-    if (existing) {
-      let changed = false
-      if (!existing.category && rec.category) { existing.category = rec.category; changed = true }
-      if (!existing.product && rec.product) { existing.product = rec.product; changed = true }
-      if (!existing.source && rec.source) { existing.source = rec.source; changed = true }
-      if (changed) { existing.updatedAt = now; updated++; updatedNames.push(existing.company) }
-    } else {
-      const lead = {
-        id: 'lead-' + uid(),
-        company: rec.company, website: '', industry: '', size: '',
-        category: rec.category || '', product: rec.product || '',
-        stage: rec.stage || 'Prospected', owner: 'Vishvender', source: rec.source || 'MHE Lithium Target DB',
-        priority: rec.priority || 'medium', notes: '',
-        expectedVolume: '', unitPrice: '', dealValue: '',
-        stuckDays: 0, createdAt: now, updatedAt: now,
-        stageHistory: [{ id: 'sh-' + uid(), stage: rec.stage || 'Prospected', movedAt: now, movedBy: 'import', note: 'MHE Mobility import' }],
-        contacts: [], activities: [], nextAction: '', nextActionDue: null,
-        expectedCloseDate: null, closeDateHistory: [], slippageCount: 0, slippageDays: 0
-      }
-      db.leads.push(lead)
-      byNorm.set(n, lead) // so repeats inside the file don't double-add
-      added++; addedNames.push(rec.company)
-    }
-  }
-  writeDB(db)
-  res.json({ ok: true, records: records.length, updated, added, total: db.leads.length, updatedNames, addedNames })
-})
-
 // One-shot pipeline import (3 Jul sheet): upsert by exact company-name match.
 // Trigger via /api/import-pipeline?key=tec2026
 app.get('/api/import-pipeline', (req, res) => {
@@ -279,28 +225,6 @@ app.get('/api/import-pipeline', (req, res) => {
   }
   writeDB(db)
   res.json({ ok: true, records: records.length, updated, added, total: db.leads.length, updatedNames, addedNames })
-})
-
-// One-shot cleanup: remove seed/sample leads by exact company name.
-// Trigger once via /api/purge-seed?key=tec2026 then it can be removed.
-app.get('/api/purge-seed', (req, res) => {
-  if ((req.query.key || '') !== (process.env.IMPORT_KEY || 'tec2026')) {
-    return res.status(403).json({ error: 'Invalid or missing key' })
-  }
-  const PURGE = [
-    'Delhivery', 'Safexpress', 'Blue Dart', 'Mahindra Logistics', 'TVS Supply Chain Solutions',
-    'Amazon India', 'Reliance Retail', 'DMart (Avenue Supermarts)',
-    'Apollo Hospitals', 'Fortis Healthcare', 'Cipla (Manufacturing Plants)', 'Sun Pharma'
-  ]
-  const db = readDB()
-  const before = db.leads.length
-  const removed = []
-  db.leads = db.leads.filter(l => {
-    if (PURGE.includes(l.company)) { removed.push(l.company); return false }
-    return true
-  })
-  writeDB(db)
-  res.json({ ok: true, before, after: db.leads.length, removedCount: removed.length, removed })
 })
 
 function readDB() {
