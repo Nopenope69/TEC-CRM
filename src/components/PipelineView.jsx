@@ -43,6 +43,7 @@ export default function PipelineView() {
   const { leads, settings, owner, refresh, openLead } = useContext(AppContext)
   const [filterOwner, setFilterOwner] = useState('All')
   const [filterCat, setFilterCat] = useState('All')
+  const [filterProd, setFilterProd] = useState('All')
   const [showAdd, setShowAdd] = useState(false)
   const [dragging, setDragging] = useState(null)
   const [dragOver, setDragOver] = useState(null)
@@ -51,8 +52,14 @@ export default function PipelineView() {
   const filtered = leads.filter(l => {
     if (filterOwner !== 'All' && l.owner !== filterOwner) return false
     if (filterCat !== 'All' && l.category !== filterCat) return false
+    if (filterProd !== 'All' && l.product !== filterProd) return false
     return true
   })
+
+  // Product options follow the selected Category and come straight from the data
+  const productOptions = [...new Set(
+    leads.filter(l => filterCat === 'All' || l.category === filterCat).map(l => l.product).filter(Boolean)
+  )].sort()
 
   const stages = settings?.stages || []
 
@@ -87,9 +94,13 @@ export default function PipelineView() {
             <option>All</option>
             {settings?.owners.map(o => <option key={o}>{o}</option>)}
           </select>
-          <select value={filterCat} onChange={e => setFilterCat(e.target.value)} style={inputStyle}>
+          <select value={filterCat} onChange={e => { setFilterCat(e.target.value); setFilterProd('All') }} style={inputStyle}>
             <option>All</option>
             {settings?.categories.map(c => <option key={c}>{c}</option>)}
+          </select>
+          <select value={filterProd} onChange={e => setFilterProd(e.target.value)} style={{ ...inputStyle, maxWidth: 200 }} title="Filter by product">
+            <option value="All">All products</option>
+            {productOptions.map(p => <option key={p}>{p}</option>)}
           </select>
         </div>
         <ExportButton />

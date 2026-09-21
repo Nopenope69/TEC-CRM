@@ -23,6 +23,16 @@ const STAGE_PROB = {
   'Site Audit': 40, 'Proposal Sent': 50, 'Negotiation': 70, 'Pilot': 85, 'Customer': 100
 }
 
+// wa.me needs a full international number. Indian numbers are usually typed as 10
+// digits (or with a leading 0), so those default to +91.
+function waLink(raw, text = '') {
+  let d = String(raw || '').replace(/\D/g, '')
+  if (!d) return null
+  if (d.length === 11 && d.startsWith('0')) d = d.slice(1)
+  if (d.length === 10) d = '91' + d
+  return `https://wa.me/${d}${text ? `?text=${encodeURIComponent(text)}` : ''}`
+}
+
 function fmtValue(v) {
   if (!v || isNaN(v)) return '—'
   const n = Number(v)
@@ -58,6 +68,7 @@ export default function LeadDetail({ leadId, onBack }) {
   const [actForm, setActForm] = useState({ type: 'Email', note: '', subject: '', contactId: '', date: new Date().toISOString().slice(0,16) })
   const [showActForm, setShowActForm] = useState(false)
   const [showAddContact, setShowAddContact] = useState(false)
+  const [editingContactId, setEditingContactId] = useState(null) // null = adding a new contact
   const [contactForm, setContactForm] = useState({ name:'', title:'', email:'', phone:'', whatsapp:'', linkedin:'', isPrimary: false })
   const [stageNote, setStageNote] = useState('')
   const [changingStage, setChangingStage] = useState(false)
@@ -146,9 +157,7 @@ export default function LeadDetail({ leadId, onBack }) {
   function buildWhatsAppLink() {
     const contact = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
     if (!contact?.whatsapp && !contact?.phone) return null
-    const num = (contact.whatsapp || contact.phone).replace(/[^0-9]/g, '')
-    const text = encodeURIComponent(actForm.note || '')
-    return `https://wa.me/${num}?text=${text}`
+    return waLink(contact.whatsapp || contact.phone, actForm.note || '')
   }
 
   async function logActivity() {
@@ -209,14 +218,36 @@ export default function LeadDetail({ leadId, onBack }) {
     load()
   }
 
-  async function addContact() {
+  const BLANK_CONTACT = { name:'', title:'', email:'', phone:'', whatsapp:'', linkedin:'', isPrimary: false }
+
+  function startAddContact() {
+    if (showAddContact && !editingContactId) { setShowAddContact(false); return }
+    setEditingContactId(null)
+    setContactForm(BLANK_CONTACT)
+    setShowAddContact(true)
+  }
+
+  function startEditContact(c) {
+    setEditingContactId(c.id)
+    setContactForm({ ...BLANK_CONTACT, ...c })
+    setShowAddContact(true)
+  }
+
+  function cancelContactForm() {
+    setShowAddContact(false)
+    setEditingContactId(null)
+    setContactForm(BLANK_CONTACT)
+  }
+
+  // Add a new contact, or save edits to an existing one (PUT merges onto the contact)
+  async function saveContact() {
     if (!contactForm.name.trim()) return
-    await fetch(`/api/leads/${lead.id}/contacts`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+    const url = editingContactId ? `/api/leads/${lead.id}/contacts/${editingContactId}` : `/api/leads/${lead.id}/contacts`
+    await fetch(url, {
+      method: editingContactId ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(contactForm)
     })
-    setContactForm({ name:'', title:'', email:'', phone:'', whatsapp:'', linkedin:'', isPrimary: false })
-    setShowAddContact(false)
+    cancelContactForm()
     load()
   }
 
@@ -506,7 +537,7 @@ export default function LeadDetail({ leadId, onBack }) {
             {tab === 'contacts' && (
               <>
                 <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'flex-end' }}>
-                  <button onClick={() => setShowAddContact(v => !v)} style={btnPrimary}>+ Add Contact</button>
+                  <button onClick={startAddContact} style={btnPrimary}>+ Add Contact</button>
                 </div>
                 {showAddContact && (
                   <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: 16, marginBottom: 20 }}>
@@ -523,8 +554,8 @@ export default function LeadDetail({ leadId, onBack }) {
                       Set as primary contact
                     </label>
                     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                      <button onClick={() => setShowAddContact(false)} style={btnSec}>Cancel</button>
-                      <button onClick={addContact} style={btnPrimary}>Add Contact</button>
+                      <button onClick={cancelContactForm} style={btnSec}>Cancel</button>
+                      <button onClick={saveContact} style={btnPrimary}>{editingContactId ? 'Save Changes' : 'Add Contact'}</button>
                     </div>
                   </div>
                 )}
@@ -540,11 +571,12 @@ export default function LeadDetail({ leadId, onBack }) {
                         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
                           {c.email && <a href={`mailto:${c.email}`} style={{ fontSize: 12, color: 'var(--teal)' }}>✉ {c.email}</a>}
                           {c.phone && <span style={{ fontSize: 12, color: 'var(--mid)' }}>📞 {c.phone}</span>}
-                          {c.whatsapp && <a href={`https://wa.me/${c.whatsapp.replace(/[^0-9]/g,'')}`} target="_blank" style={{ fontSize: 12, color: '#16A34A' }}>💬 WhatsApp</a>}
+                          {(c.whatsapp || c.phone) && <a href={waLink(c.whatsapp || c.phone)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: '#16A34A' }}>💬 WhatsApp</a>}
                           {c.linkedin && <a href={`https://${c.linkedin}`} target="_blank" style={{ fontSize: 12, color: '#2563EB' }}>💼 LinkedIn</a>}
                         </div>
                       </div>
                       <div style={{ display: 'flex', gap: 6 }}>
+                        <button onClick={() => startEditContact(c)} style={{ ...btnSec, fontSize: 11, padding: '3px 8px' }}>Edit</button>
                         {!c.isPrimary && <button onClick={() => setPrimary(c.id)} style={{ ...btnSec, fontSize: 11, padding: '3px 8px' }}>Set Primary</button>}
                         <button onClick={() => deleteContact(c.id)} style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: 16 }}>×</button>
                       </div>

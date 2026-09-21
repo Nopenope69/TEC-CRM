@@ -1,5 +1,7 @@
 import { useContext, useState } from 'react'
 import { AppContext } from '../App.jsx'
+import ImportPanel from './ImportPanel.jsx'
+import DuplicatesPanel from './DuplicatesPanel.jsx'
 
 const BLANK_TEMPLATE = { name: '', type: 'Email', subject: '', body: '' }
 
@@ -176,9 +178,18 @@ export default function SettingsView() {
         <AddItem value={newItems.activityTypes} onChange={v => setNewItems(n=>({...n, activityTypes:v}))} onAdd={() => addItem('activityTypes')} placeholder="e.g. Demo, RFQ..." />
       </Section>
 
-      <div style={{ marginTop: 24 }}>
+      <div style={{ marginTop: 24, marginBottom: 28 }}>
         <button onClick={save} style={btnPrimary}>{saved ? '✓ Saved' : 'Save Changes'}</button>
       </div>
+
+      {/* These act immediately and are independent of "Save Changes" above */}
+      <Section title="Import Leads from a Spreadsheet">
+        <ImportPanel />
+      </Section>
+
+      <Section title="Find Duplicate Leads">
+        <DuplicatesPanel />
+      </Section>
     </div>
   )
 }
