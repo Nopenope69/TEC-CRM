@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CheckCircle2 } from 'lucide-react'
 
 export default function IntakeForm() {
   const [form, setForm] = useState({
@@ -24,18 +25,21 @@ export default function IntakeForm() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#F8FAFC', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <div style={{ background: 'white', borderRadius: 14, padding: 36, width: '100%', maxWidth: 560, boxShadow: '0 4px 30px rgba(0,0,0,0.08)' }}>
-        <div style={{ marginBottom: 28 }}>
-          <div style={{ fontWeight: 800, fontSize: 20, color: '#0F172A', marginBottom: 4 }}>The Energy Company</div>
-          <div style={{ fontSize: 14, color: '#64748B' }}>Submit a business enquiry and our BD team will be in touch.</div>
+    <div style={{ minHeight: '100vh', background: 'var(--canvas)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <div className="tec-card" style={{ padding: 32, width: '100%', maxWidth: 560 }}>
+        <div style={{ marginBottom: 24, paddingBottom: 16, borderBottom: '1px solid var(--border)' }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--tec-teal)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 4 }}>The Energy Company · Commercial</div>
+          <div style={{ fontWeight: 700, fontSize: 20, color: 'var(--ink)', marginBottom: 4 }}>Business Enquiry</div>
+          <div style={{ fontSize: 13.5, color: 'var(--muted)' }}>Submit your details and our commercial team will be in touch.</div>
         </div>
 
         {submitted ? (
-          <div style={{ textAlign: 'center', padding: '32px 0' }}>
-            <div style={{ fontSize: 48, marginBottom: 12 }}>✅</div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: '#0F172A', marginBottom: 6 }}>Received!</div>
-            <div style={{ fontSize: 14, color: '#64748B' }}>We'll be in touch within 1 business day.</div>
+          <div style={{ textAlign: 'center', padding: '28px 0' }}>
+            <div style={{ display: 'inline-flex', padding: 12, borderRadius: '50%', background: 'var(--success-light)', color: 'var(--success)', marginBottom: 12 }}>
+              <CheckCircle2 size={32} />
+            </div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--ink)', marginBottom: 6 }}>Enquiry received</div>
+            <div style={{ fontSize: 13.5, color: 'var(--muted)' }}>We'll be in touch within 1 business day.</div>
           </div>
         ) : (
           <form onSubmit={submit}>

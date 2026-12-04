@@ -1,15 +1,17 @@
 import { useState, useEffect, useRef, useContext } from 'react'
+import { Search, X, User } from 'lucide-react'
 import { AppContext } from '../App.jsx'
 
 const STAGE_CHIP = {
-  'Prospected':'#9CA3AF','Outreached':'#3B82F6','Connected':'#8B5CF6',
-  'Meeting Done':'#0D9488','Site Audit':'#D97706','Proposal Sent':'#EA580C',
-  'Negotiation':'#DC2626','Pilot':'#16A34A','Customer':'#166534'
+  'Prospected':'#546266','Outreached':'#2F6F8F','Connected':'#645B8F',
+  'Meeting Done':'#347F88','Site Audit':'#A96C1E','Proposal Sent':'#A96C1E',
+  'Negotiation':'#A84638','Pilot':'#386F59','Customer':'#2E5B48','Closed Lost':'#A84638'
 }
 
 export default function GlobalSearch({ onClose }) {
   const { leads, openLead } = useContext(AppContext)
   const [query, setQuery] = useState('')
+  const [activeIdx, setActiveIdx] = useState(0)
   const inputRef = useRef(null)
 
   useEffect(() => { inputRef.current?.focus() }, [])
@@ -25,35 +27,55 @@ export default function GlobalSearch({ onClose }) {
     )
   }).slice(0, 10)
 
+  useEffect(() => { setActiveIdx(0) }, [query])
+
   function pick(lead) {
     openLead(lead.id)
     onClose()
   }
 
+  function handleKeyDown(e) {
+    if (e.key === 'Escape') { onClose(); return }
+    if (results.length === 0) return
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setActiveIdx(i => Math.min(i + 1, results.length - 1))
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setActiveIdx(i => Math.max(i - 1, 0))
+    } else if (e.key === 'Enter' && results[activeIdx]) {
+      e.preventDefault()
+      pick(results[activeIdx])
+    }
+  }
+
   return (
     <>
-      <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 300 }} />
-      <div style={{
-        position: 'fixed', top: '18%', left: '50%', transform: 'translateX(-50%)',
-        width: '100%', maxWidth: 560, zIndex: 301,
-        background: 'var(--white)', borderRadius: 14, overflow: 'hidden',
-        boxShadow: '0 24px 80px rgba(0,0,0,0.25)'
+      <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(16,44,48,0.45)', zIndex: 300 }} />
+      <div role="dialog" aria-label="Global search" style={{
+        position: 'fixed', top: '16%', left: '50%', transform: 'translateX(-50%)',
+        width: 'calc(100% - 32px)', maxWidth: 560, zIndex: 301,
+        background: 'var(--surface)', borderRadius: 8, overflow: 'hidden',
+        border: '1px solid var(--border)',
+        boxShadow: '0 24px 70px rgba(16,44,48,0.25)'
       }}>
         {/* Search input */}
-        <div style={{ display: 'flex', alignItems: 'center', padding: '14px 18px', borderBottom: '1px solid var(--border)', gap: 10 }}>
-          <span style={{ fontSize: 18, color: 'var(--muted)' }}>🔍</span>
+        <div style={{ display: 'flex', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid var(--border)', gap: 10 }}>
+          <Search size={17} color="var(--muted)" />
           <input
             ref={inputRef}
             value={query}
             onChange={e => setQuery(e.target.value)}
-            onKeyDown={e => { if (e.key === 'Escape') onClose() }}
-            placeholder="Search company, contact, notes..."
-            style={{ flex: 1, border: 'none', outline: 'none', fontSize: 16, color: 'var(--deep)', background: 'transparent' }}
+            onKeyDown={handleKeyDown}
+            placeholder="Search company, product, contact, email, notes..."
+            style={{ flex: 1, border: 'none', outline: 'none', fontSize: 15, color: 'var(--ink)', background: 'transparent' }}
           />
           {query && (
-            <button onClick={() => setQuery('')} style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: 18 }}>×</button>
+            <button type="button" onClick={() => setQuery('')} aria-label="Clear search" style={{ background: 'none', border: 'none', color: 'var(--muted)', display: 'flex', padding: 2 }}>
+              <X size={16} />
+            </button>
           )}
-          <kbd style={{ fontSize: 11, color: 'var(--muted)', background: 'var(--surface)', padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border)' }}>ESC</kbd>
+          <kbd className="mono" style={{ fontSize: 11, color: 'var(--muted)', background: 'var(--canvas)', padding: '2px 6px', borderRadius: 4, border: '1px solid var(--border)' }}>ESC</kbd>
         </div>
 
         {/* Results */}
@@ -61,30 +83,36 @@ export default function GlobalSearch({ onClose }) {
           <div style={{ maxHeight: 380, overflowY: 'auto' }}>
             {results.map((lead, i) => {
               const primary = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
-              const stageColor = STAGE_CHIP[lead.stage] || '#9CA3AF'
+              const stageColor = STAGE_CHIP[lead.stage] || '#546266'
+              const isActive = i === activeIdx
               return (
                 <div
                   key={lead.id}
                   onClick={() => pick(lead)}
+                  onMouseEnter={() => setActiveIdx(i)}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 12,
-                    padding: '12px 18px', cursor: 'pointer', borderBottom: i < results.length - 1 ? '1px solid var(--border)' : 'none',
+                    padding: '11px 16px', cursor: 'pointer',
+                    borderBottom: i < results.length - 1 ? '1px solid var(--border)' : 'none',
+                    background: isActive ? 'var(--teal-tint)' : 'transparent',
                     transition: 'background 0.1s'
                   }}
-                  onMouseEnter={e => e.currentTarget.style.background = 'var(--surface)'}
-                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                 >
-                  <div style={{ flex: 1 }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
-                      <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--deep)' }}>{lead.company}</span>
-                      <span style={{ fontSize: 10, fontWeight: 700, color: stageColor, background: stageColor + '1A', padding: '1px 6px', borderRadius: 10 }}>{lead.stage}</span>
-                      {lead.category && <span style={{ fontSize: 10, color: 'var(--muted)' }}>{lead.category}</span>}
+                      <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>{lead.company}</span>
+                      <span style={{ fontSize: 10.5, fontWeight: 600, color: stageColor, background: stageColor + '1A', padding: '1px 6px', borderRadius: 4 }}>{lead.stage}</span>
+                      {lead.category && <span style={{ fontSize: 11, color: 'var(--muted)' }}>{lead.category}</span>}
                     </div>
-                    {primary && <div style={{ fontSize: 12, color: 'var(--muted)' }}>👤 {primary.name}{primary.title ? ` · ${primary.title}` : ''}</div>}
+                    {primary && (
+                      <div style={{ fontSize: 12, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
+                        <User size={11} /> {primary.name}{primary.title ? ` · ${primary.title}` : ''}
+                      </div>
+                    )}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--muted)', textAlign: 'right' }}>
                     <div>{lead.owner}</div>
-                    {lead.dealValue && <div style={{ fontWeight: 600, color: 'var(--deep)', fontSize: 11 }}>
+                    {lead.dealValue && <div className="tabular-nums" style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 11.5 }}>
                       ₹{(lead.dealValue / 100000).toFixed(1)}L
                     </div>}
                   </div>

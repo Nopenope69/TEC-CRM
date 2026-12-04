@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { X, Mail, MessageCircle, Check } from 'lucide-react'
 
 const EMAIL_TYPES = ['Email', 'Cold Email', 'Follow-up Email']
 const WA_TYPES = ['WhatsApp', 'Follow-up']
@@ -81,18 +82,18 @@ export default function QuickLogPanel({ lead, settings, currentOwner, onClose, o
         <style>{`@keyframes slideIn { from { transform: translateX(100%) } to { transform: translateX(0) } }`}</style>
 
         {/* Header */}
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', background: 'var(--deep)' }}>
+        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', background: 'var(--deep-teal)' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 4 }}>
             <div>
               <div style={{ fontSize: 15, fontWeight: 700, color: '#fff' }}>{lead.company}</div>
-              <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)', marginTop: 2 }}>
+              <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,0.6)', marginTop: 2 }}>
                 {lead.stage} · {lead.category}
                 {primary ? ` · ${primary.name}` : ''}
               </div>
             </div>
-            <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.5)', cursor: 'pointer', fontSize: 20, lineHeight: 1, padding: '0 0 0 8px' }}>×</button>
+            <button type="button" onClick={onClose} aria-label="Close" style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.65)', display: 'flex', padding: 2 }}><X size={18} /></button>
           </div>
-          <div style={{ fontSize: 12, color: '#0d9488', fontWeight: 600, marginTop: 6 }}>Log Activity</div>
+          <div style={{ fontSize: 12, color: '#8ED0D6', fontWeight: 600, marginTop: 6 }}>Log Activity</div>
         </div>
 
         {/* Form */}
@@ -159,26 +160,27 @@ export default function QuickLogPanel({ lead, settings, currentOwner, onClose, o
 
           {/* Open in email / WA */}
           {isEmail && buildEmailLink() && (
-            <a href={buildEmailLink()} target="_blank" style={{ ...actionBtn, color: '#1D4ED8', borderColor: '#BFDBFE', background: '#EFF6FF', marginBottom: 8 }}>
-              📧 Open in Email App
+            <a href={buildEmailLink()} target="_blank" rel="noreferrer" style={{ ...actionBtn, color: 'var(--blue)', borderColor: '#C5D8E2', background: 'var(--blue-light)', marginBottom: 8 }}>
+              <Mail size={14} /> Open in Email App
             </a>
           )}
           {isWA && buildWALink() && (
-            <a href={buildWALink()} target="_blank" style={{ ...actionBtn, color: '#15803D', borderColor: '#BBF7D0', background: '#F0FDF4', marginBottom: 8 }}>
-              💬 Open WhatsApp
+            <a href={buildWALink()} target="_blank" rel="noreferrer" style={{ ...actionBtn, color: 'var(--success)', borderColor: '#C2DBCE', background: 'var(--success-light)', marginBottom: 8 }}>
+              <MessageCircle size={14} /> Open WhatsApp
             </a>
           )}
         </div>
 
         {/* Footer */}
         <div style={{ padding: '14px 20px', borderTop: '1px solid var(--border)', display: 'flex', gap: 8 }}>
-          <button onClick={onClose} style={btnSec}>Cancel</button>
-          <button onClick={log} disabled={saving || !form.note.trim()} style={{
+          <button type="button" onClick={onClose} style={btnSec}>Cancel</button>
+          <button type="button" onClick={log} disabled={saving || !form.note.trim()} style={{
             ...btnPrimary, flex: 1,
             opacity: !form.note.trim() ? 0.5 : 1,
-            background: done ? '#16A34A' : 'var(--teal)'
+            background: done ? 'var(--success)' : 'var(--tec-teal)',
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6
           }}>
-            {done ? '✓ Logged!' : saving ? 'Saving...' : 'Log Activity'}
+            {done ? <><Check size={14} /> Logged</> : saving ? 'Saving...' : 'Log Activity'}
           </button>
         </div>
       </div>
@@ -186,8 +188,8 @@ export default function QuickLogPanel({ lead, settings, currentOwner, onClose, o
   )
 }
 
-const inp = { width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 13, color: 'var(--deep)', background: 'var(--white)', boxSizing: 'border-box' }
+const inp = { width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 13, color: 'var(--ink)', background: 'var(--surface)', boxSizing: 'border-box' }
 const lbl = { display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 5 }
-const btnPrimary = { padding: '9px 18px', background: 'var(--teal)', color: 'var(--white)', border: 'none', borderRadius: 7, fontSize: 13, fontWeight: 600, cursor: 'pointer', transition: 'background 0.2s' }
-const btnSec = { padding: '9px 14px', background: 'var(--white)', color: 'var(--mid)', border: '1px solid var(--border)', borderRadius: 7, fontSize: 13, fontWeight: 600, cursor: 'pointer' }
-const actionBtn = { display: 'block', width: '100%', padding: '9px 14px', borderRadius: 7, border: '1px solid', fontSize: 13, fontWeight: 600, cursor: 'pointer', textDecoration: 'none', textAlign: 'center', boxSizing: 'border-box' }
+const btnPrimary = { padding: '8px 16px', background: 'var(--tec-teal)', color: '#fff', border: 'none', borderRadius: 6, fontSize: 13, fontWeight: 600, cursor: 'pointer', transition: 'background 0.2s' }
+const btnSec = { padding: '8px 14px', background: 'var(--surface)', color: 'var(--mid)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 13, fontWeight: 500, cursor: 'pointer' }
+const actionBtn = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', padding: '8px 14px', borderRadius: 6, border: '1px solid', fontSize: 13, fontWeight: 600, cursor: 'pointer', textDecoration: 'none', boxSizing: 'border-box' }

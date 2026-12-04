@@ -69,11 +69,25 @@ export default function SettingsView() {
     setForm(f => ({ ...f, templates: (f.templates || []).filter(t => t.id !== id) }))
   }
 
+  const isDirty = JSON.stringify(form) !== JSON.stringify(settings)
+
   return (
-    <div style={{ padding: '28px 32px', maxWidth: 700 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
-        <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--deep)' }}>Settings</h2>
-        <button onClick={save} style={btnPrimary}>{saved ? '✓ Saved' : 'Save Changes'}</button>
+    <div style={{ padding: '24px 32px', maxWidth: 780, width: '100%' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, paddingBottom: 14, borderBottom: '1px solid var(--border)' }}>
+        <div>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            COMMERCIAL / CONFIGURATION
+          </div>
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.02em' }}>Settings</h1>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {isDirty && !saved && (
+            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--warning)' }}>Unsaved changes</span>
+          )}
+          <button type="button" onClick={save} className="tec-btn-primary">
+            {saved ? 'Saved' : 'Save Changes'}
+          </button>
+        </div>
       </div>
 
       <Section title="Follow-Up Cadence">

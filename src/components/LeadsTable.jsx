@@ -1,23 +1,25 @@
 import { useContext, useState } from 'react'
+import { Star, Trash2, Clock, Plus, X } from 'lucide-react'
 import { AppContext } from '../App.jsx'
 import AddLeadModal from './AddLeadModal.jsx'
 import ExportButton from './ExportButton.jsx'
 
 const STAGE_CHIP = {
-  'Prospected':    ['#6B7280', '#F3F4F6'],
-  'Outreached':    ['#2563EB', '#DBEAFE'],
-  'Connected':     ['#7C3AED', '#EDE9FE'],
-  'Meeting Done':  ['#0D9488', '#CCFBF1'],
-  'Site Audit':    ['#D97706', '#FEF3C7'],
-  'Proposal Sent': ['#EA580C', '#FFEDD5'],
-  'Negotiation':   ['#DC2626', '#FEE2E2'],
-  'Pilot':         ['#15803D', '#DCFCE7'],
-  'Customer':      ['#166534', '#BBF7D0'],
+  'Prospected':    ['#546266', '#EFF2F0'],
+  'Outreached':    ['#245873', '#EAF2F6'],
+  'Connected':     ['#544B7C', '#F1EFF8'],
+  'Meeting Done':  ['#2B6B73', '#E8F2F1'],
+  'Site Audit':    ['#8A5616', '#FDF6EC'],
+  'Proposal Sent': ['#8A5616', '#FDF6EC'],
+  'Negotiation':   ['#A84638', '#FBF0EE'],
+  'Pilot':         ['#386F59', '#ECF5F0'],
+  'Customer':      ['#2E5B48', '#E2F0E9'],
+  'Closed Lost':   ['#A84638', '#FBF0EE'],
 }
 
 function stageChip(stage) {
-  const [color, bg] = STAGE_CHIP[stage] || ['#6B7280', '#F3F4F6']
-  return { fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 20, background: bg, color, display: 'inline-block', whiteSpace: 'nowrap' }
+  const [color, bg] = STAGE_CHIP[stage] || ['#546266', '#EFF2F0']
+  return { fontSize: 11.5, fontWeight: 600, padding: '2px 8px', borderRadius: 4, background: bg, color, display: 'inline-block', whiteSpace: 'nowrap' }
 }
 
 function daysSince(dateStr) {
@@ -210,199 +212,254 @@ export default function LeadsTable() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      {/* Toolbar */}
-      <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border)', background: 'var(--white)', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--deep)', marginRight: 4 }}>All Leads</h2>
-        <input
-          placeholder="Search company, contact, notes..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          style={{ ...inp, width: 240 }}
-        />
-        <select value={filterStage} onChange={e => setFilterStage(e.target.value)} style={inp}>
-          <option>All</option>
-          {settings?.stages.map(s => <option key={s}>{s}</option>)}
-        </select>
-        <select value={filterOwner} onChange={e => setFilterOwner(e.target.value)} style={inp}>
-          <option>All</option>
-          {settings?.owners.map(o => <option key={o}>{o}</option>)}
-        </select>
-        <select value={filterCat} onChange={e => { setFilterCat(e.target.value); setFilterProd('All') }} style={inp}>
-          <option>All</option>
-          {settings?.categories.map(c => <option key={c}>{c}</option>)}
-        </select>
-        <select value={filterProd} onChange={e => setFilterProd(e.target.value)} style={{ ...inp, maxWidth: 200 }} title="Filter by product">
-          <option value="All">All products</option>
-          {productOptions.map(p => <option key={p}>{p}</option>)}
-        </select>
-        <button
-          onClick={() => setPriorityOnly(v => !v)}
-          style={{
-            ...inp, cursor: 'pointer', fontWeight: 600,
-            color: priorityOnly ? '#B45309' : 'var(--muted)',
-            background: priorityOnly ? '#FFFBEB' : '#fff',
-            borderColor: priorityOnly ? '#FDE68A' : undefined
-          }}
-          title="Show only priority (starred) leads"
-        >★ Priority only</button>
-        <div style={{ flex: 1 }} />
-        <span style={{ fontSize: 13, color: 'var(--muted)' }}>{filtered.length} leads</span>
-        <ExportButton />
-        <button onClick={() => setShowAdd(true)} style={btnPrimary}>+ Add Lead</button>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--canvas)' }}>
+      {/* Header + Toolbar */}
+      <div style={{ padding: '18px 24px 14px', borderBottom: '1px solid var(--border)', background: 'var(--surface)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              COMMERCIAL / REGISTER
+            </div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+              <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.02em' }}>All leads</h1>
+              <span className="tabular-nums" style={{ fontSize: 12.5, color: 'var(--muted)' }}>{filtered.length} records</span>
+            </div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <ExportButton />
+            <button type="button" onClick={() => setShowAdd(true)} className="tec-btn-primary">
+              <Plus size={15} strokeWidth={2.2} />
+              New lead
+            </button>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <input
+            placeholder="Search company, contact, notes..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="tec-input"
+            style={{ width: 230 }}
+          />
+          <select aria-label="Filter by stage" value={filterStage} onChange={e => setFilterStage(e.target.value)} className="tec-input">
+            <option value="All">All stages</option>
+            {settings?.stages.map(s => <option key={s}>{s}</option>)}
+            {!settings?.stages?.includes('Closed Lost') && <option>Closed Lost</option>}
+          </select>
+          <select aria-label="Filter by owner" value={filterOwner} onChange={e => setFilterOwner(e.target.value)} className="tec-input">
+            <option value="All">All owners</option>
+            {settings?.owners.map(o => <option key={o}>{o}</option>)}
+          </select>
+          <select aria-label="Filter by category" value={filterCat} onChange={e => { setFilterCat(e.target.value); setFilterProd('All') }} className="tec-input">
+            <option value="All">All categories</option>
+            {settings?.categories.map(c => <option key={c}>{c}</option>)}
+          </select>
+          <select aria-label="Filter by product" value={filterProd} onChange={e => setFilterProd(e.target.value)} className="tec-input" style={{ maxWidth: 190 }}>
+            <option value="All">All products</option>
+            {productOptions.map(p => <option key={p}>{p}</option>)}
+          </select>
+          <button
+            type="button"
+            onClick={() => setPriorityOnly(v => !v)}
+            className="tec-btn-secondary"
+            style={{
+              color: priorityOnly ? 'var(--warning)' : 'var(--muted)',
+              background: priorityOnly ? 'var(--warning-light)' : 'var(--surface)',
+              borderColor: priorityOnly ? 'var(--warning)' : 'var(--border)'
+            }}
+            title="Show only priority (starred) leads"
+          >
+            <Star size={13} fill={priorityOnly ? 'var(--warning)' : 'none'} /> Priority
+          </button>
+          {(search || filterStage !== 'All' || filterOwner !== 'All' || filterCat !== 'All' || filterProd !== 'All' || priorityOnly) && (
+            <button
+              type="button"
+              onClick={() => { setSearch(''); setFilterStage('All'); setFilterOwner('All'); setFilterCat('All'); setFilterProd('All'); setPriorityOnly(false) }}
+              style={{ background: 'none', border: 'none', color: 'var(--tec-teal)', fontSize: 12.5, fontWeight: 600 }}
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Table */}
-      <div style={{ flex: 1, overflow: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-          <thead>
-            <tr style={{ background: 'var(--surface)', borderBottom: '2px solid var(--border)', position: 'sticky', top: 0, zIndex: 1 }}>
-              <th style={{ ...th, width: 30, padding: '10px 0 10px 12px' }}></th>
-              <th style={{ ...th, width: 36, padding: '10px 8px 10px 8px' }}>
-                <input type="checkbox" checked={allSelected} onChange={toggleAll} style={{ cursor: 'pointer' }} />
-              </th>
-              {[
-                ['company', 'Company'],
-                ['category', 'Category'],
-                ['stage', 'Stage'],
-                ['owner', 'Owner'],
-                ['updatedAt', 'Last Updated'],
-                ['nextActionDue', 'Due'],
-                ['dealValue', 'Deal Value'],
-              ].map(([col, label]) => (
-                <th key={col} onClick={() => toggleSort(col)} style={th}>{label}{sortIcon(col)}</th>
-              ))}
-              <th style={th}>Contact</th>
-              <th style={th}>Next Action</th>
-              <th style={{ ...th, width: 40 }}></th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map(lead => {
-              const primary = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
-              const d = daysSince(lead.updatedAt)
-              const stuck = (() => {
-                const last = lead.stageHistory?.[lead.stageHistory.length - 1]
-                if (!last) return false
-                return Math.floor((Date.now() - new Date(last.movedAt)) / (1000 * 60 * 60 * 24)) >= 14
-              })()
-              const isSelected = selected.has(lead.id)
-              return (
-                <tr
-                  key={lead.id}
-                  onClick={() => openLead(lead.id)}
-                  style={{ borderBottom: '1px solid var(--border)', cursor: 'pointer', transition: 'background 0.1s', background: isSelected ? '#F0FDF4' : lead.pinned ? '#FFFDF5' : 'transparent' }}
-                  onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = '#F8FAFC' }}
-                  onMouseLeave={e => { e.currentTarget.style.background = isSelected ? '#F0FDF4' : lead.pinned ? '#FFFDF5' : 'transparent' }}
-                >
-                  <td style={{ ...td, padding: '12px 0 12px 12px', textAlign: 'center' }}>
-                    <button
-                      onClick={e => togglePin(e, lead)}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, lineHeight: 1, color: lead.pinned ? '#F59E0B' : '#D1D5DB', padding: 0 }}
-                      title={lead.pinned ? 'Unpin from priority' : 'Mark as priority'}
-                    >{lead.pinned ? '★' : '☆'}</button>
-                  </td>
-                  <td style={{ ...td, padding: '12px 8px 12px 8px' }} onClick={e => { e.stopPropagation(); toggleOne(lead.id) }}>
-                    <input type="checkbox" checked={isSelected} onChange={() => toggleOne(lead.id)} style={{ cursor: 'pointer' }} />
-                  </td>
-                  <td style={td}>
-                    <div style={{ fontWeight: 600, color: 'var(--deep)' }}>{lead.company}</div>
-                    <div style={{ fontSize: 11, color: 'var(--muted)' }}>{lead.product}</div>
-                  </td>
-                  <td style={td}>
-                    <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--teal-dark)', background: 'var(--teal-light)', padding: '2px 7px', borderRadius: 20 }}>
-                      {lead.category}
-                    </span>
-                  </td>
-                  <td style={td}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                      <span style={stageChip(lead.stage)}>{lead.stage}</span>
-                      {stuck && <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--red)' }}>STUCK</span>}
-                    </div>
-                  </td>
-                  <td style={td}>{lead.owner}</td>
-                  <td style={td}>
-                    <span style={{ color: d > 7 ? 'var(--red)' : 'var(--muted)', fontSize: 12 }}>{d}d ago</span>
-                  </td>
-                  <td style={td}>
-                    {fmtDue(lead.nextActionDue)
-                      ? <span style={{ fontSize: 12, fontWeight: isDueSoon(lead.nextActionDue) ? 700 : 500, color: dueColor(lead.nextActionDue) }}>
-                          {isDueSoon(lead.nextActionDue) ? '⏰ ' : ''}{fmtDue(lead.nextActionDue)}
-                        </span>
-                      : <span style={{ color: 'var(--muted)', fontSize: 11 }}>—</span>}
-                  </td>
-                  <td style={td}>
-                    {fmtValue(lead.dealValue)
-                      ? <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--deep)' }}>{fmtValue(lead.dealValue)}</span>
-                      : <span style={{ color: 'var(--muted)', fontSize: 11 }}>—</span>}
-                  </td>
-                  <td style={td}>
-                    {primary ? (
-                      <div>
-                        <div style={{ fontWeight: 500 }}>{primary.name}</div>
-                        <div style={{ fontSize: 11, color: 'var(--muted)' }}>{primary.title}</div>
-                      </div>
-                    ) : <span style={{ color: 'var(--muted)', fontSize: 11 }}>—</span>}
-                  </td>
-                  <td style={td}>
-                    {lead.nextAction
-                      ? <span style={{ fontSize: 12, color: lead.nextActionDue && new Date(lead.nextActionDue) < new Date() ? 'var(--red)' : 'var(--mid)' }}>
-                          {lead.nextAction.slice(0, 40)}{lead.nextAction.length > 40 ? '...' : ''}
-                        </span>
-                      : <span style={{ color: 'var(--muted)', fontSize: 11 }}>—</span>
-                    }
-                  </td>
-                  <td style={{ ...td, textAlign: 'center' }}>
-                    <button onClick={e => deleteLead(e, lead.id)} style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: 16, padding: '0 4px' }} title="Delete">×</button>
-                  </td>
+      <div style={{ flex: 1, overflow: 'auto', padding: '16px 24px' }}>
+        <div className="tec-card" style={{ overflow: 'hidden' }}>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+              <thead>
+                <tr style={{ background: '#FAFBF9', borderBottom: '1px solid var(--border)', position: 'sticky', top: 0, zIndex: 1 }}>
+                  <th style={{ ...th, width: 32, padding: '10px 0 10px 12px' }}></th>
+                  <th style={{ ...th, width: 34, padding: '10px 8px' }}>
+                    <input type="checkbox" aria-label="Select all" checked={allSelected} onChange={toggleAll} style={{ cursor: 'pointer' }} />
+                  </th>
+                  {[
+                    ['company', 'Company'],
+                    ['category', 'Business Line'],
+                    ['stage', 'Stage'],
+                    ['owner', 'Owner'],
+                    ['updatedAt', 'Updated'],
+                    ['nextActionDue', 'Due'],
+                    ['dealValue', 'Deal Value'],
+                  ].map(([col, label]) => (
+                    <th key={col} onClick={() => toggleSort(col)} style={{ ...th, textAlign: col === 'dealValue' ? 'right' : 'left' }}>
+                      {label}{sortIcon(col)}
+                    </th>
+                  ))}
+                  <th style={th}>Contact</th>
+                  <th style={th}>Next Action</th>
+                  <th style={{ ...th, width: 40 }}></th>
                 </tr>
-              )
-            })}
-          </tbody>
-        </table>
-        {filtered.length === 0 && (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--muted)', fontSize: 14 }}>
-            No leads match your filters.
+              </thead>
+              <tbody>
+                {filtered.map(lead => {
+                  const primary = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
+                  const d = daysSince(lead.updatedAt)
+                  const stuck = (() => {
+                    if (lead.stage === 'Customer' || lead.stage === 'Closed Lost') return false
+                    const last = lead.stageHistory?.[lead.stageHistory.length - 1]
+                    if (!last) return false
+                    return Math.floor((Date.now() - new Date(last.movedAt)) / 86400000) >= 14
+                  })()
+                  const isSelected = selected.has(lead.id)
+                  return (
+                    <tr
+                      key={lead.id}
+                      onClick={() => openLead(lead.id)}
+                      style={{
+                        borderBottom: '1px solid var(--border)',
+                        cursor: 'pointer',
+                        transition: 'background 0.1s',
+                        background: isSelected ? 'var(--teal-tint)' : lead.pinned ? '#FCFBF7' : 'transparent'
+                      }}
+                      onMouseEnter={e => { if (!isSelected) e.currentTarget.style.background = '#FAFBF9' }}
+                      onMouseLeave={e => { e.currentTarget.style.background = isSelected ? 'var(--teal-tint)' : lead.pinned ? '#FCFBF7' : 'transparent' }}
+                    >
+                      <td style={{ ...td, padding: '11px 0 11px 12px', textAlign: 'center' }}>
+                        <button
+                          type="button"
+                          onClick={e => togglePin(e, lead)}
+                          style={{ background: 'none', border: 'none', color: lead.pinned ? 'var(--warning)' : '#C5CFD2', padding: 2, display: 'inline-flex' }}
+                          title={lead.pinned ? 'Unpin from priority' : 'Mark as priority'}
+                        >
+                          <Star size={14} fill={lead.pinned ? 'var(--warning)' : 'none'} />
+                        </button>
+                      </td>
+                      <td style={{ ...td, padding: '11px 8px' }} onClick={e => { e.stopPropagation(); toggleOne(lead.id) }}>
+                        <input type="checkbox" aria-label={`Select ${lead.company}`} checked={isSelected} onChange={() => toggleOne(lead.id)} style={{ cursor: 'pointer' }} />
+                      </td>
+                      <td style={td}>
+                        <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{lead.company}</div>
+                        {lead.product && <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{lead.product}</div>}
+                      </td>
+                      <td style={td}>
+                        {lead.category ? (
+                          <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--tec-teal)', background: 'var(--teal-tint)', padding: '2px 7px', borderRadius: 4 }}>
+                            {lead.category}
+                          </span>
+                        ) : '—'}
+                      </td>
+                      <td style={td}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+                          <span style={stageChip(lead.stage)}>{lead.stage}</span>
+                          {stuck && <span style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--danger)' }}>Stuck</span>}
+                        </div>
+                      </td>
+                      <td style={{ ...td, color: 'var(--mid)' }}>{lead.owner}</td>
+                      <td style={td}>
+                        <span className="tabular-nums" style={{ color: d > 7 ? 'var(--danger)' : 'var(--muted)', fontSize: 12 }}>{d}d ago</span>
+                      </td>
+                      <td style={td}>
+                        {fmtDue(lead.nextActionDue)
+                          ? <span className="tabular-nums" style={{ fontSize: 12, fontWeight: isDueSoon(lead.nextActionDue) ? 600 : 500, color: dueColor(lead.nextActionDue), display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                              {isDueSoon(lead.nextActionDue) && <Clock size={12} />}
+                              {fmtDue(lead.nextActionDue)}
+                            </span>
+                          : <span style={{ color: 'var(--muted)', fontSize: 12 }}>—</span>}
+                      </td>
+                      <td style={{ ...td, textAlign: 'right' }}>
+                        {fmtValue(lead.dealValue)
+                          ? <span className="tabular-nums" style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{fmtValue(lead.dealValue)}</span>
+                          : <span style={{ color: 'var(--muted)', fontSize: 12 }}>—</span>}
+                      </td>
+                      <td style={td}>
+                        {primary ? (
+                          <div>
+                            <div style={{ fontWeight: 500, color: 'var(--ink)' }}>{primary.name}</div>
+                            {primary.title && <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{primary.title}</div>}
+                          </div>
+                        ) : <span style={{ color: 'var(--muted)', fontSize: 12 }}>—</span>}
+                      </td>
+                      <td style={td}>
+                        {lead.nextAction
+                          ? <span style={{ fontSize: 12, color: lead.nextActionDue && new Date(lead.nextActionDue) < new Date() ? 'var(--danger)' : 'var(--mid)' }}>
+                              {lead.nextAction.slice(0, 42)}{lead.nextAction.length > 42 ? '…' : ''}
+                            </span>
+                          : <span style={{ color: 'var(--muted)', fontSize: 12 }}>—</span>
+                        }
+                      </td>
+                      <td style={{ ...td, textAlign: 'center' }}>
+                        <button
+                          type="button"
+                          onClick={e => deleteLead(e, lead.id)}
+                          style={{ background: 'none', border: 'none', color: 'var(--muted)', padding: 4, display: 'inline-flex' }}
+                          title="Delete lead"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+            {filtered.length === 0 && (
+              <div style={{ textAlign: 'center', padding: '40px 16px', color: 'var(--muted)', fontSize: 13.5 }}>
+                No leads match your current filters.
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
 
       {/* Bulk action bar */}
       {selected.size > 0 && (
         <div style={{
-          position: 'sticky', bottom: 0, background: 'var(--deep)', color: '#fff',
-          padding: '12px 24px', display: 'flex', alignItems: 'center', gap: 12,
-          boxShadow: '0 -4px 16px rgba(0,0,0,0.15)', zIndex: 10
+          position: 'sticky', bottom: 0, background: 'var(--deep-teal)', color: '#fff',
+          padding: '11px 24px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap',
+          borderTop: '1px solid rgba(255,255,255,0.12)', zIndex: 10
         }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#0d9488', minWidth: 80 }}>
+          <span className="tabular-nums" style={{ fontSize: 13, fontWeight: 700, color: '#8ED0D6', minWidth: 80 }}>
             {selected.size} selected
           </span>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>Move to stage:</span>
-            <select value={bulkStage} onChange={e => setBulkStage(e.target.value)} style={{ ...selDark }}>
+            <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.65)' }}>Move to stage:</span>
+            <select value={bulkStage} onChange={e => setBulkStage(e.target.value)} style={selDark}>
               <option value="">Pick stage...</option>
-              {settings?.stages.map(s => <option key={s}>{s}</option>)}
+              {settings?.stages.map(s => <option key={s} style={{ color: 'var(--ink)' }}>{s}</option>)}
             </select>
-            <button onClick={() => bulkAction('stage')} disabled={!bulkStage || bulkWorking} style={bulkBtn}>Apply</button>
+            <button type="button" onClick={() => bulkAction('stage')} disabled={!bulkStage || bulkWorking} style={bulkBtn}>Apply</button>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>Reassign to:</span>
+            <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.65)' }}>Reassign to:</span>
             <select value={bulkOwner} onChange={e => setBulkOwner(e.target.value)} style={selDark}>
               <option value="">Pick owner...</option>
-              {settings?.owners.map(o => <option key={o}>{o}</option>)}
+              {settings?.owners.map(o => <option key={o} style={{ color: 'var(--ink)' }}>{o}</option>)}
             </select>
-            <button onClick={() => bulkAction('owner')} disabled={!bulkOwner || bulkWorking} style={bulkBtn}>Apply</button>
+            <button type="button" onClick={() => bulkAction('owner')} disabled={!bulkOwner || bulkWorking} style={bulkBtn}>Apply</button>
           </div>
 
           <div style={{ flex: 1 }} />
 
-          <button onClick={() => bulkAction('delete')} disabled={bulkWorking} style={{ ...bulkBtn, background: '#DC2626', borderColor: '#DC2626' }}>
-            🗑 Delete {selected.size}
+          <button type="button" onClick={() => bulkAction('delete')} disabled={bulkWorking} style={{ ...bulkBtn, background: 'var(--danger)', borderColor: 'var(--danger)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            <Trash2 size={13} /> Delete {selected.size}
           </button>
-          <button onClick={() => setSelected(new Set())} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', cursor: 'pointer', fontSize: 13 }}>
-            Clear
+          <button type="button" onClick={() => setSelected(new Set())} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.65)', display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5 }}>
+            <X size={13} /> Clear
           </button>
         </div>
       )}

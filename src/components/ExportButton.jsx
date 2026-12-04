@@ -1,4 +1,5 @@
 import { useContext } from 'react'
+import { Download } from 'lucide-react'
 import { AppContext } from '../App.jsx'
 
 function fmtDate(d) {
@@ -118,12 +119,8 @@ export default function ExportButton() {
   }
 
   return (
-    <button onClick={doExport} style={{
-      padding: '7px 14px', background: 'var(--white)', color: 'var(--teal-dark)',
-      border: '1px solid var(--teal)', borderRadius: 7, fontSize: 13, fontWeight: 600,
-      cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5
-    }}>
-      📊 Export Report
+    <button type="button" onClick={doExport} className="tec-btn-secondary" title="Export multi-sheet Excel workbook (Pipeline, Moved This Week, New This Week, Stuck 14+d, Activity Log)">
+      <Download size={14} /> Export Report
     </button>
   )
 }

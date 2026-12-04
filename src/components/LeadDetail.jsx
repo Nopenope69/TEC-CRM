@@ -1,21 +1,48 @@
 import { useContext, useState, useEffect } from 'react'
+import {
+  ArrowLeft, Star, Sparkles, ArrowRightLeft, Mail, MessageCircle,
+  Phone, ExternalLink, Users, Search, FileText, Repeat, StickyNote, X, AlertTriangle
+} from 'lucide-react'
 import { AppContext } from '../App.jsx'
+import LossReasonModal from './LossReasonModal.jsx'
 
 const STAGE_COLORS = {
-  'Prospected':    ['#6B7280', '#F3F4F6'],
-  'Outreached':    ['#2563EB', '#DBEAFE'],
-  'Connected':     ['#7C3AED', '#EDE9FE'],
-  'Meeting Done':  ['#0D9488', '#CCFBF1'],
-  'Site Audit':    ['#D97706', '#FEF3C7'],
-  'Proposal Sent': ['#EA580C', '#FFEDD5'],
-  'Negotiation':   ['#DC2626', '#FEE2E2'],
-  'Pilot':         ['#15803D', '#DCFCE7'],
-  'Customer':      ['#166534', '#BBF7D0'],
+  'Prospected':    ['#546266', '#EFF2F0'],
+  'Outreached':    ['#245873', '#EAF2F6'],
+  'Connected':     ['#544B7C', '#F1EFF8'],
+  'Meeting Done':  ['#2B6B73', '#E8F2F1'],
+  'Site Audit':    ['#8A5616', '#FDF6EC'],
+  'Proposal Sent': ['#8A5616', '#FDF6EC'],
+  'Negotiation':   ['#A84638', '#FBF0EE'],
+  'Pilot':         ['#386F59', '#ECF5F0'],
+  'Customer':      ['#2E5B48', '#E2F0E9'],
+  'Closed Lost':   ['#A84638', '#FBF0EE'],
 }
 
-const ACT_ICONS = {
-  'Email': '📧', 'WhatsApp': '💬', 'Call': '📞', 'LinkedIn': '💼',
-  'Meeting': '🤝', 'Site Audit': '🔍', 'Proposal': '📄', 'Follow-up': '🔁', 'Internal Note': '📝'
+const ACT_ICON_MAP = {
+  'Email': Mail,
+  'WhatsApp': MessageCircle,
+  'Call': Phone,
+  'LinkedIn': ExternalLink,
+  'Meeting': Users,
+  'Site Audit': Search,
+  'Proposal': FileText,
+  'Follow-up': Repeat,
+  'Internal Note': StickyNote,
+}
+
+function ActivityIcon({ type }) {
+  const Icon = ACT_ICON_MAP[type] || StickyNote
+  return (
+    <div style={{
+      width: 30, height: 30, borderRadius: 6,
+      background: 'var(--canvas)', border: '1px solid var(--border)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      color: 'var(--tec-teal)', flexShrink: 0
+    }}>
+      <Icon size={14} />
+    </div>
+  )
 }
 
 const STAGE_PROB = {
@@ -60,7 +87,7 @@ function timeAgo(d) {
 }
 
 export default function LeadDetail({ leadId, onBack }) {
-  const { settings, owner: currentOwner, refresh } = useContext(AppContext)
+  const { settings, owner: currentOwner, refresh, showToast } = useContext(AppContext)
   const [lead, setLead] = useState(null)
   const [tab, setTab] = useState('activity')
   const [editing, setEditing] = useState(false)
@@ -72,6 +99,7 @@ export default function LeadDetail({ leadId, onBack }) {
   const [contactForm, setContactForm] = useState({ name:'', title:'', email:'', phone:'', whatsapp:'', linkedin:'', isPrimary: false })
   const [stageNote, setStageNote] = useState('')
   const [changingStage, setChangingStage] = useState(false)
+  const [showLossModal, setShowLossModal] = useState(false)
   const [showEnrichModal, setShowEnrichModal] = useState(false)
   const [enrichDomain, setEnrichDomain] = useState('')
   const [enriching, setEnriching] = useState(false)
@@ -123,15 +151,25 @@ export default function LeadDetail({ leadId, onBack }) {
     refresh()
   }
 
-  async function moveStage(newStage) {
+  async function moveStage(newStage, extra = {}) {
+    const prevStage = lead.stage
     await fetch(`/api/leads/${lead.id}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stage: newStage, movedBy: currentOwner, stageNote })
+      body: JSON.stringify({ stage: newStage, movedBy: currentOwner, stageNote, ...extra })
     })
     setChangingStage(false)
     setStageNote('')
-    load()
+    await load()
     refresh()
+    if (showToast) {
+      showToast(`Moved ${lead.company} → ${newStage}`, async () => {
+        await fetch(`/api/leads/${lead.id}`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stage: prevStage, movedBy: currentOwner, stageNote: 'Undo stage move' })
+        })
+        await load()
+      })
+    }
   }
 
   function applyTemplate(t) {
@@ -270,34 +308,58 @@ export default function LeadDetail({ leadId, onBack }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
       {/* Header */}
-      <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--border)', background: 'var(--white)', display: 'flex', alignItems: 'center', gap: 12 }}>
-        <button onClick={onBack} style={{ background: 'none', border: 'none', color: 'var(--teal)', cursor: 'pointer', fontSize: 13, fontWeight: 600, padding: '4px 0' }}>← Back</button>
-        <button onClick={togglePin} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, lineHeight: 1, color: lead.pinned ? '#F59E0B' : '#D1D5DB', padding: 0 }} title={lead.pinned ? 'Unpin from priority' : 'Mark as priority'}>{lead.pinned ? '★' : '☆'}</button>
-        <div style={{ flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--deep)' }}>{lead.company}</h2>
-            <span style={{ fontSize: 12, fontWeight: 600, padding: '3px 10px', borderRadius: 20, background: stageBg, color: stageColor }}>{lead.stage}</span>
-            {lead.source === 'inbound' && <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--purple)', background: 'var(--purple-light)', padding: '2px 8px', borderRadius: 20 }}>INBOUND</span>}
+      <div style={{ padding: '14px 24px', borderBottom: '1px solid var(--border)', background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <button type="button" onClick={onBack} style={{ background: 'none', border: 'none', color: 'var(--tec-teal)', fontSize: 13, fontWeight: 600, padding: '4px 0', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <ArrowLeft size={15} /> Back
+        </button>
+        <button type="button" onClick={togglePin} style={{ background: 'none', border: 'none', color: lead.pinned ? 'var(--warning)' : '#C5CFD2', padding: 2, display: 'inline-flex' }} title={lead.pinned ? 'Unpin from priority' : 'Mark as priority'}>
+          <Star size={18} fill={lead.pinned ? 'var(--warning)' : 'none'} />
+        </button>
+        <div style={{ flex: 1, minWidth: 200 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--ink)' }}>{lead.company}</h2>
+            <span style={{ fontSize: 12, fontWeight: 600, padding: '2px 9px', borderRadius: 4, background: stageBg, color: stageColor }}>{lead.stage}</span>
+            {lead.source === 'inbound' && <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--purple)', background: 'var(--purple-light)', padding: '2px 7px', borderRadius: 4 }}>INBOUND</span>}
           </div>
-          <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+          <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 2 }}>
             {lead.category} · {lead.product} · Owner: {lead.owner}
-            {primary && ` · ${primary.name}, ${primary.title}`}
+            {primary && ` · ${primary.name}${primary.title ? `, ${primary.title}` : ''}`}
           </div>
         </div>
         {!editing
-          ? <button onClick={() => setEditing(true)} style={btnSec}>Edit</button>
-          : <><button onClick={saveField} style={btnPrimary}>Save</button><button onClick={() => setEditing(false)} style={btnSec}>Cancel</button></>
+          ? <button type="button" onClick={() => setEditing(true)} style={btnSec}>Edit</button>
+          : <><button type="button" onClick={saveField} style={btnPrimary}>Save</button><button type="button" onClick={() => setEditing(false)} style={btnSec}>Cancel</button></>
         }
-        <button onClick={() => { setEnrichDomain(lead.website || ''); setShowEnrichModal(true) }} style={{
+        <button type="button" onClick={() => { setEnrichDomain(lead.website || ''); setShowEnrichModal(true) }} style={{
           ...btnSec,
-          color: lead.enrichmentStatus === 'enriched' ? '#15803D' : lead.enrichmentStatus === 'pending' ? '#D97706' : 'var(--teal-dark)',
-          border: `1px solid ${lead.enrichmentStatus === 'enriched' ? '#86EFAC' : lead.enrichmentStatus === 'pending' ? '#FDE68A' : 'var(--teal)'}`,
+          display: 'inline-flex', alignItems: 'center', gap: 5,
+          color: lead.enrichmentStatus === 'enriched' ? 'var(--success)' : lead.enrichmentStatus === 'pending' ? 'var(--warning)' : 'var(--tec-teal)',
+          border: `1px solid ${lead.enrichmentStatus === 'enriched' ? '#B9D6C6' : lead.enrichmentStatus === 'pending' ? '#E5C79C' : '#B7D4D1'}`,
         }}>
-          {lead.enrichmentStatus === 'enriched' ? '✓ Enriched' : lead.enrichmentStatus === 'pending' ? '⏳ Pending' : '✦ Enrich with Clay'}
+          <Sparkles size={13} />
+          {lead.enrichmentStatus === 'enriched' ? 'Enriched' : lead.enrichmentStatus === 'pending' ? 'Enriching...' : 'Enrich with Clay'}
         </button>
-        <button onClick={() => { setHandoffOwner(''); setShowHandoff(true) }} style={{ ...btnSec, fontSize: 12 }}>🔄 Hand Off</button>
+        <button type="button" onClick={() => { setHandoffOwner(''); setShowHandoff(true) }} style={{ ...btnSec, fontSize: 12.5, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+          <ArrowRightLeft size={13} /> Hand Off
+        </button>
+        {lead.stage !== 'Closed Lost' ? (
+          <button onClick={() => setShowLossModal(true)} style={{ ...btnSec, fontSize: 12, color: '#B91C1C', borderColor: '#FECACA' }}>Mark Lost</button>
+        ) : (
+          <button onClick={() => {
+            const prev = [...(lead.stageHistory || [])].reverse().find(s => s.stage !== 'Closed Lost')?.stage || settings?.stages?.[0] || 'Prospected'
+            moveStage(prev)
+          }} style={{ ...btnSec, fontSize: 12, color: 'var(--teal-dark)', borderColor: 'var(--teal)' }}>↺ Reopen Deal</button>
+        )}
         <button onClick={() => setChangingStage(true)} style={{ ...btnPrimary, background: stageColor }}>Move Stage →</button>
       </div>
+
+      {/* Closed Lost banner */}
+      {lead.stage === 'Closed Lost' && (
+        <div style={{ background: '#FEF2F2', borderBottom: '1px solid #FECACA', padding: '10px 24px', display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
+          <span style={{ fontWeight: 700, color: '#B91C1C' }}>Closed Lost: {lead.lossReason || 'Other'}</span>
+          {lead.lossNote && <span style={{ color: '#7F1D1D' }}>— {lead.lossNote}</span>}
+        </div>
+      )}
 
       {/* Stage mover */}
       {changingStage && (
@@ -514,7 +576,7 @@ export default function LeadDetail({ leadId, onBack }) {
                         marginLeft: isInternal ? -4 : 0,
                         marginRight: isInternal ? -4 : 0
                       }}>
-                        <div style={{ fontSize: 22, flexShrink: 0, marginTop: 2 }}>{ACT_ICONS[act.type] || '📝'}</div>
+                        <ActivityIcon type={act.type} />
                         <div style={{ flex: 1 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                             <span style={{ fontWeight: 700, fontSize: 13, color: isInternal ? '#92400E' : 'var(--deep)' }}>{act.type}</span>
@@ -570,9 +632,9 @@ export default function LeadDetail({ leadId, onBack }) {
                         <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 8 }}>{c.title}</div>
                         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
                           {c.email && <a href={`mailto:${c.email}`} style={{ fontSize: 12, color: 'var(--teal)' }}>✉ {c.email}</a>}
-                          {c.phone && <span style={{ fontSize: 12, color: 'var(--mid)' }}>📞 {c.phone}</span>}
-                          {(c.whatsapp || c.phone) && <a href={waLink(c.whatsapp || c.phone)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: '#16A34A' }}>💬 WhatsApp</a>}
-                          {c.linkedin && <a href={`https://${c.linkedin}`} target="_blank" style={{ fontSize: 12, color: '#2563EB' }}>💼 LinkedIn</a>}
+                          {c.phone && <span style={{ fontSize: 12, color: 'var(--mid)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Phone size={12} /> {c.phone}</span>}
+                          {(c.whatsapp || c.phone) && <a href={waLink(c.whatsapp || c.phone)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--success)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><MessageCircle size={12} /> WhatsApp</a>}
+                          {c.linkedin && <a href={`https://${c.linkedin}`} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: 'var(--blue)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><ExternalLink size={12} /> LinkedIn</a>}
                         </div>
                       </div>
                       <div style={{ display: 'flex', gap: 6 }}>
@@ -681,6 +743,17 @@ export default function LeadDetail({ leadId, onBack }) {
           </div>
         </div>
       )}
+      {showLossModal && (
+        <LossReasonModal
+          lead={lead}
+          reasons={settings?.lossReasons}
+          onCancel={() => setShowLossModal(false)}
+          onConfirm={async (lossReason, lossNote) => {
+            await moveStage('Closed Lost', { lossReason, lossNote })
+            setShowLossModal(false)
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -690,6 +763,17 @@ function InfoRow({ label, value }) {
     <div style={{ marginBottom: 10 }}>
       <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>{label}</div>
       <div style={{ fontSize: 13, color: 'var(--deep)' }}>{value || '—'}</div>
+      {showLossModal && (
+        <LossReasonModal
+          lead={lead}
+          reasons={settings?.lossReasons}
+          onCancel={() => setShowLossModal(false)}
+          onConfirm={async (lossReason, lossNote) => {
+            await moveStage('Closed Lost', { lossReason, lossNote })
+            setShowLossModal(false)
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -706,6 +790,17 @@ function EditField({ label, value, onChange, type = 'text', options }) {
           </select>
         : <input type={type} min={type === 'number' ? 0 : undefined} style={inp} value={value || ''} onChange={e => onChange(e.target.value)} />
       }
+      {showLossModal && (
+        <LossReasonModal
+          lead={lead}
+          reasons={settings?.lossReasons}
+          onCancel={() => setShowLossModal(false)}
+          onConfirm={async (lossReason, lossNote) => {
+            await moveStage('Closed Lost', { lossReason, lossNote })
+            setShowLossModal(false)
+          }}
+        />
+      )}
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { useContext, useState, useMemo } from 'react'
+import { X, AlertTriangle } from 'lucide-react'
 import { AppContext } from '../App.jsx'
 
 export default function AddLeadModal({ onClose }) {
@@ -61,17 +62,21 @@ export default function AddLeadModal({ onClose }) {
   return (
     <div style={overlay}>
       <div style={modal}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h3 style={{ fontSize: 17, fontWeight: 700, color: 'var(--deep)' }}>Add New Lead</h3>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: 'var(--muted)' }}>×</button>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18, paddingBottom: 12, borderBottom: '1px solid var(--border)' }}>
+          <h3 style={{ fontSize: 17, fontWeight: 700, color: 'var(--ink)' }}>New lead</h3>
+          <button type="button" onClick={onClose} aria-label="Close" style={{ background: 'none', border: 'none', color: 'var(--muted)', display: 'flex', padding: 4 }}>
+            <X size={18} />
+          </button>
         </div>
         <form onSubmit={submit}>
           <div style={grid2}>
             <Field label="Company *">
               <input style={inp} value={form.company} onChange={e => set('company', e.target.value)} placeholder="Company name" required />
               {duplicates.length > 0 && (
-                <div style={{ marginTop: 6, background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 6, padding: '7px 10px' }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: '#92400E', marginBottom: 4 }}>⚠ Possible duplicate{duplicates.length > 1 ? 's' : ''} found:</div>
+                <div style={{ marginTop: 6, background: 'var(--warning-light)', border: '1px solid #E5C79C', borderRadius: 6, padding: '7px 10px' }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--warning)', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 5 }}>
+                    <AlertTriangle size={13} /> Possible duplicate{duplicates.length > 1 ? 's' : ''} found
+                  </div>
                   {duplicates.slice(0, 3).map(d => (
                     <div key={d.id} style={{ fontSize: 11, color: '#78350F', display: 'flex', gap: 6 }}>
                       <span style={{ fontWeight: 600 }}>{d.company}</span>
@@ -120,9 +125,9 @@ export default function AddLeadModal({ onClose }) {
             </Field>
           </div>
 
-          <div style={{ marginBottom: 16, padding: '10px 12px', background: 'var(--bg, #F6F8F8)', borderRadius: 7, border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Deal Value (Volume × Unit Price)</span>
-            <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--deep)' }}>{computedValue > 0 ? fmtINR(computedValue) : '—'}</span>
+          <div style={{ marginBottom: 16, padding: '10px 12px', background: 'var(--canvas)', borderRadius: 6, border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Deal Value (Volume × Unit Price)</span>
+            <span className="tabular-nums" style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>{computedValue > 0 ? fmtINR(computedValue) : '—'}</span>
           </div>
 
           <div style={{ marginBottom: 16 }}>
@@ -193,9 +198,9 @@ function Field({ label, children }) {
   )
 }
 
-const overlay = { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 20 }
-const modal = { background: 'var(--white)', borderRadius: 12, padding: 24, width: '100%', maxWidth: 680, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(0,0,0,0.2)' }
+const overlay = { position: 'fixed', inset: 0, background: 'rgba(16,44,48,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 20 }
+const modal = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: 24, width: '100%', maxWidth: 680, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(16,44,48,0.22)' }
 const grid2 = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 16px' }
-const inp = { width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 13, color: 'var(--deep)', background: 'var(--white)' }
-const btnPrimary = { padding: '8px 20px', background: 'var(--teal)', color: 'var(--white)', border: 'none', borderRadius: 7, fontSize: 13, fontWeight: 600, cursor: 'pointer' }
-const btnSec = { padding: '8px 16px', background: 'var(--white)', color: 'var(--mid)', border: '1px solid var(--border)', borderRadius: 7, fontSize: 13, fontWeight: 600, cursor: 'pointer' }
+const inp = { width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 13, color: 'var(--ink)', background: 'var(--surface)' }
+const btnPrimary = { padding: '8px 18px', background: 'var(--tec-teal)', color: '#fff', border: 'none', borderRadius: 6, fontSize: 13, fontWeight: 600, cursor: 'pointer' }
+const btnSec = { padding: '8px 14px', background: 'var(--surface)', color: 'var(--mid)', border: '1px solid var(--border)', borderRadius: 6, fontSize: 13, fontWeight: 500, cursor: 'pointer' }

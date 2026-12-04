@@ -77,11 +77,22 @@ export default function AnalyticsView() {
 
     const totalLeads = leads.length
     const customers = leads.filter(l => l.stage === 'Customer')
-    const winRate = totalLeads > 0 ? Math.round((customers.length / totalLeads) * 100) : 0
+    const lostLeads = leads.filter(l => l.stage === 'Closed Lost')
+    const closedCount = customers.length + lostLeads.length
+    const winRate = closedCount > 0
+      ? Math.round((customers.length / closedCount) * 100)
+      : (totalLeads > 0 ? Math.round((customers.length / totalLeads) * 100) : 0)
 
-    const leadsWithValue = leads.filter(l => l.dealValue && !isNaN(l.dealValue))
-    const totalPipeline = leadsWithValue.reduce((s, l) => s + Number(l.dealValue), 0)
-    const weightedPipeline = leadsWithValue.reduce((s, l) => s + Number(l.dealValue) * (STAGE_PROB[l.stage] || 0) / 100, 0)
+    const lossMap = {}
+    lostLeads.forEach(l => {
+      const r = l.lossReason || 'Other'
+      lossMap[r] = (lossMap[r] || 0) + 1
+    })
+    const lossByReason = Object.entries(lossMap).sort((a, b) => b[1] - a[1])
+
+    const activeLeadsWithValue = leads.filter(l => l.dealValue && !isNaN(l.dealValue) && l.stage !== 'Closed Lost' && l.stage !== 'Customer')
+    const totalPipeline = activeLeadsWithValue.reduce((s, l) => s + Number(l.dealValue), 0)
+    const weightedPipeline = activeLeadsWithValue.reduce((s, l) => s + Number(l.dealValue) * (STAGE_PROB[l.stage] || 0) / 100, 0)
 
     // Stage funnel
     const funnel = STAGES.map((stage, i) => ({
@@ -171,7 +182,7 @@ export default function AnalyticsView() {
       return { label, count, start, end }
     }).reverse()
 
-    return { totalLeads, winRate, totalPipeline, weightedPipeline, funnel, velocity, conversion, avgSalesCycle, slippageStats, actByType, ownerStats, catStats, weeks, allActivities }
+    return { totalLeads, customersCount: customers.length, lostCount: lostLeads.length, lossByReason, winRate, totalPipeline, weightedPipeline, funnel, velocity, conversion, avgSalesCycle, slippageStats, actByType, ownerStats, catStats, weeks, allActivities }
   }, [leads, settings, period])
 
   const maxFunnel = Math.max(...stats.funnel.map(f => f.count), 1)
@@ -180,29 +191,55 @@ export default function AnalyticsView() {
   const maxWeek = Math.max(...stats.weeks.map(w => w.count), 1)
 
   return (
-    <div style={{ flex: 1, overflow: 'auto', padding: '24px 28px', background: 'var(--surface)' }}>
+    <div style={{ flex: 1, overflow: 'auto', padding: '24px 32px', background: 'var(--canvas)', maxWidth: 1320, width: '100%' }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--deep)' }}>Analytics</h2>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
+        <div>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            COMMERCIAL / ANALYTICS
+          </div>
+          <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.02em' }}>Analytics</h1>
+        </div>
         <div style={{ display: 'flex', gap: 6 }}>
           {[7, 30, 90].map(d => (
-            <button key={d} onClick={() => setPeriod(d)} style={{
-              padding: '5px 12px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 12,
-              fontWeight: 600, cursor: 'pointer',
-              background: period === d ? 'var(--teal)' : 'var(--white)',
-              color: period === d ? 'var(--white)' : 'var(--mid)'
+            <button key={d} type="button" onClick={() => setPeriod(d)} style={{
+              padding: '5px 12px', borderRadius: 6,
+              border: period === d ? '1px solid var(--tec-teal)' : '1px solid var(--border)',
+              fontSize: 12, fontWeight: 600, cursor: 'pointer',
+              background: period === d ? 'var(--tec-teal)' : 'var(--surface)',
+              color: period === d ? '#FFFFFF' : 'var(--mid)'
             }}>Last {d}d</button>
           ))}
         </div>
       </div>
 
-      {/* KPI row */}
-      <div style={{ display: 'flex', gap: 12, marginBottom: 20, flexWrap: 'wrap' }}>
-        <KpiCard label="Total Leads" value={stats.totalLeads} sub={`${leads.filter(l => l.stage === 'Customer').length} customers`} />
-        <KpiCard label="Total Pipeline" value={fmtValue(stats.totalPipeline)} sub="Leads with deal value" color="var(--deep)" />
-        <KpiCard label="Weighted Pipeline" value={fmtValue(stats.weightedPipeline)} sub="Value × stage probability" color="#0D9488" />
-        <KpiCard label="Win Rate" value={`${stats.winRate}%`} sub="Leads reached Customer" color={stats.winRate > 10 ? '#16A34A' : '#EA580C'} />
-        <KpiCard label="Activities" value={stats.allActivities.length} sub={`Last ${period} days`} color="#7C3AED" />
+      {/* Compact KPI strip */}
+      <div className="tec-card" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', marginBottom: 20, overflow: 'hidden' }}>
+        <div style={{ padding: '14px 18px', borderRight: '1px solid var(--border)' }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>Total Leads</div>
+          <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)' }}>{stats.totalLeads}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{stats.customersCount} customers</div>
+        </div>
+        <div style={{ padding: '14px 18px', borderRight: '1px solid var(--border)' }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>Open Pipeline</div>
+          <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)' }}>{fmtValue(stats.totalPipeline)}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>Active deals with value</div>
+        </div>
+        <div style={{ padding: '14px 18px', borderRight: '1px solid var(--border)' }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>Weighted Pipeline</div>
+          <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 700, color: 'var(--tec-teal)' }}>{fmtValue(stats.weightedPipeline)}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>Value × stage probability</div>
+        </div>
+        <div style={{ padding: '14px 18px', borderRight: '1px solid var(--border)' }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>Win Rate</div>
+          <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 700, color: stats.winRate > 10 ? 'var(--success)' : 'var(--warning)' }}>{stats.winRate}%</div>
+          <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{stats.customersCount} won · {stats.lostCount} lost</div>
+        </div>
+        <div style={{ padding: '14px 18px' }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>Activities</div>
+          <div className="tabular-nums" style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)' }}>{stats.allActivities.length}</div>
+          <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>Last {period} days</div>
+        </div>
       </div>
 
       {/* Row 2: Funnel + Activity by type */}
@@ -219,6 +256,15 @@ export default function AnalyticsView() {
             ? <div style={{ color: 'var(--muted)', fontSize: 13 }}>No activities in this period.</div>
             : stats.actByType.map(([type, count]) => (
               <HBar key={type} label={type} value={count} max={maxActType} color="#7C3AED" />
+            ))
+          }
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--deep)', margin: '20px 0 10px', paddingTop: 14, borderTop: '1px solid var(--border)' }}>
+            Closed Lost Reasons ({stats.lostCount})
+          </div>
+          {stats.lossByReason.length === 0
+            ? <div style={{ color: 'var(--muted)', fontSize: 12 }}>No deals marked Closed Lost yet.</div>
+            : stats.lossByReason.map(([reason, count]) => (
+              <HBar key={reason} label={reason} value={count} max={Math.max(...stats.lossByReason.map(x => x[1]), 1)} color="#DC2626" />
             ))
           }
         </Card>

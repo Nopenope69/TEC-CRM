@@ -2,6 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import fs from 'fs'
 import path from 'path'
+import crypto from 'crypto'
 import { fileURLToPath } from 'url'
 import { createRequire } from 'module'
 import nodemailer from 'nodemailer'
@@ -67,6 +68,100 @@ async function initDB() {
     console.log('MONGODB_URI not set — using local db.json (data will not persist on Render free tier)')
   }
 }
+
+// ── Auth (Signed Session Cookie) ───────────────────────────────────────────
+const CRM_PASSCODE = process.env.CRM_PASSCODE || 'tec2026'
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.createHash('sha256').update(CRM_PASSCODE + '::tec-crm-session').digest('hex')
+const SESSION_COOKIE = 'tec_crm_session'
+
+function parseCookies(req) {
+  const header = req.headers.cookie || ''
+  const out = {}
+  header.split(';').forEach(part => {
+    const idx = part.indexOf('=')
+    if (idx > -1) out[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim())
+  })
+  return out
+}
+
+function signSession(payload) {
+  const data = Buffer.from(JSON.stringify(payload)).toString('base64url')
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(data).digest('base64url')
+  return `${data}.${sig}`
+}
+
+function verifySession(token) {
+  if (!token || !token.includes('.')) return null
+  const [data, sig] = token.split('.')
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(data).digest('base64url')
+  const a = Buffer.from(sig)
+  const b = Buffer.from(expected)
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null
+  try {
+    const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'))
+    if (parsed.exp && Date.now() > parsed.exp) return null
+    return parsed
+  } catch {
+    return null
+  }
+}
+
+function safeEqual(a, b) {
+  const ba = Buffer.from(String(a || ''))
+  const bb = Buffer.from(String(b || ''))
+  return ba.length === bb.length && crypto.timingSafeEqual(ba, bb)
+}
+
+app.get('/api/auth/status', (req, res) => {
+  const cookies = parseCookies(req)
+  const session = verifySession(cookies[SESSION_COOKIE])
+  const owners = dbCache.settings?.owners || ['Vishvender', 'Rahul']
+  res.json({
+    authenticated: Boolean(session),
+    owner: session?.owner || null,
+    owners,
+    usingDefaultPasscode: !process.env.CRM_PASSCODE
+  })
+})
+
+app.post('/api/auth/login', (req, res) => {
+  const { owner, passcode } = req.body || {}
+  if (!safeEqual(passcode, CRM_PASSCODE)) {
+    return res.status(401).json({ error: 'Invalid passcode' })
+  }
+  const owners = dbCache.settings?.owners || ['Vishvender', 'Rahul']
+  const chosenOwner = owners.includes(owner) ? owner : owners[0]
+  const token = signSession({ owner: chosenOwner, exp: Date.now() + 7 * 86400000 })
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https'
+  res.setHeader(
+    'Set-Cookie',
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${7 * 86400}${isHttps ? '; Secure' : ''}`
+  )
+  res.json({ ok: true, owner: chosenOwner })
+})
+
+app.post('/api/auth/logout', (req, res) => {
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0`)
+  res.json({ ok: true })
+})
+
+// Protect all other /api/* routes (except /api/health, /api/intake, and key-authorized automation routes)
+app.use('/api', (req, res, next) => {
+  if (req.path === '/health' || req.path === '/intake' || req.path.startsWith('/auth/')) {
+    return next()
+  }
+  const apiKey = req.headers['x-api-key'] || req.query.key
+  if (apiKey && safeEqual(apiKey, process.env.IMPORT_KEY || 'tec2026')) {
+    return next()
+  }
+  const cookies = parseCookies(req)
+  const session = verifySession(cookies[SESSION_COOKIE])
+  if (!session) {
+    return res.status(401).json({ error: 'Authentication required' })
+  }
+  req.crmSession = session
+  next()
+})
 
 // ── Health check ──────────────────────────────────────────────────────────
 app.get('/api/health', async (req, res) => {
@@ -248,10 +343,22 @@ function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
 }
 
+const DEFAULT_LOSS_REASONS = [
+  'Price / Budget',
+  'Competitor',
+  'Timing / Not Ready',
+  'No Response',
+  'Not a Fit',
+  'Other'
+]
+
 // ── SETTINGS ────────────────────────────────────────────────────────────────
 app.get('/api/settings', (req, res) => {
   const db = readDB()
-  res.json(db.settings)
+  res.json({
+    ...db.settings,
+    lossReasons: db.settings.lossReasons || DEFAULT_LOSS_REASONS
+  })
 })
 
 app.put('/api/settings', (req, res) => {
@@ -394,8 +501,11 @@ app.put('/api/leads/:id', (req, res) => {
     updated.notesUpdatedBy = req.body.owner || prev.owner
   }
 
-  // If stage changed, push to stageHistory
+  // If stage changed, push to stageHistory and track Closed Lost metadata
   if (req.body.stage && req.body.stage !== prev.stage) {
+    const historyNote = req.body.stage === 'Closed Lost' && req.body.lossReason
+      ? `${req.body.lossReason}${req.body.lossNote ? ' — ' + req.body.lossNote : ''}`
+      : (req.body.stageNote || '')
     updated.stageHistory = [
       ...(prev.stageHistory || []),
       {
@@ -403,10 +513,20 @@ app.put('/api/leads/:id', (req, res) => {
         stage: req.body.stage,
         movedAt: now,
         movedBy: req.body.movedBy || prev.owner,
-        note: req.body.stageNote || ''
+        note: historyNote
       }
     ]
     updated.stuckDays = 0
+
+    if (req.body.stage === 'Closed Lost') {
+      updated.lostAt = now
+      updated.lossReason = req.body.lossReason || prev.lossReason || 'Other'
+      updated.lossNote = req.body.lossNote ?? prev.lossNote ?? ''
+    } else if (prev.stage === 'Closed Lost') {
+      updated.lostAt = null
+      updated.lossReason = null
+      updated.lossNote = ''
+    }
   }
 
   db.leads[idx] = updated

@@ -1,8 +1,10 @@
 import { useContext, useState } from 'react'
+import { Plus, MessageSquarePlus, User } from 'lucide-react'
 import { AppContext } from '../App.jsx'
 import AddLeadModal from './AddLeadModal.jsx'
 import ExportButton from './ExportButton.jsx'
 import QuickLogPanel from './QuickLogPanel.jsx'
+import LossReasonModal from './LossReasonModal.jsx'
 
 const STAGE_PROB = {
   'Prospected': 5, 'Outreached': 10, 'Connected': 20, 'Meeting Done': 30,
@@ -12,42 +14,45 @@ const STAGE_PROB = {
 function fmtValue(v) {
   if (!v || isNaN(v) || v === 0) return null
   const n = Number(v)
-  if (n >= 10000000) return `₹${(n/10000000).toFixed(1)}Cr`
-  if (n >= 100000) return `₹${(n/100000).toFixed(1)}L`
+  if (n >= 10000000) return `₹${(n / 10000000).toFixed(1)} Cr`
+  if (n >= 100000) return `₹${(n / 100000).toFixed(1)} L`
   return `₹${n.toLocaleString('en-IN')}`
 }
 
-const STAGE_COLORS = {
-  'Prospected':   { bg: '#F3F4F6', border: '#D1D5DB', dot: '#9CA3AF' },
-  'Outreached':   { bg: '#DBEAFE', border: '#BFDBFE', dot: '#3B82F6' },
-  'Connected':    { bg: '#EDE9FE', border: '#DDD6FE', dot: '#8B5CF6' },
-  'Meeting Done': { bg: '#CCFBF1', border: '#99F6E4', dot: '#0D9488' },
-  'Site Audit':   { bg: '#FEF3C7', border: '#FDE68A', dot: '#D97706' },
-  'Proposal Sent':{ bg: '#FFEDD5', border: '#FED7AA', dot: '#EA580C' },
-  'Negotiation':  { bg: '#FEE2E2', border: '#FECACA', dot: '#DC2626' },
-  'Pilot':        { bg: '#DCFCE7', border: '#BBF7D0', dot: '#16A34A' },
-  'Customer':     { bg: '#F0FDF4', border: '#86EFAC', dot: '#166534' },
+const STAGE_DOT = {
+  'Prospected': '#637276',
+  'Outreached': '#2F6F8F',
+  'Connected': '#645B8F',
+  'Meeting Done': '#347F88',
+  'Site Audit': '#A96C1E',
+  'Proposal Sent': '#A96C1E',
+  'Negotiation': '#A84638',
+  'Pilot': '#386F59',
+  'Customer': '#386F59',
+  'Closed Lost': '#A84638',
 }
 
 function daysSinceStage(lead) {
   const last = lead.stageHistory?.[lead.stageHistory.length - 1]
   if (!last) return 0
-  return Math.floor((Date.now() - new Date(last.movedAt)) / (1000 * 60 * 60 * 24))
+  return Math.floor((Date.now() - new Date(last.movedAt)) / 86400000)
 }
 
 function isNew(lead) {
-  return (Date.now() - new Date(lead.createdAt)) < 7 * 24 * 60 * 60 * 1000
+  return (Date.now() - new Date(lead.createdAt)) < 7 * 86400000
 }
 
 export default function PipelineView() {
-  const { leads, settings, owner, refresh, openLead } = useContext(AppContext)
+  const { leads, settings, owner, refresh, openLead, showToast } = useContext(AppContext)
   const [filterOwner, setFilterOwner] = useState('All')
   const [filterCat, setFilterCat] = useState('All')
   const [filterProd, setFilterProd] = useState('All')
+  const [showLost, setShowLost] = useState(false)
   const [showAdd, setShowAdd] = useState(false)
   const [dragging, setDragging] = useState(null)
   const [dragOver, setDragOver] = useState(null)
   const [quickLogLead, setQuickLogLead] = useState(null)
+  const [lossLead, setLossLead] = useState(null)
 
   const filtered = leads.filter(l => {
     if (filterOwner !== 'All' && l.owner !== filterOwner) return false
@@ -56,136 +61,200 @@ export default function PipelineView() {
     return true
   })
 
-  // Product options follow the selected Category and come straight from the data
   const productOptions = [...new Set(
     leads.filter(l => filterCat === 'All' || l.category === filterCat).map(l => l.product).filter(Boolean)
   )].sort()
 
-  const stages = settings?.stages || []
+  const baseStages = settings?.stages || []
+  const stages = showLost && !baseStages.includes('Closed Lost')
+    ? [...baseStages, 'Closed Lost']
+    : baseStages
+  const lostCount = filtered.filter(l => l.stage === 'Closed Lost').length
 
-  async function moveStage(leadId, newStage) {
-    await fetch(`/api/leads/${leadId}`, {
+  async function moveStage(lead, newStage, extra = {}) {
+    const prevStage = lead.stage
+    await fetch(`/api/leads/${lead.id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stage: newStage, movedBy: owner, stageNote: `Moved via pipeline board` })
+      body: JSON.stringify({ stage: newStage, movedBy: owner, stageNote: 'Moved via pipeline board', ...extra })
     })
     refresh()
+    if (showToast) {
+      showToast(`Moved ${lead.company} → ${newStage}`, async () => {
+        await fetch(`/api/leads/${lead.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stage: prevStage, movedBy: owner, stageNote: 'Undo pipeline move' })
+        })
+      })
+    }
+  }
+
+  function handleStageSelect(lead, nextStage) {
+    if (!nextStage || nextStage === lead.stage) return
+    if (nextStage === 'Closed Lost') {
+      setLossLead(lead)
+    } else {
+      moveStage(lead, nextStage)
+    }
   }
 
   function handleDrop(e, stage) {
     e.preventDefault()
-    if (dragging && dragging !== stage) {
-      moveStage(dragging, stage)
+    const lead = leads.find(l => l.id === dragging)
+    if (lead && lead.stage !== stage) {
+      if (stage === 'Closed Lost') setLossLead(lead)
+      else moveStage(lead, stage)
     }
     setDragging(null)
     setDragOver(null)
   }
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      {/* Toolbar */}
-      <div style={{
-        padding: '16px 24px', borderBottom: '1px solid var(--border)',
-        display: 'flex', alignItems: 'center', gap: 12, background: 'var(--white)'
-      }}>
-        <div style={{ flex: 1, display: 'flex', align: 'center', gap: 12 }}>
-          <h2 style={{ fontSize: 18, fontWeight: 700, color: 'var(--deep)', marginRight: 8 }}>Pipeline</h2>
-          <select value={filterOwner} onChange={e => setFilterOwner(e.target.value)} style={inputStyle}>
-            <option>All</option>
-            {settings?.owners.map(o => <option key={o}>{o}</option>)}
-          </select>
-          <select value={filterCat} onChange={e => { setFilterCat(e.target.value); setFilterProd('All') }} style={inputStyle}>
-            <option>All</option>
-            {settings?.categories.map(c => <option key={c}>{c}</option>)}
-          </select>
-          <select value={filterProd} onChange={e => setFilterProd(e.target.value)} style={{ ...inputStyle, maxWidth: 200 }} title="Filter by product">
-            <option value="All">All products</option>
-            {productOptions.map(p => <option key={p}>{p}</option>)}
-          </select>
-        </div>
-        <ExportButton />
-        <button onClick={() => setShowAdd(true)} style={btnPrimary}>+ Add Lead</button>
-      </div>
+  const openDealsWithValue = filtered.filter(l => l.dealValue && !isNaN(l.dealValue) && l.stage !== 'Customer' && l.stage !== 'Closed Lost')
+  const totalPipeline = openDealsWithValue.reduce((sum, l) => sum + Number(l.dealValue), 0)
+  const weightedPipeline = openDealsWithValue.reduce((sum, l) => sum + Number(l.dealValue) * (STAGE_PROB[l.stage] || 0) / 100, 0)
+  const wonValue = filtered.filter(l => l.stage === 'Customer' && l.dealValue).reduce((sum, l) => sum + Number(l.dealValue), 0)
 
-      {/* Pipeline value summary */}
-      {(() => {
-        const leadsWithValue = filtered.filter(l => l.dealValue && !isNaN(l.dealValue) && l.stage !== 'Customer')
-        if (leadsWithValue.length === 0) return null
-        const totalPipeline = leadsWithValue.reduce((sum, l) => sum + Number(l.dealValue), 0)
-        const weightedPipeline = leadsWithValue.reduce((sum, l) => sum + Number(l.dealValue) * (STAGE_PROB[l.stage] || 0) / 100, 0)
-        const wonValue = filtered.filter(l => l.stage === 'Customer' && l.dealValue).reduce((sum, l) => sum + Number(l.dealValue), 0)
-        return (
-          <div style={{ padding: '10px 24px', background: '#0a1628', display: 'flex', gap: 32, alignItems: 'center' }}>
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--canvas)' }}>
+      {/* Header + Toolbar */}
+      <div style={{ padding: '18px 24px 14px', borderBottom: '1px solid var(--border)', background: 'var(--surface)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
+          <div>
+            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+              COMMERCIAL / PIPELINE
+            </div>
+            <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.02em' }}>Pipeline</h1>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            {dragging && (
+              <div
+                onDragOver={e => { e.preventDefault(); setDragOver('Closed Lost') }}
+                onDragLeave={() => setDragOver(null)}
+                onDrop={e => handleDrop(e, 'Closed Lost')}
+                style={{
+                  padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600,
+                  border: dragOver === 'Closed Lost' ? '2px dashed var(--danger)' : '1px dashed var(--danger)',
+                  background: 'var(--danger-light)', color: 'var(--danger)'
+                }}
+              >
+                Drop to Mark Closed Lost
+              </div>
+            )}
+            <ExportButton />
+            <button type="button" onClick={() => setShowAdd(true)} className="tec-btn-primary">
+              <Plus size={15} strokeWidth={2.2} />
+              New lead
+            </button>
+          </div>
+        </div>
+
+        {/* Filters + Compact Summary */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <select aria-label="Filter by owner" value={filterOwner} onChange={e => setFilterOwner(e.target.value)} className="tec-input">
+              <option value="All">All owners</option>
+              {settings?.owners.map(o => <option key={o}>{o}</option>)}
+            </select>
+            <select aria-label="Filter by category" value={filterCat} onChange={e => { setFilterCat(e.target.value); setFilterProd('All') }} className="tec-input">
+              <option value="All">All categories</option>
+              {settings?.categories.map(c => <option key={c}>{c}</option>)}
+            </select>
+            <select aria-label="Filter by product" value={filterProd} onChange={e => setFilterProd(e.target.value)} className="tec-input" style={{ maxWidth: 190 }}>
+              <option value="All">All products</option>
+              {productOptions.map(p => <option key={p}>{p}</option>)}
+            </select>
+            <button
+              type="button"
+              onClick={() => setShowLost(s => !s)}
+              className="tec-btn-secondary"
+              style={{
+                borderColor: showLost ? 'var(--danger)' : 'var(--border)',
+                background: showLost ? 'var(--danger-light)' : 'var(--surface)',
+                color: showLost ? 'var(--danger)' : 'var(--muted)'
+              }}
+            >
+              {showLost ? 'Hide Lost' : `Lost (${lostCount})`}
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 18, fontSize: 12.5 }}>
             <div>
-              <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 2 }}>Total Pipeline</div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: '#fff' }}>{fmtValue(totalPipeline) || '—'}</div>
+              <span style={{ color: 'var(--muted)', marginRight: 6 }}>Open:</span>
+              <strong className="tabular-nums" style={{ color: 'var(--ink)' }}>{fmtValue(totalPipeline) || '—'}</strong>
             </div>
             <div>
-              <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 2 }}>Weighted (Expected)</div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: '#0d9488' }}>{fmtValue(weightedPipeline) || '—'}</div>
+              <span style={{ color: 'var(--muted)', marginRight: 6 }}>Weighted:</span>
+              <strong className="tabular-nums" style={{ color: 'var(--tec-teal)' }}>{fmtValue(weightedPipeline) || '—'}</strong>
             </div>
             {wonValue > 0 && (
               <div>
-                <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 2 }}>Won</div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: '#4ade80' }}>{fmtValue(wonValue)}</div>
+                <span style={{ color: 'var(--muted)', marginRight: 6 }}>Won:</span>
+                <strong className="tabular-nums" style={{ color: 'var(--success)' }}>{fmtValue(wonValue)}</strong>
               </div>
             )}
-            <div style={{ flex: 1 }} />
-            <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)' }}>Weighted = value × stage probability</div>
           </div>
-        )
-      })()}
+        </div>
+      </div>
 
-      {/* Kanban board */}
+      {/* Kanban Board */}
       <div style={{ flex: 1, overflow: 'auto', padding: '16px 20px' }}>
         <div style={{ display: 'flex', gap: 12, height: '100%', minWidth: 'max-content' }}>
           {stages.map(stage => {
             const stageLeads = filtered.filter(l => l.stage === stage)
-            const col = STAGE_COLORS[stage] || { bg: '#F3F4F6', border: '#D1D5DB', dot: '#9CA3AF' }
+            const dotColor = STAGE_DOT[stage] || '#637276'
+            const stageTotal = stageLeads.filter(l => l.dealValue).reduce((s, l) => s + Number(l.dealValue), 0)
             return (
               <div
                 key={stage}
                 style={{
-                  width: 220, flexShrink: 0, display: 'flex', flexDirection: 'column',
-                  background: dragOver === stage ? '#F0FDF4' : '#F8FAFC',
-                  border: dragOver === stage ? '2px dashed var(--teal)' : '1px solid var(--border)',
-                  borderRadius: 10, transition: 'all 0.15s'
+                  width: 244, flexShrink: 0, display: 'flex', flexDirection: 'column',
+                  background: dragOver === stage ? 'var(--teal-tint)' : '#EFECE6',
+                  backgroundColor: dragOver === stage ? 'var(--teal-tint)' : '#F0F2EE',
+                  border: dragOver === stage ? '1.5px dashed var(--tec-teal)' : '1px solid var(--border)',
+                  borderRadius: 8, transition: 'background 0.15s'
                 }}
                 onDragOver={e => { e.preventDefault(); setDragOver(stage) }}
                 onDragLeave={() => setDragOver(null)}
                 onDrop={e => handleDrop(e, stage)}
               >
-                {/* Column header */}
-                {(() => {
-                  const stageTotal = stageLeads.filter(l => l.dealValue).reduce((s, l) => s + Number(l.dealValue), 0)
-                  return (
-                    <div style={{
-                      padding: '12px 14px 10px', borderBottom: '1px solid var(--border)',
-                      display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap'
+                {/* Column Header */}
+                <div style={{
+                  padding: '10px 12px', borderBottom: '1px solid var(--border)',
+                  background: 'var(--surface)', borderRadius: '8px 8px 0 0',
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
+                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: dotColor, flexShrink: 0 }} />
+                    <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {stage}
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                    {stageTotal > 0 && (
+                      <span className="tabular-nums" style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)' }}>
+                        {fmtValue(stageTotal)}
+                      </span>
+                    )}
+                    <span className="tabular-nums" style={{
+                      fontSize: 11, fontWeight: 700, color: 'var(--ink)',
+                      background: 'var(--canvas)', border: '1px solid var(--border)',
+                      borderRadius: 4, padding: '1px 6px'
                     }}>
-                      <span style={{ width: 8, height: 8, borderRadius: '50%', background: col.dot, display: 'inline-block', flexShrink: 0 }} />
-                      <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--mid)', flex: 1 }}>{stage}</span>
-                      <span style={{
-                        fontSize: 11, fontWeight: 700, color: col.dot,
-                        background: col.bg, border: `1px solid ${col.border}`,
-                        borderRadius: 10, padding: '1px 7px'
-                      }}>{stageLeads.length}</span>
-                      {stageTotal > 0 && (
-                        <div style={{ width: '100%', fontSize: 10, fontWeight: 600, color: 'var(--muted)', paddingLeft: 14, marginTop: -4 }}>
-                          {fmtValue(stageTotal)}
-                        </div>
-                      )}
-                    </div>
-                  )
-                })()}
+                      {stageLeads.length}
+                    </span>
+                  </div>
+                </div>
 
                 {/* Cards */}
-                <div style={{ flex: 1, overflowY: 'auto', padding: '8px 8px' }}>
+                <div style={{ flex: 1, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {stageLeads.map(lead => {
                     const d = daysSinceStage(lead)
-                    const stuck = d >= 14
+                    const isClosed = lead.stage === 'Customer' || lead.stage === 'Closed Lost'
+                    const stuck = !isClosed && d >= 14
+                    const noNext = !isClosed && !lead.nextAction?.trim()
                     const newLead = isNew(lead)
-                    const primary = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
+                    const val = fmtValue(lead.dealValue)
                     return (
                       <div
                         key={lead.id}
@@ -194,35 +263,93 @@ export default function PipelineView() {
                         onDragEnd={() => { setDragging(null); setDragOver(null) }}
                         onClick={() => openLead(lead.id)}
                         style={{
-                          background: 'var(--white)', border: '1px solid var(--border)',
-                          borderRadius: 8, padding: '10px 12px', marginBottom: 8,
-                          cursor: 'grab', transition: 'box-shadow 0.12s',
-                          opacity: dragging === lead.id ? 0.4 : 1,
-                          borderLeft: lead.priority === 'high' ? '3px solid var(--amber)' : '1px solid var(--border)'
+                          background: 'var(--surface)',
+                          border: '1px solid var(--border)',
+                          borderLeft: lead.priority === 'high' ? '3px solid var(--warning)' : '1px solid var(--border)',
+                          borderRadius: 6,
+                          padding: '10px 11px',
+                          cursor: 'pointer',
+                          opacity: dragging === lead.id ? 0.45 : 1,
+                          transition: 'border-color 0.15s'
                         }}
-                        onMouseEnter={e => e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)'}
-                        onMouseLeave={e => e.currentTarget.style.boxShadow = 'none'}
+                        onMouseEnter={e => e.currentTarget.style.borderColor = '#B9C7C3'}
+                        onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
                       >
-                        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--deep)', marginBottom: 4 }}>
-                          {lead.company}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6, marginBottom: 4 }}>
+                          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.3 }}>
+                            {lead.company}
+                          </div>
+                          {val && (
+                            <span className="tabular-nums" style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--tec-teal)', whiteSpace: 'nowrap' }}>
+                              {val}
+                            </span>
+                          )}
                         </div>
-                        <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 6 }}>
-                          {lead.category} {lead.product ? `· ${lead.product}` : ''}
+
+                        <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 6 }}>
+                          {lead.category}{lead.product ? ` · ${lead.product}` : ''}
                         </div>
-                        {primary && (
-                          <div style={{ fontSize: 11, color: 'var(--mid)', marginBottom: 6 }}>
-                            👤 {primary.name}
+
+                        {lead.nextAction && (
+                          <div style={{ fontSize: 11.5, color: 'var(--mid)', marginBottom: 6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            Next: {lead.nextAction}
                           </div>
                         )}
-                        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center' }}>
-                          <span style={{ fontSize: 10, color: 'var(--muted)', flex: 1 }}>{lead.owner}</span>
-                          {stuck && <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--red)', background: 'var(--red-light)', padding: '1px 5px', borderRadius: 4 }}>STUCK {d}d</span>}
-                          {newLead && <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--purple)', background: 'var(--purple-light)', padding: '1px 5px', borderRadius: 4 }}>NEW</span>}
-                          <button
-                            onClick={e => { e.stopPropagation(); setQuickLogLead(lead) }}
-                            title="Log activity"
-                            style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 4, fontSize: 11, padding: '1px 6px', cursor: 'pointer', color: 'var(--teal-dark)', fontWeight: 700, lineHeight: 1.4 }}
-                          >+ Log</button>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', marginBottom: 8 }}>
+                          {lead.stage === 'Closed Lost' && lead.lossReason && (
+                            <span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--danger)', background: 'var(--danger-light)', padding: '1px 6px', borderRadius: 4 }}>
+                              {lead.lossReason}
+                            </span>
+                          )}
+                          {stuck && (
+                            <span className="tabular-nums" style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--danger)', background: 'var(--danger-light)', padding: '1px 6px', borderRadius: 4 }}>
+                              Stuck {d}d
+                            </span>
+                          )}
+                          {noNext && !stuck && (
+                            <span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--warning)', background: 'var(--warning-light)', padding: '1px 6px', borderRadius: 4 }}>
+                              No next step
+                            </span>
+                          )}
+                          {newLead && (
+                            <span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--tec-teal)', background: 'var(--teal-tint)', padding: '1px 6px', borderRadius: 4 }}>
+                              New
+                            </span>
+                          )}
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, paddingTop: 6, borderTop: '1px solid #EEF2F0' }}>
+                          <span style={{ fontSize: 11.5, color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <User size={11} /> {lead.owner} · <span className="tabular-nums">{d}d</span>
+                          </span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }} onClick={e => e.stopPropagation()}>
+                            <select
+                              aria-label={`Move ${lead.company} to stage`}
+                              value={lead.stage}
+                              onChange={e => handleStageSelect(lead, e.target.value)}
+                              style={{
+                                fontSize: 11, padding: '2px 4px', borderRadius: 4,
+                                border: '1px solid var(--border)', background: 'var(--canvas)', color: 'var(--mid)',
+                                maxWidth: 84
+                              }}
+                            >
+                              {baseStages.map(s => <option key={s} value={s}>{s}</option>)}
+                              <option value="Closed Lost">Closed Lost</option>
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => setQuickLogLead(lead)}
+                              title="Quick log activity"
+                              style={{
+                                display: 'inline-flex', alignItems: 'center', gap: 3,
+                                background: 'var(--teal-tint)', border: '1px solid #C2DAD7', borderRadius: 4,
+                                fontSize: 11, padding: '2px 6px', color: 'var(--tec-teal)', fontWeight: 600
+                              }}
+                            >
+                              <MessageSquarePlus size={11} /> Log
+                            </button>
+                          </div>
                         </div>
                       </div>
                     )
@@ -244,17 +371,17 @@ export default function PipelineView() {
           onLogged={refresh}
         />
       )}
+      {lossLead && (
+        <LossReasonModal
+          lead={lossLead}
+          reasons={settings?.lossReasons}
+          onCancel={() => setLossLead(null)}
+          onConfirm={async (lossReason, lossNote) => {
+            await moveStage(lossLead, 'Closed Lost', { lossReason, lossNote })
+            setLossLead(null)
+          }}
+        />
+      )}
     </div>
   )
-}
-
-const inputStyle = {
-  padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border)',
-  fontSize: 13, color: 'var(--deep)', background: 'var(--white)', cursor: 'pointer'
-}
-
-const btnPrimary = {
-  padding: '7px 16px', background: 'var(--teal)', color: 'var(--white)',
-  border: 'none', borderRadius: 7, fontSize: 13, fontWeight: 600,
-  cursor: 'pointer', transition: 'background 0.15s'
 }

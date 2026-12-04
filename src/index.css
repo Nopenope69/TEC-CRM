@@ -1,39 +1,139 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --teal: #0D9488;
-  --teal-dark: #0F766E;
-  --teal-light: #CCFBF1;
-  --teal-mid: #14B8A6;
-  --amber: #F59E0B;
-  --amber-light: #FEF3C7;
-  --deep: #0F172A;
-  --mid: #334155;
-  --muted: #64748B;
-  --border: #E2E8F0;
-  --surface: #F8FAFC;
+  /* TEC Design Tokens (Handoff Page 4) */
+  --ink: #15262B;
+  --deep-teal: #102C30;
+  --tec-teal: #347F88;
+  --tec-teal-hover: #2B6B73;
+  --tec-teal-light: #3A99A1;
+  --teal-tint: #E8F2F1;
+  --canvas: #F6F7F4;
+  --surface: #FFFFFF;
+  --muted: #637276;
+  --border: #DCE4E1;
+  --warning: #A96C1E;
+  --warning-light: #FDF6EC;
+  --danger: #A84638;
+  --danger-light: #FBF0EE;
+  --success: #386F59;
+  --success-light: #ECF5F0;
+
+  /* Compatibility aliases for existing components */
+  --teal: #347F88;
+  --teal-dark: #2B6B73;
+  --teal-light: #E8F2F1;
+  --teal-mid: #3A99A1;
+  --amber: #A96C1E;
+  --amber-light: #FDF6EC;
+  --deep: #15262B;
+  --mid: #3C4D52;
   --white: #FFFFFF;
-  --red: #EF4444;
-  --red-light: #FEE2E2;
-  --green: #22C55E;
-  --green-light: #DCFCE7;
-  --blue: #3B82F6;
-  --blue-light: #DBEAFE;
-  --purple: #8B5CF6;
-  --purple-light: #EDE9FE;
+  --red: #A84638;
+  --red-light: #FBF0EE;
+  --green: #386F59;
+  --green-light: #ECF5F0;
+  --blue: #2F6F8F;
+  --blue-light: #EAF2F6;
+  --purple: #645B8F;
+  --purple-light: #F1EFF8;
+
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--surface);
-  color: var(--deep);
+  font-family: var(--font-sans);
+  background: var(--canvas);
+  color: var(--ink);
   font-size: 14px;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 button { cursor: pointer; font-family: inherit; }
-input, select, textarea { font-family: inherit; }
+input, select, textarea { font-family: inherit; color: var(--ink); }
 a { text-decoration: none; color: inherit; }
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--tec-teal);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shared enterprise UI primitives */
+.tec-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.tec-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--tec-teal);
+  background: var(--tec-teal);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.15s, border-color 0.15s;
+}
+.tec-btn-primary:hover {
+  background: var(--tec-teal-hover);
+  border-color: var(--tec-teal-hover);
+}
+.tec-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tec-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.15s, border-color 0.15s;
+}
+.tec-btn-secondary:hover {
+  background: var(--teal-tint);
+  border-color: #C7D4D0;
+}
+
+.tec-input {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+}
+.tec-input:focus {
+  border-color: var(--tec-teal);
+}
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -41,20 +141,31 @@ a { text-decoration: none; color: inherit; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
 
-/* ── Mobile responsive ─────────────────────────────────────────── */
+/* ── Mobile & Tablet responsive ─────────────────────────────────────────── */
+.tec-mobile-header { display: none; }
+
 @media (max-width: 768px) {
-  /* Sidebar becomes bottom nav */
+  .tec-mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--deep-teal);
+    color: #FFFFFF;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
   .tec-sidebar {
     position: fixed !important;
     bottom: 0; left: 0; right: 0;
     width: 100% !important;
-    height: 60px !important;
+    height: 58px !important;
     flex-direction: row !important;
     align-items: center;
     z-index: 200;
-    border-top: 1px solid rgba(255,255,255,0.1);
+    border-top: 1px solid rgba(255,255,255,0.12);
   }
-  .tec-sidebar-logo { display: none !important; }
+  .tec-sidebar-logo,
+  .tec-owner-bar { display: none !important; }
   .tec-sidebar-nav {
     display: flex !important;
     flex-direction: row !important;
@@ -62,33 +173,21 @@ a { text-decoration: none; color: inherit; }
     padding: 0 !important;
     overflow-x: auto;
   }
-  .tec-sidebar-nav > div {
+  .tec-sidebar-nav > button {
     flex: 1;
     flex-direction: column !important;
     padding: 6px 4px !important;
     font-size: 10px !important;
     gap: 2px !important;
-    border-left: none !important;
-    border-top: 3px solid transparent;
-    min-width: 50px;
-    text-align: center;
+    min-width: 56px;
     justify-content: center;
+    border-radius: 0 !important;
+    margin: 0 !important;
   }
-  .tec-sidebar-nav > div[data-active="true"] {
-    border-top-color: var(--teal-mid) !important;
-    border-left: none !important;
-    background: rgba(13,148,136,0.15) !important;
-  }
-  .tec-owner-bar { display: none !important; }
   .tec-main { padding-bottom: 60px !important; }
-
-  /* Lead detail — stack panels vertically */
+  .tec-today-grid { grid-template-columns: 1fr !important; }
   .tec-detail-body { flex-direction: column !important; }
   .tec-detail-left { width: 100% !important; border-right: none !important; border-bottom: 1px solid var(--border); }
-
-  /* Table — hide less important columns */
   .tec-hide-mobile { display: none !important; }
-
-  /* Pipeline — allow horizontal scroll */
   .tec-kanban { min-width: 600px; }
 }
