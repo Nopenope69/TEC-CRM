@@ -1,6 +1,7 @@
 import { useContext, useState } from 'react'
 import { Star, Trash2, Clock, Plus, X } from 'lucide-react'
 import { AppContext } from '../App.jsx'
+import { apiFetch } from '../lib/api.js'
 import AddLeadModal from './AddLeadModal.jsx'
 import ExportButton from './ExportButton.jsx'
 
@@ -64,7 +65,7 @@ function fmtValue(v) {
 }
 
 export default function LeadsTable() {
-  const { leads, settings, openLead, refresh } = useContext(AppContext)
+  const { leads, settings, openLead, refresh, showToast } = useContext(AppContext)
   const [search, setSearch] = useState('')
   const [filterStage, setFilterStage] = useState('All')
   const [filterOwner, setFilterOwner] = useState('All')
@@ -164,50 +165,58 @@ export default function LeadsTable() {
   async function deleteLead(e, id) {
     e.stopPropagation()
     if (!window.confirm('Delete this lead?')) return
-    await fetch(`/api/leads/${id}`, { method: 'DELETE' })
-    refresh()
+    try {
+      await apiFetch(`/api/leads/${id}`, { method: 'DELETE' })
+      refresh()
+    } catch (err) {
+      if (showToast) showToast(err.message)
+    }
   }
 
   async function bulkAction(action) {
     if (selected.size === 0) return
     const ids = [...selected]
+    try {
+      if (action === 'delete') {
+        if (!window.confirm(`Delete ${ids.length} leads? This cannot be undone.`)) return
+        setBulkWorking(true)
+        await Promise.all(ids.map(id => apiFetch(`/api/leads/${id}`, { method: 'DELETE' })))
+        setSelected(new Set())
+        setBulkWorking(false)
+        refresh()
+        return
+      }
 
-    if (action === 'delete') {
-      if (!window.confirm(`Delete ${ids.length} leads? This cannot be undone.`)) return
-      setBulkWorking(true)
-      await Promise.all(ids.map(id => fetch(`/api/leads/${id}`, { method: 'DELETE' })))
-      setSelected(new Set())
+      if (action === 'stage' && bulkStage) {
+        setBulkWorking(true)
+        await Promise.all(ids.map(id => apiFetch(`/api/leads/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stage: bulkStage, movedBy: 'Bulk action', stageNote: 'Bulk stage move' })
+        })))
+        setSelected(new Set())
+        setBulkStage('')
+        setBulkWorking(false)
+        refresh()
+        return
+      }
+
+      if (action === 'owner' && bulkOwner) {
+        setBulkWorking(true)
+        await Promise.all(ids.map(id => apiFetch(`/api/leads/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ owner: bulkOwner })
+        })))
+        setSelected(new Set())
+        setBulkOwner('')
+        setBulkWorking(false)
+        refresh()
+      }
+    } catch (err) {
       setBulkWorking(false)
       refresh()
-      return
-    }
-
-    if (action === 'stage' && bulkStage) {
-      setBulkWorking(true)
-      await Promise.all(ids.map(id => fetch(`/api/leads/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stage: bulkStage, movedBy: 'Bulk action', stageNote: 'Bulk stage move' })
-      })))
-      setSelected(new Set())
-      setBulkStage('')
-      setBulkWorking(false)
-      refresh()
-      return
-    }
-
-    if (action === 'owner' && bulkOwner) {
-      setBulkWorking(true)
-      await Promise.all(ids.map(id => fetch(`/api/leads/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ owner: bulkOwner })
-      })))
-      setSelected(new Set())
-      setBulkOwner('')
-      setBulkWorking(false)
-      refresh()
-      return
+      if (showToast) showToast(err.message)
     }
   }
 

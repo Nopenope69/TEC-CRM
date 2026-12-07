@@ -1,6 +1,7 @@
 import { useContext, useState } from 'react'
 import { Plus, MessageSquarePlus, User } from 'lucide-react'
 import { AppContext } from '../App.jsx'
+import { apiFetch } from '../lib/api.js'
 import AddLeadModal from './AddLeadModal.jsx'
 import ExportButton from './ExportButton.jsx'
 import QuickLogPanel from './QuickLogPanel.jsx'
@@ -73,20 +74,31 @@ export default function PipelineView() {
 
   async function moveStage(lead, newStage, extra = {}) {
     const prevStage = lead.stage
-    await fetch(`/api/leads/${lead.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stage: newStage, movedBy: owner, stageNote: 'Moved via pipeline board', ...extra })
-    })
-    refresh()
-    if (showToast) {
-      showToast(`Moved ${lead.company} → ${newStage}`, async () => {
-        await fetch(`/api/leads/${lead.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ stage: prevStage, movedBy: owner, stageNote: 'Undo pipeline move' })
+    try {
+      const updated = await apiFetch(`/api/leads/${lead.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          version: lead.version,
+          stage: newStage,
+          movedBy: owner,
+          stageNote: 'Moved via pipeline board',
+          ...extra,
         })
       })
+      refresh()
+      if (showToast) {
+        showToast(`Moved ${lead.company} → ${newStage}`, async () => {
+          await apiFetch(`/api/leads/${lead.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ version: updated.version, stage: prevStage, movedBy: owner, stageNote: 'Undo pipeline move' })
+          })
+        })
+      }
+    } catch (err) {
+      if (err.status === 409) refresh()
+      if (showToast) showToast(err.message)
     }
   }
 

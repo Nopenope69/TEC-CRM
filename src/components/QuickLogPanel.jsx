@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { X, Mail, MessageCircle, Check } from 'lucide-react'
+import { apiFetch } from '../lib/api.js'
 
 const EMAIL_TYPES = ['Email', 'Cold Email', 'Follow-up Email']
 const WA_TYPES = ['WhatsApp', 'Follow-up']
@@ -14,6 +15,7 @@ export default function QuickLogPanel({ lead, settings, currentOwner, onClose, o
   })
   const [saving, setSaving] = useState(false)
   const [done, setDone] = useState(false)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     // default contactId to primary contact
@@ -47,16 +49,22 @@ export default function QuickLogPanel({ lead, settings, currentOwner, onClose, o
 
   async function log() {
     if (!form.note.trim()) return
+    setError('')
     setSaving(true)
-    await fetch(`/api/leads/${lead.id}/activities`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, owner: currentOwner, date: new Date(form.date).toISOString() })
-    })
-    setSaving(false)
-    setDone(true)
-    onLogged()
-    setTimeout(() => { setDone(false); onClose() }, 900)
+    try {
+      await apiFetch(`/api/leads/${lead.id}/activities`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, owner: currentOwner, date: new Date(form.date).toISOString() })
+      })
+      setSaving(false)
+      setDone(true)
+      onLogged()
+      setTimeout(() => { setDone(false); onClose() }, 900)
+    } catch (err) {
+      setSaving(false)
+      setError(err.message)
+    }
   }
 
   const isEmail = EMAIL_TYPES.includes(form.type)
@@ -172,6 +180,11 @@ export default function QuickLogPanel({ lead, settings, currentOwner, onClose, o
         </div>
 
         {/* Footer */}
+        {error && (
+          <div style={{ margin: '0 20px 8px', padding: '7px 10px', borderRadius: 6, background: 'var(--danger-light)', color: 'var(--danger)', fontSize: 12 }}>
+            {error}
+          </div>
+        )}
         <div style={{ padding: '14px 20px', borderTop: '1px solid var(--border)', display: 'flex', gap: 8 }}>
           <button type="button" onClick={onClose} style={btnSec}>Cancel</button>
           <button type="button" onClick={log} disabled={saving || !form.note.trim()} style={{

@@ -4,6 +4,7 @@ import {
   Phone, ExternalLink, Users, Search, FileText, Repeat, StickyNote, X, AlertTriangle
 } from 'lucide-react'
 import { AppContext } from '../App.jsx'
+import { apiFetch } from '../lib/api.js'
 import LossReasonModal from './LossReasonModal.jsx'
 
 const STAGE_COLORS = {
@@ -142,33 +143,46 @@ export default function LeadDetail({ leadId, onBack }) {
   const [stageColor, stageBg] = STAGE_COLORS[lead.stage] || ['#6B7280', '#F3F4F6']
 
   async function saveField() {
-    await fetch(`/api/leads/${lead.id}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, nextActionDue: form.nextActionDue ? new Date(form.nextActionDue).toISOString() : null })
-    })
-    setEditing(false)
-    load()
-    refresh()
+    try {
+      await apiFetch(`/api/leads/${lead.id}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, version: lead.version, nextActionDue: form.nextActionDue ? new Date(form.nextActionDue).toISOString() : null })
+      })
+      setEditing(false)
+      await load()
+      refresh()
+      if (showToast) showToast('Lead saved')
+    } catch (err) {
+      if (err.status === 409 && err.data?.current) {
+        setLead(err.data.current)
+      }
+      if (showToast) showToast(err.message)
+    }
   }
 
   async function moveStage(newStage, extra = {}) {
     const prevStage = lead.stage
-    await fetch(`/api/leads/${lead.id}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stage: newStage, movedBy: currentOwner, stageNote, ...extra })
-    })
-    setChangingStage(false)
-    setStageNote('')
-    await load()
-    refresh()
-    if (showToast) {
-      showToast(`Moved ${lead.company} → ${newStage}`, async () => {
-        await fetch(`/api/leads/${lead.id}`, {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ stage: prevStage, movedBy: currentOwner, stageNote: 'Undo stage move' })
-        })
-        await load()
+    try {
+      const updated = await apiFetch(`/api/leads/${lead.id}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ version: lead.version, stage: newStage, movedBy: currentOwner, stageNote, ...extra })
       })
+      setChangingStage(false)
+      setStageNote('')
+      await load()
+      refresh()
+      if (showToast) {
+        showToast(`Moved ${lead.company} → ${newStage}`, async () => {
+          await apiFetch(`/api/leads/${lead.id}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ version: updated.version, stage: prevStage, movedBy: currentOwner, stageNote: 'Undo stage move' })
+          })
+          await load()
+        })
+      }
+    } catch (err) {
+      if (err.status === 409) await load()
+      if (showToast) showToast(err.message)
     }
   }
 

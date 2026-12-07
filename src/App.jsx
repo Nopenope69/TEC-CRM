@@ -19,6 +19,7 @@ import AnalyticsView from './components/AnalyticsView.jsx'
 import GlobalSearch from './components/GlobalSearch.jsx'
 import IntakeForm from './components/IntakeForm.jsx'
 import LoginGate from './components/LoginGate.jsx'
+import { apiFetch } from './lib/api.js'
 
 export const AppContext = createContext(null)
 
@@ -29,6 +30,24 @@ const NAV = [
   { id: 'analytics', label: 'Analytics', Icon: BarChart2 },
   { id: 'settings', label: 'Settings', Icon: Settings },
 ]
+
+function parseRoute(pathname) {
+  if (pathname === '/pipeline') return { view: 'pipeline', leadId: null }
+  if (pathname === '/leads') return { view: 'leads', leadId: null }
+  if (pathname.startsWith('/leads/')) {
+    const leadId = decodeURIComponent(pathname.slice('/leads/'.length)).split('/')[0]
+    if (leadId) return { view: 'detail', leadId }
+  }
+  if (pathname === '/analytics') return { view: 'analytics', leadId: null }
+  if (pathname === '/settings') return { view: 'settings', leadId: null }
+  return { view: 'today', leadId: null }
+}
+
+function routePath(view, leadId = null) {
+  if (view === 'detail' && leadId) return `/leads/${encodeURIComponent(leadId)}`
+  if (view === 'today') return '/'
+  return `/${view}`
+}
 
 function getInitials(name) {
   return String(name || 'U')
@@ -44,8 +63,9 @@ export default function App() {
   const isIntake = window.location.pathname === '/intake'
   if (isIntake) return <IntakeForm />
 
-  const [view, setView] = useState('today')
-  const [selectedLeadId, setSelectedLeadId] = useState(null)
+  const initial = parseRoute(window.location.pathname)
+  const [view, setViewState] = useState(initial.view)
+  const [selectedLeadId, setSelectedLeadId] = useState(initial.leadId)
   const [owner, setOwner] = useState('Vishvender')
   const [auth, setAuth] = useState({ checked: false, authenticated: false, user: null, owners: ['Vishvender', 'Rahul'], hasUsers: false, usingDefaultPasscode: false })
   const [leads, setLeads] = useState([])
@@ -56,6 +76,34 @@ export default function App() {
   const toastTimer = useRef(null)
 
   const refresh = () => setRefreshTick(t => t + 1)
+
+  function navigate(nextView, leadId = null) {
+    setViewState(nextView)
+    setSelectedLeadId(leadId)
+    const target = routePath(nextView, leadId)
+    if (window.location.pathname !== target) {
+      window.history.pushState({ view: nextView, leadId }, '', target)
+    }
+  }
+
+  useEffect(() => {
+    const onPop = () => {
+      const r = parseRoute(window.location.pathname)
+      setViewState(r.view)
+      setSelectedLeadId(r.leadId)
+    }
+    const onUnauth = () => {
+      setAuth(a => ({ ...a, authenticated: false }))
+      setSettings(null)
+      setLeads([])
+    }
+    window.addEventListener('popstate', onPop)
+    window.addEventListener('tec:unauthorized', onUnauth)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      window.removeEventListener('tec:unauthorized', onUnauth)
+    }
+  }, [])
 
   useEffect(() => {
     fetch('/api/auth/status')
@@ -102,31 +150,23 @@ export default function App() {
 
   useEffect(() => {
     if (!auth.authenticated) return
-    fetch('/api/settings').then(r => {
-      if (r.status === 401) { setAuth(a => ({ ...a, authenticated: false })); return null }
-      return r.json()
-    }).then(d => d && setSettings(d))
+    apiFetch('/api/settings').then(setSettings).catch(err => showToast(err.message))
   }, [refreshTick, auth.authenticated])
 
   useEffect(() => {
     if (!auth.authenticated) return
-    fetch('/api/leads').then(r => {
-      if (r.status === 401) { setAuth(a => ({ ...a, authenticated: false })); return null }
-      return r.json()
-    }).then(d => d && setLeads(d))
+    apiFetch('/api/leads').then(setLeads).catch(err => showToast(err.message))
   }, [refreshTick, auth.authenticated])
 
   function openLead(id) {
-    setSelectedLeadId(id)
-    setView('detail')
+    navigate('detail', id)
   }
 
   function goBack() {
-    setSelectedLeadId(null)
-    setView('leads')
+    navigate('leads', null)
   }
 
-  const ctx = { leads, settings, owner, setOwner, currentUser: auth.user, refresh, openLead, showToast, setView }
+  const ctx = { leads, settings, owner, setOwner, currentUser: auth.user, refresh, openLead, showToast, setView: (v) => navigate(v, null) }
 
   if (!auth.checked) {
     return (
@@ -216,7 +256,7 @@ export default function App() {
                   key={id}
                   type="button"
                   data-active={active}
-                  onClick={() => { setView(id); setSelectedLeadId(null) }}
+                  onClick={() => navigate(id, null)}
                   style={{
                     display: 'flex',
                     alignItems: 'center',

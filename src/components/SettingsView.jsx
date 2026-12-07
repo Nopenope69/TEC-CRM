@@ -1,5 +1,6 @@
 import { useContext, useState } from 'react'
 import { AppContext } from '../App.jsx'
+import { apiFetch } from '../lib/api.js'
 import ImportPanel from './ImportPanel.jsx'
 import DuplicatesPanel from './DuplicatesPanel.jsx'
 import TeamAccessPanel from './TeamAccessPanel.jsx'
@@ -7,7 +8,7 @@ import TeamAccessPanel from './TeamAccessPanel.jsx'
 const BLANK_TEMPLATE = { name: '', type: 'Email', subject: '', body: '' }
 
 export default function SettingsView() {
-  const { settings, refresh } = useContext(AppContext)
+  const { settings, refresh, showToast } = useContext(AppContext)
   const [form, setForm] = useState(() => JSON.parse(JSON.stringify(settings)))
   const [saved, setSaved] = useState(false)
   const [newItems, setNewItems] = useState({ stages: '', categories: '', owners: '', activityTypes: '' })
@@ -17,13 +18,17 @@ export default function SettingsView() {
   const [tForm, setTForm] = useState(BLANK_TEMPLATE)
 
   async function save() {
-    await fetch('/api/settings', {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form)
-    })
-    refresh()
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
+    try {
+      await apiFetch('/api/settings', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form)
+      })
+      refresh()
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+    } catch (err) {
+      if (showToast) showToast(err.message)
+    }
   }
 
   function addItem(key) {

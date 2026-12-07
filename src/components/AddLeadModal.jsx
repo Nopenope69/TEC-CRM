@@ -1,9 +1,10 @@
 import { useContext, useState, useMemo } from 'react'
 import { X, AlertTriangle } from 'lucide-react'
 import { AppContext } from '../App.jsx'
+import { apiFetch } from '../lib/api.js'
 
 export default function AddLeadModal({ onClose }) {
-  const { settings, owner, leads, refresh, openLead } = useContext(AppContext)
+  const { settings, owner, leads, refresh, openLead, showToast } = useContext(AppContext)
   const [form, setForm] = useState({
     company: '', website: '', industry: '', size: '',
     category: settings?.categories[0] || '',
@@ -43,20 +44,25 @@ export default function AddLeadModal({ onClose }) {
       email: form.contactEmail, phone: form.contactPhone,
       whatsapp: form.contactPhone, linkedin: '', isPrimary: true
     }] : []
-    const res = await fetch('/api/leads', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...form,
-        contacts,
-        nextActionDue: form.nextActionDue ? new Date(form.nextActionDue).toISOString() : null
+    try {
+      const lead = await apiFetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...form,
+          contacts,
+          nextActionDue: form.nextActionDue ? new Date(form.nextActionDue).toISOString() : null
+        })
       })
-    })
-    const lead = await res.json()
-    refresh()
-    setSaving(false)
-    onClose()
-    openLead(lead.id)
+      refresh()
+      setSaving(false)
+      onClose()
+      openLead(lead.id)
+    } catch (err) {
+      setSaving(false)
+      if (showToast) showToast(err.message)
+      else alert(err.message)
+    }
   }
 
   return (

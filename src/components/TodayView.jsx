@@ -1,6 +1,7 @@
 import { useContext, useMemo, useState } from 'react'
 import { Plus, Check, Clock, MessageSquarePlus, ArrowRight, AlertCircle } from 'lucide-react'
 import { AppContext } from '../App.jsx'
+import { apiFetch } from '../lib/api.js'
 import QuickLogPanel from './QuickLogPanel.jsx'
 import AddLeadModal from './AddLeadModal.jsx'
 
@@ -179,55 +180,64 @@ export default function TodayView() {
     e.stopPropagation()
     const prevDue = lead.nextActionDue || null
     const nextDue = new Date(Date.now() + days * 86400000).toISOString()
-    await fetch(`/api/leads/${lead.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nextActionDue: nextDue })
-    })
-    refresh()
-    if (showToast) {
-      showToast(`Snoozed ${lead.company} +${days}d`, async () => {
-        await fetch(`/api/leads/${lead.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nextActionDue: prevDue })
-        })
+    try {
+      const updated = await apiFetch(`/api/leads/${lead.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ version: lead.version, nextActionDue: nextDue })
       })
+      refresh()
+      if (showToast) {
+        showToast(`Snoozed ${lead.company} +${days}d`, async () => {
+          await apiFetch(`/api/leads/${lead.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ version: updated.version, nextActionDue: prevDue })
+          })
+        })
+      }
+    } catch (err) {
+      if (err.status === 409) refresh()
+      if (showToast) showToast(err.message)
     }
   }
 
   async function markDone(e, lead) {
     e.stopPropagation()
     const prevDue = lead.nextActionDue || null
-    const res = await fetch(`/api/leads/${lead.id}/activities`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        type: 'Follow-up',
-        owner,
-        date: new Date().toISOString(),
-        note: lead.nextAction ? `Completed: ${lead.nextAction}` : 'Followed up'
-      })
-    })
-    const createdAct = await res.json().catch(() => null)
-    const nextDue = new Date(Date.now() + 3 * 86400000).toISOString()
-    await fetch(`/api/leads/${lead.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nextActionDue: nextDue })
-    })
-    refresh()
-    if (showToast) {
-      showToast(`Logged follow-up for ${lead.company}`, async () => {
-        if (createdAct?.id) {
-          await fetch(`/api/leads/${lead.id}/activities/${createdAct.id}`, { method: 'DELETE' })
-        }
-        await fetch(`/api/leads/${lead.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nextActionDue: prevDue })
+    try {
+      const createdAct = await apiFetch(`/api/leads/${lead.id}/activities`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'Follow-up',
+          owner,
+          date: new Date().toISOString(),
+          note: lead.nextAction ? `Completed: ${lead.nextAction}` : 'Followed up'
         })
       })
+      const nextDue = new Date(Date.now() + 3 * 86400000).toISOString()
+      const updated = await apiFetch(`/api/leads/${lead.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nextActionDue: nextDue })
+      })
+      refresh()
+      if (showToast) {
+        showToast(`Logged follow-up for ${lead.company}`, async () => {
+          if (createdAct?.id) {
+            await apiFetch(`/api/leads/${lead.id}/activities/${createdAct.id}`, { method: 'DELETE' })
+          }
+          await apiFetch(`/api/leads/${lead.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nextActionDue: prevDue })
+          })
+        })
+      }
+    } catch (err) {
+      if (err.status === 409) refresh()
+      if (showToast) showToast(err.message)
     }
   }
 
