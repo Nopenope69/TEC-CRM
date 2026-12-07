@@ -5,23 +5,31 @@ import { apiFetch } from '../lib/api.js'
 const EMAIL_TYPES = ['Email', 'Cold Email', 'Follow-up Email']
 const WA_TYPES = ['WhatsApp', 'Follow-up']
 
-export default function QuickLogPanel({ lead, settings, currentOwner, onClose, onLogged }) {
+export default function QuickLogPanel({ lead, settings, currentOwner, initialType = 'Email', onClose, onLogged }) {
   const [form, setForm] = useState({
-    type: 'Email',
+    type: initialType || 'Email',
     subject: '',
     note: '',
     contactId: '',
     date: new Date().toISOString().slice(0, 16)
   })
+  const [nextAction, setNextAction] = useState(lead?.nextAction || '')
+  const [nextActionDue, setNextActionDue] = useState(lead?.nextActionDue ? lead.nextActionDue.slice(0, 10) : '')
   const [saving, setSaving] = useState(false)
   const [done, setDone] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    // default contactId to primary contact
     const primary = lead?.contacts?.find(c => c.isPrimary) || lead?.contacts?.[0]
-    if (primary) setForm(f => ({ ...f, contactId: primary.id }))
-  }, [lead])
+    setForm(f => ({ ...f, type: initialType || 'Email', contactId: primary?.id || '' }))
+    setNextAction(lead?.nextAction || '')
+    setNextActionDue(lead?.nextActionDue ? lead.nextActionDue.slice(0, 10) : '')
+  }, [lead, initialType])
+
+  function addDaysStr(days) {
+    const d = new Date(Date.now() + days * 86400000)
+    return d.toISOString().slice(0, 10)
+  }
 
   function applyTemplate(t) {
     const contact = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
@@ -57,6 +65,17 @@ export default function QuickLogPanel({ lead, settings, currentOwner, onClose, o
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, owner: currentOwner, date: new Date(form.date).toISOString() })
       })
+      const origDue = lead?.nextActionDue ? lead.nextActionDue.slice(0, 10) : ''
+      if (nextAction.trim() !== (lead?.nextAction || '') || nextActionDue !== origDue) {
+        await apiFetch(`/api/leads/${lead.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nextAction: nextAction.trim(),
+            nextActionDue: nextActionDue ? new Date(nextActionDue).toISOString() : null
+          })
+        })
+      }
       setSaving(false)
       setDone(true)
       onLogged()
@@ -164,6 +183,40 @@ export default function QuickLogPanel({ lead, settings, currentOwner, onClose, o
           <div style={{ marginBottom: 14 }}>
             <label style={lbl}>Date & Time</label>
             <input type="datetime-local" style={inp} value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
+          </div>
+
+          {/* Next Step & Due Date coupling */}
+          <div style={{ marginBottom: 14, padding: 12, background: 'var(--canvas)', borderRadius: 6, border: '1px solid var(--border)' }}>
+            <label style={{ ...lbl, marginBottom: 6 }}>Next Step (updates lead)</label>
+            <input
+              style={{ ...inp, marginBottom: 8 }}
+              value={nextAction}
+              onChange={e => setNextAction(e.target.value)}
+              placeholder="e.g. Send revised proposal..."
+            />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+              <input
+                type="date"
+                style={{ ...inp, flex: 1, minWidth: 130 }}
+                value={nextActionDue}
+                onChange={e => setNextActionDue(e.target.value)}
+              />
+              {[
+                { label: '+2d', days: 2 },
+                { label: '+3d', days: 3 },
+                { label: '+1w', days: 7 },
+              ].map(p => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => setNextActionDue(addDaysStr(p.days))}
+                  className="tec-btn-secondary"
+                  style={{ padding: '5px 8px', fontSize: 11.5 }}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Open in email / WA */}

@@ -6,6 +6,7 @@ import {
 import { AppContext } from '../App.jsx'
 import { apiFetch } from '../lib/api.js'
 import LossReasonModal from './LossReasonModal.jsx'
+import ProposalPromptModal from './ProposalPromptModal.jsx'
 
 const STAGE_COLORS = {
   'Prospected':    ['#546266', '#EFF2F0'],
@@ -101,6 +102,7 @@ export default function LeadDetail({ leadId, onBack }) {
   const [stageNote, setStageNote] = useState('')
   const [changingStage, setChangingStage] = useState(false)
   const [showLossModal, setShowLossModal] = useState(false)
+  const [proposalTarget, setProposalTarget] = useState(null)
   const [showEnrichModal, setShowEnrichModal] = useState(false)
   const [enrichDomain, setEnrichDomain] = useState('')
   const [enriching, setEnriching] = useState(false)
@@ -380,7 +382,13 @@ export default function LeadDetail({ leadId, onBack }) {
         <div style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', padding: '12px 24px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--teal-dark)' }}>Move to:</span>
           {settings?.stages.filter(s => s !== lead.stage).map(s => (
-            <button key={s} onClick={() => moveStage(s)} style={{ padding: '5px 12px', borderRadius: 6, border: '1px solid var(--teal)', background: 'var(--white)', color: 'var(--teal-dark)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{s}</button>
+            <button key={s} onClick={() => {
+              if ((s === 'Proposal Sent' || s === 'Negotiation') && (!lead.dealValue || !lead.expectedCloseDate)) {
+                setProposalTarget(s)
+              } else {
+                moveStage(s)
+              }
+            }} style={{ padding: '5px 12px', borderRadius: 6, border: '1px solid var(--teal)', background: 'var(--white)', color: 'var(--teal-dark)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>{s}</button>
           ))}
           <input placeholder="Note (optional)..." value={stageNote} onChange={e => setStageNote(e.target.value)}
             style={{ flex: 1, minWidth: 160, padding: '5px 10px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 13 }} />
@@ -768,6 +776,23 @@ export default function LeadDetail({ leadId, onBack }) {
           }}
         />
       )}
+      {proposalTarget && (
+        <ProposalPromptModal
+          lead={lead}
+          targetStage={proposalTarget}
+          onCancel={() => setProposalTarget(null)}
+          onSkip={async () => {
+            const target = proposalTarget
+            setProposalTarget(null)
+            await moveStage(target)
+          }}
+          onConfirm={async (patch) => {
+            const target = proposalTarget
+            setProposalTarget(null)
+            await moveStage(target, patch)
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -785,6 +810,23 @@ function InfoRow({ label, value }) {
           onConfirm={async (lossReason, lossNote) => {
             await moveStage('Closed Lost', { lossReason, lossNote })
             setShowLossModal(false)
+          }}
+        />
+      )}
+      {proposalTarget && (
+        <ProposalPromptModal
+          lead={lead}
+          targetStage={proposalTarget}
+          onCancel={() => setProposalTarget(null)}
+          onSkip={async () => {
+            const target = proposalTarget
+            setProposalTarget(null)
+            await moveStage(target)
+          }}
+          onConfirm={async (patch) => {
+            const target = proposalTarget
+            setProposalTarget(null)
+            await moveStage(target, patch)
           }}
         />
       )}
@@ -812,6 +854,23 @@ function EditField({ label, value, onChange, type = 'text', options }) {
           onConfirm={async (lossReason, lossNote) => {
             await moveStage('Closed Lost', { lossReason, lossNote })
             setShowLossModal(false)
+          }}
+        />
+      )}
+      {proposalTarget && (
+        <ProposalPromptModal
+          lead={lead}
+          targetStage={proposalTarget}
+          onCancel={() => setProposalTarget(null)}
+          onSkip={async () => {
+            const target = proposalTarget
+            setProposalTarget(null)
+            await moveStage(target)
+          }}
+          onConfirm={async (patch) => {
+            const target = proposalTarget
+            setProposalTarget(null)
+            await moveStage(target, patch)
           }}
         />
       )}

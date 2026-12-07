@@ -68,7 +68,7 @@ function Card({ title, children, style = {} }) {
 }
 
 export default function AnalyticsView() {
-  const { leads, settings } = useContext(AppContext)
+  const { leads, settings, openLead } = useContext(AppContext)
   const [period, setPeriod] = useState(30)
 
   const stats = useMemo(() => {
@@ -152,14 +152,47 @@ export default function AnalyticsView() {
     allActivities.forEach(a => { byType[a.type] = (byType[a.type] || 0) + 1 })
     const actByType = Object.entries(byType).sort((a, b) => b[1] - a[1])
 
-    // Owner breakdown
+    // Owner breakdown (Rep Accountability Scorecard)
+    const sevenDaysAgo = new Date(now - 7 * 86400000)
+    const thirtyDaysAhead = new Date(now.getTime() + 30 * 86400000)
     const owners = settings?.owners || []
     const ownerStats = owners.map(owner => {
       const ownerLeads = leads.filter(l => l.owner === owner)
-      const ownerActs = allActivities.filter(a => a.owner === owner)
-      const pipeline = ownerLeads.filter(l => l.dealValue).reduce((s, l) => s + Number(l.dealValue), 0)
-      return { owner, leads: ownerLeads.length, activities: ownerActs.length, pipeline }
+      const openLeads = ownerLeads.filter(l => l.stage !== 'Customer' && l.stage !== 'Closed Lost')
+      const activities7d = ownerLeads.reduce((sum, l) => (
+        sum + (l.activities || []).filter(a => new Date(a.date) >= sevenDaysAgo).length
+      ), 0)
+      const pipeline = openLeads.filter(l => l.dealValue).reduce((s, l) => s + Number(l.dealValue), 0)
+      const overdue = openLeads.filter(l => l.nextActionDue && new Date(l.nextActionDue) < now).length
+      const missingNext = openLeads.filter(l => !l.nextAction?.trim()).length
+      return { owner, openDeals: openLeads.length, activities7d, pipeline, overdue, missingNext }
     })
+
+    // Closing Next 30 Days & At-Risk Late-Stage Deals
+    const lateStages = new Set(['Site Audit', 'Proposal Sent', 'Negotiation', 'Pilot'])
+    const watchDeals = leads
+      .filter(l => l.stage !== 'Customer' && l.stage !== 'Closed Lost')
+      .map(l => {
+        const sortedActs = [...(l.activities || [])].sort((a, b) => new Date(b.date) - new Date(a.date))
+        const lastActDate = sortedActs[0]?.date || l.updatedAt || l.createdAt
+        const silentDays = Math.floor((now - new Date(lastActDate)) / 86400000)
+        const closeDate = l.expectedCloseDate ? new Date(l.expectedCloseDate) : null
+        const closingSoon = Boolean(closeDate && closeDate <= thirtyDaysAhead)
+        const atRisk = lateStages.has(l.stage) && silentDays >= 7
+        return {
+          id: l.id,
+          company: l.company,
+          owner: l.owner,
+          stage: l.stage,
+          dealValue: Number(l.dealValue || 0),
+          expectedCloseDate: l.expectedCloseDate,
+          silentDays,
+          closingSoon,
+          atRisk,
+        }
+      })
+      .filter(d => d.closingSoon || d.atRisk)
+      .sort((a, b) => (b.dealValue - a.dealValue) || (b.silentDays - a.silentDays))
 
     // Category breakdown
     const categories = settings?.categories || []
@@ -182,7 +215,7 @@ export default function AnalyticsView() {
       return { label, count, start, end }
     }).reverse()
 
-    return { totalLeads, customersCount: customers.length, lostCount: lostLeads.length, lossByReason, winRate, totalPipeline, weightedPipeline, funnel, velocity, conversion, avgSalesCycle, slippageStats, actByType, ownerStats, catStats, weeks, allActivities }
+    return { totalLeads, customersCount: customers.length, lostCount: lostLeads.length, lossByReason, winRate, totalPipeline, weightedPipeline, funnel, velocity, conversion, avgSalesCycle, slippageStats, actByType, ownerStats, watchDeals, catStats, weeks, allActivities }
   }, [leads, settings, period])
 
   const maxFunnel = Math.max(...stats.funnel.map(f => f.count), 1)
@@ -290,26 +323,90 @@ export default function AnalyticsView() {
           ))}
         </Card>
 
-        <Card title="Owner Comparison">
-          {stats.ownerStats.map((o, i) => (
-            <div key={o.owner} style={{ marginBottom: 16, paddingBottom: 16, borderBottom: i < stats.ownerStats.length - 1 ? '1px solid var(--border)' : 'none' }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--deep)', marginBottom: 10 }}>{o.owner}</div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
-                <div style={{ background: 'var(--surface)', borderRadius: 8, padding: '10px 12px', textAlign: 'center' }}>
-                  <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--teal)' }}>{o.leads}</div>
-                  <div style={{ fontSize: 11, color: 'var(--muted)' }}>Leads</div>
-                </div>
-                <div style={{ background: 'var(--surface)', borderRadius: 8, padding: '10px 12px', textAlign: 'center' }}>
-                  <div style={{ fontSize: 20, fontWeight: 800, color: '#7C3AED' }}>{o.activities}</div>
-                  <div style={{ fontSize: 11, color: 'var(--muted)' }}>Activities</div>
-                </div>
-                <div style={{ background: 'var(--surface)', borderRadius: 8, padding: '10px 12px', textAlign: 'center' }}>
-                  <div style={{ fontSize: 16, fontWeight: 800, color: '#D97706' }}>{fmtValue(o.pipeline)}</div>
-                  <div style={{ fontSize: 11, color: 'var(--muted)' }}>Pipeline</div>
-                </div>
-              </div>
+        <Card title="Rep Accountability Scorecard">
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid var(--border)', textAlign: 'left', color: 'var(--muted)' }}>
+                  <th style={{ padding: '7px 8px', fontWeight: 600 }}>Owner</th>
+                  <th style={{ padding: '7px 8px', fontWeight: 600, textAlign: 'right' }}>Open</th>
+                  <th style={{ padding: '7px 8px', fontWeight: 600, textAlign: 'right' }}>Pipeline</th>
+                  <th style={{ padding: '7px 8px', fontWeight: 600, textAlign: 'right' }}>Acts (7d)</th>
+                  <th style={{ padding: '7px 8px', fontWeight: 600, textAlign: 'right' }}>Overdue</th>
+                  <th style={{ padding: '7px 8px', fontWeight: 600, textAlign: 'right' }}>No Next</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.ownerStats.map(o => (
+                  <tr key={o.owner} style={{ borderBottom: '1px solid var(--border)' }}>
+                    <td style={{ padding: '9px 8px', fontWeight: 600, color: 'var(--ink)' }}>{o.owner}</td>
+                    <td className="tabular-nums" style={{ padding: '9px 8px', textAlign: 'right' }}>{o.openDeals}</td>
+                    <td className="tabular-nums" style={{ padding: '9px 8px', textAlign: 'right', fontWeight: 600, color: 'var(--tec-teal)' }}>{fmtValue(o.pipeline)}</td>
+                    <td className="tabular-nums" style={{ padding: '9px 8px', textAlign: 'right' }}>{o.activities7d}</td>
+                    <td className="tabular-nums" style={{ padding: '9px 8px', textAlign: 'right', fontWeight: o.overdue > 0 ? 700 : 400, color: o.overdue > 0 ? 'var(--danger)' : 'var(--muted)' }}>{o.overdue}</td>
+                    <td className="tabular-nums" style={{ padding: '9px 8px', textAlign: 'right', fontWeight: o.missingNext > 0 ? 700 : 400, color: o.missingNext > 0 ? 'var(--warning)' : 'var(--muted)' }}>{o.missingNext}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </div>
+
+      {/* Row 3.2: Closing Next 30 Days & At-Risk Deals */}
+      <div style={{ marginBottom: 16 }}>
+        <Card title={`Closing Next 30 Days & At-Risk Deals (${stats.watchDeals.length})`}>
+          {stats.watchDeals.length === 0 ? (
+            <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>No deals closing in the next 30 days or stalled in late stages.</div>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid var(--border)', textAlign: 'left', color: 'var(--muted)' }}>
+                    <th style={{ padding: '7px 8px', fontWeight: 600 }}>Company</th>
+                    <th style={{ padding: '7px 8px', fontWeight: 600 }}>Owner</th>
+                    <th style={{ padding: '7px 8px', fontWeight: 600 }}>Stage</th>
+                    <th style={{ padding: '7px 8px', fontWeight: 600, textAlign: 'right' }}>Deal Value</th>
+                    <th style={{ padding: '7px 8px', fontWeight: 600 }}>Expected Close</th>
+                    <th style={{ padding: '7px 8px', fontWeight: 600 }}>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stats.watchDeals.slice(0, 12).map(d => (
+                    <tr
+                      key={d.id}
+                      onClick={() => openLead(d.id)}
+                      style={{ borderBottom: '1px solid var(--border)', cursor: 'pointer' }}
+                      onMouseEnter={e => e.currentTarget.style.background = '#FAFBF9'}
+                      onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                    >
+                      <td style={{ padding: '8px', fontWeight: 600, color: 'var(--ink)' }}>{d.company}</td>
+                      <td style={{ padding: '8px', color: 'var(--mid)' }}>{d.owner}</td>
+                      <td style={{ padding: '8px', color: 'var(--mid)' }}>{d.stage}</td>
+                      <td className="tabular-nums" style={{ padding: '8px', textAlign: 'right', fontWeight: 600 }}>{fmtValue(d.dealValue)}</td>
+                      <td className="tabular-nums" style={{ padding: '8px', color: 'var(--mid)' }}>
+                        {d.expectedCloseDate ? new Date(d.expectedCloseDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—'}
+                      </td>
+                      <td style={{ padding: '8px' }}>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          {d.closingSoon && (
+                            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--tec-teal)', background: 'var(--teal-tint)', padding: '1px 6px', borderRadius: 4 }}>
+                              Closing ≤30d
+                            </span>
+                          )}
+                          {d.atRisk && (
+                            <span className="tabular-nums" style={{ fontSize: 11, fontWeight: 600, color: 'var(--danger)', background: 'var(--danger-light)', padding: '1px 6px', borderRadius: 4 }}>
+                              Silent {d.silentDays}d
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ))}
+          )}
         </Card>
       </div>
 

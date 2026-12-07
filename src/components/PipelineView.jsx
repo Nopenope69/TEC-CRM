@@ -6,6 +6,7 @@ import AddLeadModal from './AddLeadModal.jsx'
 import ExportButton from './ExportButton.jsx'
 import QuickLogPanel from './QuickLogPanel.jsx'
 import LossReasonModal from './LossReasonModal.jsx'
+import ProposalPromptModal from './ProposalPromptModal.jsx'
 
 const STAGE_PROB = {
   'Prospected': 5, 'Outreached': 10, 'Connected': 20, 'Meeting Done': 30,
@@ -54,6 +55,7 @@ export default function PipelineView() {
   const [dragOver, setDragOver] = useState(null)
   const [quickLogLead, setQuickLogLead] = useState(null)
   const [lossLead, setLossLead] = useState(null)
+  const [proposalPrompt, setProposalPrompt] = useState(null) // { lead, stage }
 
   const filtered = leads.filter(l => {
     if (filterOwner !== 'All' && l.owner !== filterOwner) return false
@@ -102,10 +104,16 @@ export default function PipelineView() {
     }
   }
 
+  function needsProposalCommercials(lead, stage) {
+    return (stage === 'Proposal Sent' || stage === 'Negotiation') && (!lead.dealValue || !lead.expectedCloseDate)
+  }
+
   function handleStageSelect(lead, nextStage) {
     if (!nextStage || nextStage === lead.stage) return
     if (nextStage === 'Closed Lost') {
       setLossLead(lead)
+    } else if (needsProposalCommercials(lead, nextStage)) {
+      setProposalPrompt({ lead, stage: nextStage })
     } else {
       moveStage(lead, nextStage)
     }
@@ -116,6 +124,7 @@ export default function PipelineView() {
     const lead = leads.find(l => l.id === dragging)
     if (lead && lead.stage !== stage) {
       if (stage === 'Closed Lost') setLossLead(lead)
+      else if (needsProposalCommercials(lead, stage)) setProposalPrompt({ lead, stage })
       else moveStage(lead, stage)
     }
     setDragging(null)
@@ -391,6 +400,23 @@ export default function PipelineView() {
           onConfirm={async (lossReason, lossNote) => {
             await moveStage(lossLead, 'Closed Lost', { lossReason, lossNote })
             setLossLead(null)
+          }}
+        />
+      )}
+      {proposalPrompt && (
+        <ProposalPromptModal
+          lead={proposalPrompt.lead}
+          targetStage={proposalPrompt.stage}
+          onCancel={() => setProposalPrompt(null)}
+          onSkip={async () => {
+            const { lead, stage } = proposalPrompt
+            setProposalPrompt(null)
+            await moveStage(lead, stage)
+          }}
+          onConfirm={async (patch) => {
+            const { lead, stage } = proposalPrompt
+            setProposalPrompt(null)
+            await moveStage(lead, stage, patch)
           }}
         />
       )}

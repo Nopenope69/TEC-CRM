@@ -49,7 +49,7 @@ const CAT_BADGE = {
 
 export default function TodayView() {
   const { leads, settings, owner, setOwner, openLead, refresh, showToast, setView } = useContext(AppContext)
-  const [quickLogLead, setQuickLogLead] = useState(null)
+  const [quickLogTarget, setQuickLogTarget] = useState(null) // { lead, initialType }
   const [showAdd, setShowAdd] = useState(false)
   const [filterTab, setFilterTab] = useState('all')
 
@@ -346,9 +346,10 @@ export default function TodayView() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredItems.map(({ lead, dueLabel, isOverdue }) => {
+                  {filteredItems.map(({ lead, kind, dueLabel, isOverdue }) => {
                     const catStyle = CAT_BADGE[lead.category] || { bg: 'var(--teal-tint)', color: 'var(--ink)' }
                     const primary = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
+                    const defaultLogType = kind === 'whatsapp' ? 'WhatsApp' : kind === 'email' ? 'Email' : 'Call'
                     return (
                       <tr
                         key={lead.id}
@@ -400,7 +401,7 @@ export default function TodayView() {
                             <button type="button" onClick={e => snoozeLead(e, lead)} title="Snooze 2 days" className="tec-btn-secondary" style={{ padding: '4px 8px', fontSize: 11.5 }}>
                               <Clock size={12} /> +2d
                             </button>
-                            <button type="button" onClick={e => { e.stopPropagation(); setQuickLogLead(lead) }} title="Quick log activity" className="tec-btn-secondary" style={{ padding: '4px 8px', fontSize: 11.5, color: 'var(--tec-teal)', borderColor: '#C2DAD7' }}>
+                            <button type="button" onClick={e => { e.stopPropagation(); setQuickLogTarget({ lead, initialType: defaultLogType }) }} title={`Quick log (${defaultLogType})`} className="tec-btn-secondary" style={{ padding: '4px 8px', fontSize: 11.5, color: 'var(--tec-teal)', borderColor: '#C2DAD7' }}>
                               <MessageSquarePlus size={12} /> Log
                             </button>
                           </div>
@@ -474,12 +475,13 @@ export default function TodayView() {
       </div>
 
       {showAdd && <AddLeadModal onClose={() => setShowAdd(false)} />}
-      {quickLogLead && (
+      {quickLogTarget && (
         <QuickLogPanel
-          lead={quickLogLead}
+          lead={quickLogTarget.lead}
+          initialType={quickLogTarget.initialType}
           settings={settings}
           currentOwner={owner}
-          onClose={() => setQuickLogLead(null)}
+          onClose={() => setQuickLogTarget(null)}
           onLogged={refresh}
         />
       )}
