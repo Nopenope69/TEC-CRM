@@ -24,8 +24,8 @@ app.use(cors())
 app.use('/api/import', express.json({ limit: '15mb' }))
 app.use(express.json())
 
-// Serve static React build in production
-if (process.env.NODE_ENV === 'production') {
+// Serve static React build in standalone production (Vercel serves dist/ via CDN)
+if (process.env.NODE_ENV === 'production' && !process.env.VERCEL) {
   app.use(express.static(path.join(__dirname, 'dist')))
 }
 
@@ -36,6 +36,36 @@ if (process.env.NODE_ENV === 'production') {
 let dbCache = { leads: [], settings: {} }
 let mongoCollection = null
 let mongoConnected = false
+let initPromise = null
+let pendingWrite = Promise.resolve()
+
+async function ensureDB() {
+  if (!initPromise) initPromise = initDB()
+  await initPromise
+  // In serverless environments (Vercel), refresh from MongoDB on each request
+  // so multiple warm instances never serve stale in-memory state.
+  if (process.env.VERCEL && mongoCollection) {
+    const latest = await mongoCollection.findOne({ _id: 'main' })
+    if (latest) {
+      dbCache = { leads: latest.leads || [], settings: latest.settings || {} }
+    }
+  }
+}
+
+app.use(async (req, res, next) => {
+  try {
+    await ensureDB()
+    const origJson = res.json.bind(res)
+    res.json = (body) => {
+      pendingWrite.then(() => origJson(body), () => origJson(body))
+      return res
+    }
+    next()
+  } catch (err) {
+    console.error('Database init error:', err.message)
+    res.status(500).json({ error: 'Database connection failed' })
+  }
+})
 
 async function initDB() {
   if (MONGODB_URI) {
@@ -332,9 +362,10 @@ function readDB() {
 function writeDB(data) {
   dbCache = data
   if (mongoCollection) {
-    // Persist in the background; log errors but don't block the request
-    mongoCollection.replaceOne({ _id: 'main' }, { _id: 'main', ...data }, { upsert: true })
-      .catch(err => console.error('MongoDB write failed:', err.message))
+    // Chain writes and await via pendingWrite before res.json() completes
+    pendingWrite = pendingWrite.then(() =>
+      mongoCollection.replaceOne({ _id: 'main' }, { _id: 'main', ...data }, { upsert: true })
+    ).catch(err => console.error('MongoDB write failed:', err.message))
   } else {
     try { fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2)) } catch (err) { console.error('File write failed:', err.message) }
   }
@@ -1263,20 +1294,24 @@ app.post('/api/send-digest', async (req, res) => {
   }
 })
 
-// ── SPA fallback ──────────────────────────────────────────────────────────────
-if (process.env.NODE_ENV === 'production') {
+// ── SPA fallback (standalone server only) ────────────────────────────────────
+if (process.env.NODE_ENV === 'production' && !process.env.VERCEL) {
   app.get('*', (req, res) => {
     res.sendFile(path.join(__dirname, 'dist', 'index.html'))
   })
 }
 
-initDB()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`TEC CRM server running on port ${PORT}`)
+if (!process.env.VERCEL) {
+  ensureDB()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`TEC CRM server running on port ${PORT}`)
+      })
     })
-  })
-  .catch(err => {
-    console.error('Failed to initialize database:', err.message)
-    process.exit(1)
-  })
+    .catch(err => {
+      console.error('Failed to initialize database:', err.message)
+      process.exit(1)
+    })
+}
+
+export default app

@@ -18,33 +18,22 @@ Free container hosts wipe local disk files (`db.json`) on redeploy or restart. U
 
 ## 3. Free Hosting Options
 
-### Option A: Fly.io (Best for Zero Cold Starts)
-Fly.io's free allowance ($5/mo credit with a card on file) covers a `256mb` shared-cpu VM running 24/7 in Mumbai (`bom`) with **no sleep**.
-```bash
-# Install flyctl, then:
-fly auth login
-fly launch --no-deploy   # or edit app name in fly.toml
-fly secrets set CRM_PASSCODE="your-strong-passcode" MONGODB_URI="mongodb+srv://..."
-fly deploy
-```
+### Option A: Vercel + MongoDB Atlas (Recommended — No Credit Card, Zero Sleep)
+1. Push your repo to GitHub.
+2. Go to [vercel.com](https://vercel.com) → **Add New → Project** → import `Nopenope69/TEC-CRM`.
+3. Vercel auto-detects `vercel.json` (`npm run build` → `dist`, `/api/*` → `api/index.js`).
+4. Under **Environment Variables**, add:
+   - `CRM_PASSCODE` = your strong team passcode
+   - `MONGODB_URI` = your MongoDB Atlas M0 connection string
+5. Click **Deploy**.
+   - Main CRM: `https://your-project.vercel.app`
+   - Public Intake: `https://your-project.vercel.app/intake`
 
-### Option B: Koyeb (Closest 1:1 to Render, 1h Idle Sleep)
-1. Push repo to GitHub.
-2. Create a Web Service on [app.koyeb.com](https://app.koyeb.com) → connect GitHub repo (uses `Dockerfile` or Node buildpack).
-3. Select the **Eco (Free)** instance, set Health Check path to `/api/health`.
-4. Add environment variables: `NODE_ENV=production`, `CRM_PASSCODE`, `MONGODB_URI`.
-
-### Option C: Google Cloud Run (Always Free Quota)
-```bash
-gcloud run deploy tec-crm \
-  --source . \
-  --region us-central1 \
-  --allow-unauthenticated \
-  --set-env-vars NODE_ENV=production,CRM_PASSCODE="your-passcode",MONGODB_URI="mongodb+srv://..."
-```
-
-### Option D: Render (Existing)
+### Option B: Render (No Credit Card, 15-min Idle Sleep)
 Keep using `render.yaml`, and make sure `MONGODB_URI` and `CRM_PASSCODE` are set in the Render Dashboard → Environment.
+
+### Option C: Fly.io / Koyeb / Google Cloud Run (Card Required)
+See [fly.toml](file:///Users/tecbusiness/Desktop/Projects/TEC/TEC-CRM/fly.toml) and [Dockerfile](file:///Users/tecbusiness/Desktop/Projects/TEC/TEC-CRM/Dockerfile) if you ever move to a container host.
 
 ---
 
