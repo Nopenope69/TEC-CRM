@@ -142,32 +142,105 @@ function safeEqual(a, b) {
   return ba.length === bb.length && crypto.timingSafeEqual(ba, bb)
 }
 
-app.get('/api/auth/status', (req, res) => {
-  const cookies = parseCookies(req)
-  const session = verifySession(cookies[SESSION_COOKIE])
-  const owners = dbCache.settings?.owners || ['Vishvender', 'Rahul']
-  res.json({
-    authenticated: Boolean(session),
-    owner: session?.owner || null,
-    owners,
-    usingDefaultPasscode: !process.env.CRM_PASSCODE
-  })
-})
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex')
+  const derived = crypto.scryptSync(String(password), salt, 64).toString('hex')
+  return `${salt}:${derived}`
+}
 
-app.post('/api/auth/login', (req, res) => {
-  const { owner, passcode } = req.body || {}
-  if (!safeEqual(passcode, CRM_PASSCODE)) {
-    return res.status(401).json({ error: 'Invalid passcode' })
-  }
-  const owners = dbCache.settings?.owners || ['Vishvender', 'Rahul']
-  const chosenOwner = owners.includes(owner) ? owner : owners[0]
-  const token = signSession({ owner: chosenOwner, exp: Date.now() + 7 * 86400000 })
+function verifyPassword(password, stored) {
+  if (!stored || !stored.includes(':')) return false
+  const [salt, hash] = stored.split(':')
+  const derived = crypto.scryptSync(String(password), salt, 64).toString('hex')
+  return safeEqual(derived, hash)
+}
+
+function sanitizeUser(u) {
+  if (!u) return null
+  const { passwordHash, ...rest } = u
+  return rest
+}
+
+function setSessionCookie(req, res, payload) {
+  const token = signSession({ ...payload, exp: Date.now() + 7 * 86400000 })
   const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https'
   res.setHeader(
     'Set-Cookie',
     `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${7 * 86400}${isHttps ? '; Secure' : ''}`
   )
-  res.json({ ok: true, owner: chosenOwner })
+}
+
+app.get('/api/auth/status', (req, res) => {
+  const cookies = parseCookies(req)
+  const session = verifySession(cookies[SESSION_COOKIE])
+  const users = dbCache.settings?.users || []
+  const owners = dbCache.settings?.owners || ['Vishvender', 'Rahul']
+  res.json({
+    authenticated: Boolean(session),
+    owner: session?.owner || null,
+    user: session ? { id: session.userId || null, name: session.owner, email: session.email || null, role: session.role || 'admin' } : null,
+    owners,
+    hasUsers: users.length > 0,
+    usingDefaultPasscode: !process.env.CRM_PASSCODE
+  })
+})
+
+// One-time bootstrap: creates the first admin user when no users exist yet
+app.post('/api/auth/bootstrap', (req, res) => {
+  const db = readDB()
+  db.settings = db.settings || {}
+  db.settings.users = db.settings.users || []
+  if (db.settings.users.length > 0) {
+    return res.status(400).json({ error: 'Team accounts already exist. Please sign in with your email.' })
+  }
+  const { name, email, password, passcode } = req.body || {}
+  if (!safeEqual(passcode, CRM_PASSCODE)) {
+    return res.status(401).json({ error: 'Invalid team passcode' })
+  }
+  const cleanName = String(name || '').trim()
+  const cleanEmail = String(email || '').trim().toLowerCase()
+  if (!cleanName || !cleanEmail || !password || String(password).length < 6) {
+    return res.status(400).json({ error: 'Name, valid email, and password (min 6 chars) are required' })
+  }
+  const user = {
+    id: 'usr-' + uid(),
+    name: cleanName,
+    email: cleanEmail,
+    role: 'admin',
+    active: true,
+    passwordHash: hashPassword(password),
+    createdAt: new Date().toISOString()
+  }
+  db.settings.users.push(user)
+  db.settings.owners = db.settings.owners || []
+  if (!db.settings.owners.includes(cleanName)) db.settings.owners.push(cleanName)
+  writeDB(db)
+  setSessionCookie(req, res, { userId: user.id, owner: user.name, email: user.email, role: user.role })
+  res.status(201).json({ ok: true, owner: user.name, user: sanitizeUser(user) })
+})
+
+app.post('/api/auth/login', (req, res) => {
+  const { email, password, owner, passcode } = req.body || {}
+  const users = dbCache.settings?.users || []
+
+  if (users.length > 0 || email) {
+    const cleanEmail = String(email || '').trim().toLowerCase()
+    const user = users.find(u => u.email?.toLowerCase() === cleanEmail)
+    if (!user || !user.active || !verifyPassword(password || '', user.passwordHash)) {
+      return res.status(401).json({ error: 'Invalid email or password' })
+    }
+    setSessionCookie(req, res, { userId: user.id, owner: user.name, email: user.email, role: user.role || 'member' })
+    return res.json({ ok: true, owner: user.name, user: sanitizeUser(user) })
+  }
+
+  // Fallback when no per-user accounts have been created yet
+  if (!safeEqual(passcode, CRM_PASSCODE)) {
+    return res.status(401).json({ error: 'Invalid passcode' })
+  }
+  const owners = dbCache.settings?.owners || ['Vishvender', 'Rahul']
+  const chosenOwner = owners.includes(owner) ? owner : owners[0]
+  setSessionCookie(req, res, { owner: chosenOwner, role: 'admin' })
+  res.json({ ok: true, owner: chosenOwner, user: { name: chosenOwner, role: 'admin' } })
 })
 
 app.post('/api/auth/logout', (req, res) => {
@@ -382,6 +455,108 @@ const DEFAULT_LOSS_REASONS = [
   'Not a Fit',
   'Other'
 ]
+
+// ── TEAM USERS & PASSWORD MANAGEMENT ─────────────────────────────────────────
+app.post('/api/auth/change-password', (req, res) => {
+  const db = readDB()
+  const users = db.settings?.users || []
+  const user = users.find(u => u.id === req.crmSession?.userId)
+  if (!user) return res.status(404).json({ error: 'User account not found' })
+  const { currentPassword, newPassword } = req.body || {}
+  if (!verifyPassword(currentPassword || '', user.passwordHash)) {
+    return res.status(401).json({ error: 'Current password is incorrect' })
+  }
+  if (!newPassword || String(newPassword).length < 6) {
+    return res.status(400).json({ error: 'New password must be at least 6 characters' })
+  }
+  user.passwordHash = hashPassword(newPassword)
+  writeDB(db)
+  res.json({ ok: true })
+})
+
+app.get('/api/users', (req, res) => {
+  const users = readDB().settings?.users || []
+  res.json(users.map(sanitizeUser))
+})
+
+app.post('/api/users', (req, res) => {
+  if (req.crmSession?.role && req.crmSession.role !== 'admin') {
+    return res.status(403).json({ error: 'Only admins can add team members' })
+  }
+  const db = readDB()
+  db.settings = db.settings || {}
+  db.settings.users = db.settings.users || []
+  db.settings.owners = db.settings.owners || []
+
+  const { name, email, password, role } = req.body || {}
+  const cleanName = String(name || '').trim()
+  const cleanEmail = String(email || '').trim().toLowerCase()
+  if (!cleanName || !cleanEmail || !password || String(password).length < 6) {
+    return res.status(400).json({ error: 'Name, email, and password (min 6 chars) are required' })
+  }
+  if (db.settings.users.some(u => u.email?.toLowerCase() === cleanEmail)) {
+    return res.status(409).json({ error: 'A user with this email already exists' })
+  }
+
+  const user = {
+    id: 'usr-' + uid(),
+    name: cleanName,
+    email: cleanEmail,
+    role: role === 'admin' ? 'admin' : 'member',
+    active: true,
+    passwordHash: hashPassword(password),
+    createdAt: new Date().toISOString()
+  }
+  db.settings.users.push(user)
+  if (!db.settings.owners.includes(cleanName)) db.settings.owners.push(cleanName)
+  writeDB(db)
+  res.status(201).json(sanitizeUser(user))
+})
+
+app.put('/api/users/:id', (req, res) => {
+  if (req.crmSession?.role && req.crmSession.role !== 'admin') {
+    return res.status(403).json({ error: 'Only admins can update team members' })
+  }
+  const db = readDB()
+  const users = db.settings?.users || []
+  const user = users.find(u => u.id === req.params.id)
+  if (!user) return res.status(404).json({ error: 'User not found' })
+
+  const { name, email, role, active, password } = req.body || {}
+  if (name !== undefined && String(name).trim()) {
+    const oldName = user.name
+    const newName = String(name).trim()
+    user.name = newName
+    db.settings.owners = (db.settings.owners || []).map(o => (o === oldName ? newName : o))
+    if (!db.settings.owners.includes(newName)) db.settings.owners.push(newName)
+  }
+  if (email !== undefined && String(email).trim()) {
+    user.email = String(email).trim().toLowerCase()
+  }
+  if (role === 'admin' || role === 'member') user.role = role
+  if (typeof active === 'boolean') user.active = active
+  if (password && String(password).length >= 6) {
+    user.passwordHash = hashPassword(password)
+  }
+  writeDB(db)
+  res.json(sanitizeUser(user))
+})
+
+app.delete('/api/users/:id', (req, res) => {
+  if (req.crmSession?.role && req.crmSession.role !== 'admin') {
+    return res.status(403).json({ error: 'Only admins can remove team members' })
+  }
+  if (req.crmSession?.userId === req.params.id) {
+    return res.status(400).json({ error: 'You cannot delete your own account' })
+  }
+  const db = readDB()
+  const users = db.settings?.users || []
+  const idx = users.findIndex(u => u.id === req.params.id)
+  if (idx === -1) return res.status(404).json({ error: 'User not found' })
+  users.splice(idx, 1)
+  writeDB(db)
+  res.json({ ok: true })
+})
 
 // ── SETTINGS ────────────────────────────────────────────────────────────────
 app.get('/api/settings', (req, res) => {

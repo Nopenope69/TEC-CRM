@@ -47,7 +47,7 @@ export default function App() {
   const [view, setView] = useState('today')
   const [selectedLeadId, setSelectedLeadId] = useState(null)
   const [owner, setOwner] = useState('Vishvender')
-  const [auth, setAuth] = useState({ checked: false, authenticated: false, owners: ['Vishvender', 'Rahul'], usingDefaultPasscode: false })
+  const [auth, setAuth] = useState({ checked: false, authenticated: false, user: null, owners: ['Vishvender', 'Rahul'], hasUsers: false, usingDefaultPasscode: false })
   const [leads, setLeads] = useState([])
   const [settings, setSettings] = useState(null)
   const [refreshTick, setRefreshTick] = useState(0)
@@ -126,7 +126,7 @@ export default function App() {
     setView('leads')
   }
 
-  const ctx = { leads, settings, owner, setOwner, refresh, openLead, showToast, setView }
+  const ctx = { leads, settings, owner, setOwner, currentUser: auth.user, refresh, openLead, showToast, setView }
 
   if (!auth.checked) {
     return (
@@ -140,10 +140,12 @@ export default function App() {
     return (
       <LoginGate
         owners={auth.owners}
+        hasUsers={auth.hasUsers}
         usingDefaultPasscode={auth.usingDefaultPasscode}
-        onSuccess={loggedOwner => {
+        onSuccess={data => {
+          const loggedOwner = data.owner || data.user?.name || 'Vishvender'
           setOwner(loggedOwner)
-          setAuth(a => ({ ...a, authenticated: true, owner: loggedOwner }))
+          setAuth(a => ({ ...a, authenticated: true, owner: loggedOwner, user: data.user || null, hasUsers: true }))
           refresh()
         }}
       />

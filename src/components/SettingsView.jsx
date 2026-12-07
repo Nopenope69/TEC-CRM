@@ -2,6 +2,7 @@ import { useContext, useState } from 'react'
 import { AppContext } from '../App.jsx'
 import ImportPanel from './ImportPanel.jsx'
 import DuplicatesPanel from './DuplicatesPanel.jsx'
+import TeamAccessPanel from './TeamAccessPanel.jsx'
 
 const BLANK_TEMPLATE = { name: '', type: 'Email', subject: '', body: '' }
 
@@ -197,6 +198,10 @@ export default function SettingsView() {
       </div>
 
       {/* These act immediately and are independent of "Save Changes" above */}
+      <Section title="Team &amp; Access (Email Logins)">
+        <TeamAccessPanel />
+      </Section>
+
       <Section title="Import Leads from a Spreadsheet">
         <ImportPanel />
       </Section>
