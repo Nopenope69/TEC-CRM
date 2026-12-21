@@ -136,15 +136,19 @@ export default function LeadDetail({ leadId, onBack }) {
 
   async function togglePin() {
     if (!lead) return
+    const prevLead = lead
+    const nextPinned = !lead.pinned
+    applyLead({ ...lead, pinned: nextPinned }, { syncForm: false })
     try {
       const updated = await apiFetch(`/api/leads/${lead.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ version: lead.version, pinned: !lead.pinned })
+        body: JSON.stringify({ version: lead.version, pinned: nextPinned })
       })
-      applyLead(updated)
+      applyLead(updated, { syncForm: false })
     } catch (err) {
-      if (err.status === 409) await load()
+      if (err.status === 409 && err.data?.current) applyLead(err.data.current, { syncForm: false })
+      else applyLead(prevLead, { syncForm: false })
       if (showToast) showToast(err.message)
     }
   }
@@ -190,18 +194,36 @@ export default function LeadDetail({ leadId, onBack }) {
     if (savingLeadRef.current) return
     savingLeadRef.current = true
     setSavingLead(true)
+    const prevLead = lead
+    const payload = {
+      ...form,
+      version: lead.version,
+      nextActionDue: form.nextActionDue ? new Date(form.nextActionDue).toISOString() : null
+    }
+    const vol = Number(form.expectedVolume)
+    const price = Number(form.unitPrice)
+    const optimisticDealValue = (vol > 0 && price > 0) ? vol * price : ''
+    const optimisticLead = {
+      ...lead,
+      ...payload,
+      dealValue: (form.expectedVolume !== '' || form.unitPrice !== '') ? optimisticDealValue : (form.dealValue || ''),
+      updatedAt: new Date().toISOString()
+    }
+    setEditing(false)
+    editingRef.current = false
+    applyLead(optimisticLead, { syncForm: true })
+    if (showToast) showToast('Lead saved')
     try {
       const updated = await apiFetch(`/api/leads/${lead.id}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, version: lead.version, nextActionDue: form.nextActionDue ? new Date(form.nextActionDue).toISOString() : null })
+        body: JSON.stringify(payload)
       })
-      setEditing(false)
-      editingRef.current = false
       applyLead(updated, { syncForm: true })
-      if (showToast) showToast('Lead saved')
     } catch (err) {
       if (err.status === 409 && err.data?.current) {
         applyLead(err.data.current, { syncForm: true })
+      } else {
+        applyLead(prevLead, { syncForm: true })
       }
       if (showToast) showToast(err.message)
     } finally {
@@ -211,26 +233,40 @@ export default function LeadDetail({ leadId, onBack }) {
   }
 
   async function moveStage(newStage, extra = {}) {
+    const prevLead = lead
     const prevStage = lead.stage
+    const noteToSend = stageNote
+    const now = new Date().toISOString()
+    setChangingStage(false)
+    setStageNote('')
+    applyLead({
+      ...lead,
+      stage: newStage,
+      ...extra,
+      updatedAt: now,
+      stageHistory: [
+        ...(lead.stageHistory || []),
+        { id: 'tmp-sh-' + Date.now(), stage: newStage, movedAt: now, movedBy: currentOwner, note: noteToSend || '' }
+      ]
+    }, { syncForm: false })
     try {
       const updated = await apiFetch(`/api/leads/${lead.id}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ version: lead.version, stage: newStage, movedBy: currentOwner, stageNote, ...extra })
+        body: JSON.stringify({ version: prevLead.version, stage: newStage, movedBy: currentOwner, stageNote: noteToSend, ...extra })
       })
-      setChangingStage(false)
-      setStageNote('')
-      applyLead(updated)
+      applyLead(updated, { syncForm: false })
       if (showToast) {
-        showToast(`Moved ${lead.company} → ${newStage}`, async () => {
-          const reverted = await apiFetch(`/api/leads/${lead.id}`, {
+        showToast(`Moved ${prevLead.company} → ${newStage}`, async () => {
+          const reverted = await apiFetch(`/api/leads/${prevLead.id}`, {
             method: 'PUT', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ version: updated.version, stage: prevStage, movedBy: currentOwner, stageNote: 'Undo stage move' })
           })
-          applyLead(reverted)
+          applyLead(reverted, { syncForm: false })
         })
       }
     } catch (err) {
-      if (err.status === 409) await load()
+      if (err.status === 409 && err.data?.current) applyLead(err.data.current, { syncForm: false })
+      else applyLead(prevLead, { syncForm: false })
       if (showToast) showToast(err.message)
     }
   }
@@ -265,21 +301,52 @@ export default function LeadDetail({ leadId, onBack }) {
     if (!actForm.note.trim() || loggingActRef.current) return
     loggingActRef.current = true
     setLoggingAct(true)
+    const draft = { ...actForm }
+    const tempId = 'tmp-act-' + Date.now()
+    const isoDate = new Date(draft.date).toISOString()
+    const tempAct = {
+      id: tempId,
+      type: draft.type,
+      note: draft.note,
+      subject: draft.subject,
+      contactId: draft.contactId,
+      owner: currentOwner,
+      date: isoDate,
+      createdAt: new Date().toISOString()
+    }
+    setActForm({ type: 'Email', note: '', subject: '', contactId: '', date: new Date().toISOString().slice(0,16) })
+    setShowActForm(false)
+    setLead(curr => {
+      if (!curr) return curr
+      const next = { ...curr, updatedAt: new Date().toISOString(), activities: [...(curr.activities || []), tempAct] }
+      if (upsertLead) upsertLead(next)
+      return next
+    })
+    if (showToast) showToast('Activity logged')
     try {
       const created = await apiFetch(`/api/leads/${lead.id}/activities`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...actForm, owner: currentOwner, date: new Date(actForm.date).toISOString() })
+        body: JSON.stringify({ ...draft, owner: currentOwner, date: isoDate })
       })
-      setActForm({ type: 'Email', note: '', subject: '', contactId: '', date: new Date().toISOString().slice(0,16) })
-      setShowActForm(false)
-      applyLead({
-        ...lead,
-        version: (lead.version || 1) + 1,
-        updatedAt: new Date().toISOString(),
-        activities: [...(lead.activities || []), created]
-      }, { syncForm: false })
-      if (showToast) showToast('Activity logged')
+      setLead(curr => {
+        if (!curr) return curr
+        const next = {
+          ...curr,
+          version: (curr.version || 1) + 1,
+          activities: (curr.activities || []).map(a => a.id === tempId ? created : a)
+        }
+        if (upsertLead) upsertLead(next)
+        return next
+      })
     } catch (err) {
+      setLead(curr => {
+        if (!curr) return curr
+        const next = { ...curr, activities: (curr.activities || []).filter(a => a.id !== tempId) }
+        if (upsertLead) upsertLead(next)
+        return next
+      })
+      setActForm(draft)
+      setShowActForm(true)
       if (showToast) showToast(err.message)
     } finally {
       loggingActRef.current = false
@@ -354,15 +421,23 @@ export default function LeadDetail({ leadId, onBack }) {
   }
 
   async function deleteActivity(actId) {
+    const prevLead = lead
+    applyLead({
+      ...lead,
+      updatedAt: new Date().toISOString(),
+      activities: (lead.activities || []).filter(a => a.id !== actId)
+    }, { syncForm: false })
+    if (String(actId).startsWith('tmp-act-')) return
     try {
       await apiFetch(`/api/leads/${lead.id}/activities/${actId}`, { method: 'DELETE' })
-      applyLead({
-        ...lead,
-        version: (lead.version || 1) + 1,
-        updatedAt: new Date().toISOString(),
-        activities: (lead.activities || []).filter(a => a.id !== actId)
-      }, { syncForm: false })
+      setLead(curr => {
+        if (!curr) return curr
+        const next = { ...curr, version: (curr.version || 1) + 1 }
+        if (upsertLead) upsertLead(next)
+        return next
+      })
     } catch (err) {
+      applyLead(prevLead, { syncForm: false })
       if (showToast) showToast(err.message)
     }
   }

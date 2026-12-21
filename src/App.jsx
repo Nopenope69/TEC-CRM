@@ -20,6 +20,7 @@ import GlobalSearch from './components/GlobalSearch.jsx'
 import IntakeForm from './components/IntakeForm.jsx'
 import LoginGate from './components/LoginGate.jsx'
 import { apiFetch } from './lib/api.js'
+import { readBootCache, writeBootCache, clearBootCache } from './lib/cache.js'
 
 export const AppContext = createContext(null)
 
@@ -66,12 +67,16 @@ export default function App() {
 
 function CrmApp() {
   const initial = parseRoute(window.location.pathname)
+  const bootCache = useRef(readBootCache()).current
   const [view, setViewState] = useState(initial.view)
   const [selectedLeadId, setSelectedLeadId] = useState(initial.leadId)
-  const [owner, setOwner] = useState('Vishvender')
-  const [auth, setAuth] = useState({ checked: false, authenticated: false, user: null, owners: ['Vishvender', 'Rahul'], hasUsers: false, usingDefaultPasscode: false })
-  const [leads, setLeads] = useState([])
-  const [settings, setSettings] = useState(null)
+  const [owner, setOwner] = useState(bootCache?.owner || 'Vishvender')
+  const [auth, setAuth] = useState(() => bootCache
+    ? { checked: true, authenticated: true, user: bootCache.user || null, owner: bootCache.owner || 'Vishvender', owners: bootCache.settings?.owners || ['Vishvender', 'Rahul'], hasUsers: true, usingDefaultPasscode: false }
+    : { checked: false, authenticated: false, user: null, owners: ['Vishvender', 'Rahul'], hasUsers: false, usingDefaultPasscode: false }
+  )
+  const [leads, setLeads] = useState(() => bootCache?.leads || [])
+  const [settings, setSettings] = useState(() => bootCache?.settings || null)
   const [refreshTick, setRefreshTick] = useState(0)
   const [showSearch, setShowSearch] = useState(false)
   const [toast, setToast] = useState(null)
@@ -105,6 +110,7 @@ function CrmApp() {
       setSelectedLeadId(r.leadId)
     }
     const onUnauth = () => {
+      clearBootCache()
       setAuth(a => ({ ...a, authenticated: false }))
       setSettings(null)
       setLeads([])
@@ -125,12 +131,19 @@ function CrmApp() {
         if (data.authenticated) {
           if (data.owner) setOwner(data.owner)
           if (data.settings) setSettings(data.settings)
+        } else {
+          clearBootCache()
+          setSettings(null)
+          setLeads([])
         }
       })
-      .catch(() => setAuth(a => ({ ...a, checked: true, authenticated: false })))
+      .catch(() => {
+        if (!bootCache) setAuth(a => ({ ...a, checked: true, authenticated: false }))
+      })
   }, [])
 
   async function logout() {
+    clearBootCache()
     await fetch('/api/auth/logout', { method: 'POST' })
     setAuth(a => ({ ...a, authenticated: false }))
     setSettings(null)
@@ -177,6 +190,11 @@ function CrmApp() {
     if (!auth.authenticated) return
     apiFetch('/api/leads').then(setLeads).catch(err => showToast(err.message))
   }, [refreshTick, auth.authenticated])
+
+  useEffect(() => {
+    if (!auth.authenticated || !settings) return
+    writeBootCache({ owner, user: auth.user, settings, leads })
+  }, [auth.authenticated, auth.user, owner, settings, leads])
 
   function openLead(id) {
     navigate('detail', id)
