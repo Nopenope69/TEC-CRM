@@ -61,14 +61,20 @@ export default function QuickLogPanel({ lead, settings, currentOwner, initialTyp
     setError('')
     setSaving(true)
     try {
-      await apiFetch(`/api/leads/${lead.id}/activities`, {
+      const createdAct = await apiFetch(`/api/leads/${lead.id}/activities`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, owner: currentOwner, date: new Date(form.date).toISOString() })
       })
       const origDue = lead?.nextActionDue ? lead.nextActionDue.slice(0, 10) : ''
+      let updatedLead = {
+        ...lead,
+        activities: [...(lead.activities || []), createdAct],
+        updatedAt: new Date().toISOString(),
+        version: (lead.version || 1) + 1,
+      }
       if (nextAction.trim() !== (lead?.nextAction || '') || nextActionDue !== origDue) {
-        await apiFetch(`/api/leads/${lead.id}`, {
+        const putRes = await apiFetch(`/api/leads/${lead.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -76,11 +82,12 @@ export default function QuickLogPanel({ lead, settings, currentOwner, initialTyp
             nextActionDue: nextActionDue ? new Date(nextActionDue).toISOString() : null
           })
         })
+        updatedLead = putRes
       }
       setSaving(false)
       setDone(true)
-      onLogged()
-      setTimeout(() => { savingRef.current = false; setDone(false); onClose() }, 900)
+      onLogged(updatedLead)
+      setTimeout(() => { savingRef.current = false; setDone(false); onClose() }, 250)
     } catch (err) {
       savingRef.current = false
       setSaving(false)

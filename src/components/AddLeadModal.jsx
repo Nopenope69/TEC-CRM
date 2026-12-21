@@ -5,7 +5,7 @@ import { apiFetch } from '../lib/api.js'
 import { getSubSegmentsForCategory } from '../lib/subsegments.js'
 
 export default function AddLeadModal({ onClose }) {
-  const { settings, owner, leads, refresh, openLead, showToast } = useContext(AppContext)
+  const { settings, owner, leads, upsertLead, openLead, showToast } = useContext(AppContext)
   const [form, setForm] = useState({
     company: '', website: '', industry: '', size: '',
     category: settings?.categories[0] || '',
@@ -55,7 +55,7 @@ export default function AddLeadModal({ onClose }) {
           nextActionDue: form.nextActionDue ? new Date(form.nextActionDue).toISOString() : null
         })
       })
-      refresh()
+      upsertLead(lead)
       setSaving(false)
       onClose()
       openLead(lead.id)

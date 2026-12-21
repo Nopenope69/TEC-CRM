@@ -1,5 +1,6 @@
 import { useContext, useState } from 'react'
 import { AppContext } from '../App.jsx'
+import { apiFetch } from '../lib/api.js'
 
 // Read-only duplicate finder backed by GET /api/possible-duplicates.
 // Merging is deliberately manual: open both leads, copy across notes/contacts,
@@ -14,9 +15,7 @@ export default function DuplicatesPanel() {
   async function scan() {
     setBusy(true); setError('')
     try {
-      const res = await fetch('/api/possible-duplicates')
-      if (!res.ok) throw new Error(`Scan failed (${res.status})`)
-      setData(await res.json())
+      setData(await apiFetch('/api/possible-duplicates'))
     } catch (err) { setError(err.message) }
     setBusy(false)
   }

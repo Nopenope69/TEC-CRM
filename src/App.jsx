@@ -84,6 +84,11 @@ function CrmApp() {
     setLeads(prev => prev.some(l => l.id === updated.id) ? prev.map(l => l.id === updated.id ? updated : l) : [updated, ...prev])
   }
 
+  function removeLead(id) {
+    if (!id) return
+    setLeads(prev => prev.filter(l => l.id !== id))
+  }
+
   function navigate(nextView, leadId = null) {
     setViewState(nextView)
     setSelectedLeadId(leadId)
@@ -117,7 +122,10 @@ function CrmApp() {
       .then(r => r.json())
       .then(data => {
         setAuth({ checked: true, ...data })
-        if (data.authenticated && data.owner) setOwner(data.owner)
+        if (data.authenticated) {
+          if (data.owner) setOwner(data.owner)
+          if (data.settings) setSettings(data.settings)
+        }
       })
       .catch(() => setAuth(a => ({ ...a, checked: true, authenticated: false })))
   }, [])
@@ -140,8 +148,13 @@ function CrmApp() {
     const fn = toast.undoFn
     setToast(null)
     if (toastTimer.current) clearTimeout(toastTimer.current)
-    await fn()
-    refresh()
+    try {
+      const res = await fn()
+      if (res && res.refresh) refresh()
+    } catch (err) {
+      showToast(err.message || 'Undo failed')
+      refresh()
+    }
   }
 
   useEffect(() => {
@@ -156,7 +169,7 @@ function CrmApp() {
   }, [])
 
   useEffect(() => {
-    if (!auth.authenticated) return
+    if (!auth.authenticated || (refreshTick === 0 && settings)) return
     apiFetch('/api/settings').then(setSettings).catch(err => showToast(err.message))
   }, [refreshTick, auth.authenticated])
 
@@ -173,7 +186,7 @@ function CrmApp() {
     navigate('leads', null)
   }
 
-  const ctx = { leads, upsertLead, settings, owner, setOwner, currentUser: auth.user, refresh, openLead, showToast, setView: (v) => navigate(v, null) }
+  const ctx = { leads, upsertLead, removeLead, settings, setSettings, owner, setOwner, currentUser: auth.user, refresh, openLead, showToast, setView: (v) => navigate(v, null) }
 
   if (!auth.checked) {
     return (
@@ -192,8 +205,8 @@ function CrmApp() {
         onSuccess={data => {
           const loggedOwner = data.owner || data.user?.name || 'Vishvender'
           setOwner(loggedOwner)
+          if (data.settings) setSettings(data.settings)
           setAuth(a => ({ ...a, authenticated: true, owner: loggedOwner, user: data.user || null, hasUsers: true }))
-          refresh()
         }}
       />
     )

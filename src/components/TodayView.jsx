@@ -48,7 +48,7 @@ const CAT_BADGE = {
 }
 
 export default function TodayView() {
-  const { leads, settings, owner, setOwner, openLead, refresh, showToast, setView } = useContext(AppContext)
+  const { leads, upsertLead, settings, owner, setOwner, openLead, showToast, setView } = useContext(AppContext)
   const [quickLogTarget, setQuickLogTarget] = useState(null) // { lead, initialType }
   const [showAdd, setShowAdd] = useState(false)
   const [filterTab, setFilterTab] = useState('all')
@@ -178,65 +178,77 @@ export default function TodayView() {
 
   async function snoozeLead(e, lead, days = 2) {
     e.stopPropagation()
+    const prevLead = lead
     const prevDue = lead.nextActionDue || null
     const nextDue = new Date(Date.now() + days * 86400000).toISOString()
+    upsertLead({ ...lead, nextActionDue: nextDue })
     try {
       const updated = await apiFetch(`/api/leads/${lead.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ version: lead.version, nextActionDue: nextDue })
       })
-      refresh()
+      upsertLead(updated)
       if (showToast) {
         showToast(`Snoozed ${lead.company} +${days}d`, async () => {
-          await apiFetch(`/api/leads/${lead.id}`, {
+          const reverted = await apiFetch(`/api/leads/${lead.id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ version: updated.version, nextActionDue: prevDue })
           })
+          upsertLead(reverted)
         })
       }
     } catch (err) {
-      if (err.status === 409) refresh()
+      if (err.status === 409 && err.data?.current) upsertLead(err.data.current)
+      else upsertLead(prevLead)
       if (showToast) showToast(err.message)
     }
   }
 
   async function markDone(e, lead) {
     e.stopPropagation()
+    const prevLead = lead
     const prevDue = lead.nextActionDue || null
+    const nextDue = new Date(Date.now() + 3 * 86400000).toISOString()
+    const note = lead.nextAction ? `Completed: ${lead.nextAction}` : 'Followed up'
+    upsertLead({ ...lead, nextActionDue: nextDue })
     try {
-      const createdAct = await apiFetch(`/api/leads/${lead.id}/activities`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'Follow-up',
-          owner,
-          date: new Date().toISOString(),
-          note: lead.nextAction ? `Completed: ${lead.nextAction}` : 'Followed up'
+      const [createdAct, updated] = await Promise.all([
+        apiFetch(`/api/leads/${lead.id}/activities`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'Follow-up', owner, date: new Date().toISOString(), note })
+        }),
+        apiFetch(`/api/leads/${lead.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nextActionDue: nextDue })
         })
+      ])
+      upsertLead({
+        ...updated,
+        activities: [...(updated.activities || []).filter(a => a.id !== createdAct.id), createdAct]
       })
-      const nextDue = new Date(Date.now() + 3 * 86400000).toISOString()
-      const updated = await apiFetch(`/api/leads/${lead.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nextActionDue: nextDue })
-      })
-      refresh()
       if (showToast) {
         showToast(`Logged follow-up for ${lead.company}`, async () => {
           if (createdAct?.id) {
             await apiFetch(`/api/leads/${lead.id}/activities/${createdAct.id}`, { method: 'DELETE' })
           }
-          await apiFetch(`/api/leads/${lead.id}`, {
+          const reverted = await apiFetch(`/api/leads/${lead.id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ nextActionDue: prevDue })
           })
+          upsertLead({
+            ...reverted,
+            activities: (reverted.activities || []).filter(a => a.id !== createdAct?.id)
+          })
         })
       }
     } catch (err) {
-      if (err.status === 409) refresh()
+      if (err.status === 409 && err.data?.current) upsertLead(err.data.current)
+      else upsertLead(prevLead)
       if (showToast) showToast(err.message)
     }
   }
@@ -482,7 +494,7 @@ export default function TodayView() {
           settings={settings}
           currentOwner={owner}
           onClose={() => setQuickLogTarget(null)}
-          onLogged={refresh}
+          onLogged={(updated) => { if (updated) upsertLead(updated) }}
         />
       )}
     </div>

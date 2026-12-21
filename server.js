@@ -192,6 +192,7 @@ export function createApp(opts = {}) {
       const user = users.find(u => u.id === session.userId)
       if (!user || !user.active) session = null
     }
+    const cleanSettings = { ...settings, lossReasons: settings.lossReasons || DEFAULT_LOSS_REASONS }
     res.json({
       authenticated: Boolean(session),
       owner: session?.owner || null,
@@ -199,6 +200,7 @@ export function createApp(opts = {}) {
       owners: settings.owners || ['Vishvender', 'Rahul'],
       hasUsers: users.length > 0,
       usingDefaultPasscode: !opts.passcode && !process.env.CRM_PASSCODE,
+      ...(session ? { settings: cleanSettings } : {}),
     })
   })
 
@@ -222,8 +224,10 @@ export function createApp(opts = {}) {
       createdAt: new Date().toISOString(),
     }
     await store.createUser(user)
+    const settings = await store.getSettings()
+    const cleanSettings = { ...settings, lossReasons: settings.lossReasons || DEFAULT_LOSS_REASONS }
     setSessionCookie(req, res, { userId: user.id, owner: user.name, email: user.email, role: user.role })
-    res.status(201).json({ ok: true, owner: user.name, user: sanitizeUser(user) })
+    res.status(201).json({ ok: true, owner: user.name, user: sanitizeUser(user), settings: cleanSettings })
   })
 
   app.post('/api/auth/login', async (req, res) => {
@@ -235,18 +239,21 @@ export function createApp(opts = {}) {
       if (!user || !user.active || !verifyPassword(password || '', user.passwordHash)) {
         return res.status(401).json({ error: 'Invalid email or password' })
       }
+      const settings = await store.getSettings()
+      const cleanSettings = { ...settings, lossReasons: settings.lossReasons || DEFAULT_LOSS_REASONS }
       setSessionCookie(req, res, { userId: user.id, owner: user.name, email: user.email, role: user.role || 'member' })
-      return res.json({ ok: true, owner: user.name, user: sanitizeUser(user) })
+      return res.json({ ok: true, owner: user.name, user: sanitizeUser(user), settings: cleanSettings })
     }
 
     if (!safeEqual(passcode, CRM_PASSCODE)) {
       return res.status(401).json({ error: 'Invalid passcode' })
     }
     const settings = await store.getSettings()
+    const cleanSettings = { ...settings, lossReasons: settings.lossReasons || DEFAULT_LOSS_REASONS }
     const owners = settings.owners || ['Vishvender', 'Rahul']
     const chosenOwner = owners.includes(owner) ? owner : owners[0]
     setSessionCookie(req, res, { owner: chosenOwner, role: 'admin' })
-    res.json({ ok: true, owner: chosenOwner, user: { name: chosenOwner, role: 'admin' } })
+    res.json({ ok: true, owner: chosenOwner, user: { name: chosenOwner, role: 'admin' }, settings: cleanSettings })
   })
 
   app.post('/api/auth/logout', (req, res) => {

@@ -65,7 +65,7 @@ function fmtValue(v) {
 }
 
 export default function LeadsTable() {
-  const { leads, settings, openLead, refresh, showToast } = useContext(AppContext)
+  const { leads, upsertLead, removeLead, settings, openLead, refresh, showToast } = useContext(AppContext)
   const [search, setSearch] = useState('')
   const [filterStage, setFilterStage] = useState('All')
   const [filterOwner, setFilterOwner] = useState('All')
@@ -78,15 +78,18 @@ export default function LeadsTable() {
 
   async function togglePin(e, lead) {
     e.stopPropagation()
+    const prevLead = lead
+    upsertLead({ ...lead, pinned: !lead.pinned })
     try {
-      await apiFetch(`/api/leads/${lead.id}`, {
+      const updated = await apiFetch(`/api/leads/${lead.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ version: lead.version, pinned: !lead.pinned })
       })
-      refresh()
+      upsertLead(updated)
     } catch (err) {
-      if (err.status === 409) refresh()
+      if (err.status === 409 && err.data?.current) upsertLead(err.data.current)
+      else upsertLead(prevLead)
       if (showToast) showToast(err.message)
     }
   }
@@ -170,10 +173,13 @@ export default function LeadsTable() {
   async function deleteLead(e, id) {
     e.stopPropagation()
     if (!window.confirm('Delete this lead?')) return
+    const snapshot = leads.find(l => l.id === id)
+    removeLead(id)
     try {
       await apiFetch(`/api/leads/${id}`, { method: 'DELETE' })
-      refresh()
+      if (showToast && snapshot) showToast(`Deleted ${snapshot.company}`)
     } catch (err) {
+      if (snapshot) upsertLead(snapshot)
       if (showToast) showToast(err.message)
     }
   }
@@ -181,45 +187,52 @@ export default function LeadsTable() {
   async function bulkAction(action) {
     if (selected.size === 0) return
     const ids = [...selected]
+    const snapshots = ids.map(id => leads.find(l => l.id === id)).filter(Boolean)
     try {
       if (action === 'delete') {
         if (!window.confirm(`Delete ${ids.length} leads? This cannot be undone.`)) return
         setBulkWorking(true)
-        await Promise.all(ids.map(id => apiFetch(`/api/leads/${id}`, { method: 'DELETE' })))
+        ids.forEach(id => removeLead(id))
         setSelected(new Set())
+        await Promise.all(ids.map(id => apiFetch(`/api/leads/${id}`, { method: 'DELETE' })))
         setBulkWorking(false)
-        refresh()
+        if (showToast) showToast(`Deleted ${ids.length} leads`)
         return
       }
 
       if (action === 'stage' && bulkStage) {
         setBulkWorking(true)
-        await Promise.all(ids.map(id => apiFetch(`/api/leads/${id}`, {
+        snapshots.forEach(l => upsertLead({ ...l, stage: bulkStage }))
+        const updatedList = await Promise.all(ids.map(id => apiFetch(`/api/leads/${id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ stage: bulkStage, movedBy: 'Bulk action', stageNote: 'Bulk stage move' })
         })))
+        updatedList.forEach(u => upsertLead(u))
         setSelected(new Set())
         setBulkStage('')
         setBulkWorking(false)
-        refresh()
+        if (showToast) showToast(`Moved ${updatedList.length} leads → ${bulkStage}`)
         return
       }
 
       if (action === 'owner' && bulkOwner) {
         setBulkWorking(true)
-        await Promise.all(ids.map(id => apiFetch(`/api/leads/${id}`, {
+        snapshots.forEach(l => upsertLead({ ...l, owner: bulkOwner }))
+        const updatedList = await Promise.all(ids.map(id => apiFetch(`/api/leads/${id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ owner: bulkOwner })
         })))
+        updatedList.forEach(u => upsertLead(u))
         setSelected(new Set())
         setBulkOwner('')
         setBulkWorking(false)
-        refresh()
+        if (showToast) showToast(`Reassigned ${updatedList.length} leads → ${bulkOwner}`)
       }
     } catch (err) {
       setBulkWorking(false)
+      snapshots.forEach(s => upsertLead(s))
       refresh()
       if (showToast) showToast(err.message)
     }

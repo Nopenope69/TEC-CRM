@@ -45,7 +45,7 @@ function isNew(lead) {
 }
 
 export default function PipelineView() {
-  const { leads, settings, owner, refresh, openLead, showToast } = useContext(AppContext)
+  const { leads, upsertLead, settings, owner, openLead, showToast } = useContext(AppContext)
   const [filterOwner, setFilterOwner] = useState('All')
   const [filterCat, setFilterCat] = useState('All')
   const [filterProd, setFilterProd] = useState('All')
@@ -75,7 +75,10 @@ export default function PipelineView() {
   const lostCount = filtered.filter(l => l.stage === 'Closed Lost').length
 
   async function moveStage(lead, newStage, extra = {}) {
+    const prevLead = lead
     const prevStage = lead.stage
+    // Optimistically move the card immediately
+    upsertLead({ ...lead, stage: newStage, ...extra })
     try {
       const updated = await apiFetch(`/api/leads/${lead.id}`, {
         method: 'PUT',
@@ -88,18 +91,20 @@ export default function PipelineView() {
           ...extra,
         })
       })
-      refresh()
+      upsertLead(updated)
       if (showToast) {
         showToast(`Moved ${lead.company} → ${newStage}`, async () => {
-          await apiFetch(`/api/leads/${lead.id}`, {
+          const reverted = await apiFetch(`/api/leads/${lead.id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ version: updated.version, stage: prevStage, movedBy: owner, stageNote: 'Undo pipeline move' })
           })
+          upsertLead(reverted)
         })
       }
     } catch (err) {
-      if (err.status === 409) refresh()
+      if (err.status === 409 && err.data?.current) upsertLead(err.data.current)
+      else upsertLead(prevLead)
       if (showToast) showToast(err.message)
     }
   }
@@ -389,7 +394,7 @@ export default function PipelineView() {
           settings={settings}
           currentOwner={owner}
           onClose={() => setQuickLogLead(null)}
-          onLogged={refresh}
+          onLogged={(updated) => { if (updated) upsertLead(updated) }}
         />
       )}
       {lossLead && (

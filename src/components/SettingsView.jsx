@@ -8,7 +8,7 @@ import TeamAccessPanel from './TeamAccessPanel.jsx'
 const BLANK_TEMPLATE = { name: '', type: 'Email', subject: '', body: '' }
 
 export default function SettingsView() {
-  const { settings, refresh, showToast } = useContext(AppContext)
+  const { settings, setSettings, showToast } = useContext(AppContext)
   const [form, setForm] = useState(() => JSON.parse(JSON.stringify(settings)))
   const [saved, setSaved] = useState(false)
   const [newItems, setNewItems] = useState({ stages: '', categories: '', owners: '', activityTypes: '' })
@@ -25,11 +25,11 @@ export default function SettingsView() {
 
   async function save() {
     try {
-      await apiFetch('/api/settings', {
+      const updated = await apiFetch('/api/settings', {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form)
       })
-      refresh()
+      if (setSettings) setSettings(updated)
       setSaved(true)
       setTimeout(() => setSaved(false), 2000)
     } catch (err) {
