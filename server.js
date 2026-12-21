@@ -61,6 +61,30 @@ function sanitizeUser(u) {
   return rest
 }
 
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+function createRateLimiter({ windowMs = 60000, max = 30 } = {}) {
+  const hits = new Map()
+  return (req, res, next) => {
+    const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || 'unknown'
+    const now = Date.now()
+    const recent = (hits.get(ip) || []).filter(ts => now - ts < windowMs)
+    if (recent.length >= max) {
+      return res.status(429).json({ error: 'Too many requests. Please try again in a minute.' })
+    }
+    recent.push(now)
+    hits.set(ip, recent)
+    next()
+  }
+}
+
 function validate(schema, body, res) {
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
@@ -153,11 +177,20 @@ export function createApp(opts = {}) {
     next()
   }
 
+  const publicRateLimit = createRateLimiter({ windowMs: 60000, max: opts.rateLimitMax ?? 30 })
+
   // ── Auth Routes ─────────────────────────────────────────────────────────────
+  app.use('/api/auth', publicRateLimit)
+  app.use('/api/intake', publicRateLimit)
+
   app.get('/api/auth/status', async (req, res) => {
     const cookies = parseCookies(req)
-    const session = verifySession(cookies[SESSION_COOKIE])
+    let session = verifySession(cookies[SESSION_COOKIE])
     const [users, settings] = await Promise.all([store.listUsers(), store.getSettings()])
+    if (session?.userId) {
+      const user = users.find(u => u.id === session.userId)
+      if (!user || !user.active) session = null
+    }
     res.json({
       authenticated: Boolean(session),
       owner: session?.owner || null,
@@ -221,11 +254,11 @@ export function createApp(opts = {}) {
   })
 
   // Protect all other /api/* routes
-  app.use('/api', (req, res, next) => {
+  app.use('/api', async (req, res, next) => {
     if (req.path === '/health' || req.path === '/intake' || req.path.startsWith('/auth/')) {
       return next()
     }
-    const apiKey = req.headers['x-api-key'] || req.query.key
+    const apiKey = req.headers['x-api-key']
     if (apiKey && safeEqual(apiKey, IMPORT_KEY)) {
       req.crmSession = { owner: 'automation', role: 'admin', isApiKey: true }
       return next()
@@ -234,6 +267,14 @@ export function createApp(opts = {}) {
     const session = verifySession(cookies[SESSION_COOKIE])
     if (!session) {
       return res.status(401).json({ error: 'Authentication required' })
+    }
+    if (session.userId) {
+      const user = await store.findUserById(session.userId)
+      if (!user || !user.active) {
+        return res.status(401).json({ error: 'Account disabled or removed' })
+      }
+      session.role = user.role || session.role
+      session.owner = user.name || session.owner
     }
     req.crmSession = session
     next()
@@ -429,13 +470,14 @@ export function createApp(opts = {}) {
     const { version: expectedVersion, movedBy, stageNote, ...patch } = data
     const setFields = { ...patch, updatedAt: now }
 
-    // Recompute dealValue from volume × price when either is provided
+    // Recompute dealValue from volume × price when either is provided; clear if emptied
     const nextVol = patch.expectedVolume !== undefined ? patch.expectedVolume : prev.expectedVolume
     const nextPrice = patch.unitPrice !== undefined ? patch.unitPrice : prev.unitPrice
     if (patch.expectedVolume !== undefined || patch.unitPrice !== undefined) {
       const vol = Number(nextVol)
       const price = Number(nextPrice)
       if (vol > 0 && price > 0) setFields.dealValue = vol * price
+      else if (patch.dealValue === undefined) setFields.dealValue = ''
     }
 
     // Track close-date slippage
@@ -559,7 +601,7 @@ export function createApp(opts = {}) {
   })
 
   // ── Importer & Duplicates ───────────────────────────────────────────────────
-  app.post('/api/import/preview', async (req, res) => {
+  app.post('/api/import/preview', requireAdmin, async (req, res) => {
     try {
       const rows = parseSheet(req.body?.fileBase64)
       if (rows.length === 0) return res.status(400).json({ error: 'No rows found in the first sheet' })
@@ -741,7 +783,7 @@ export function createApp(opts = {}) {
     res.json({ generatedAt: now.toISOString(), allLeads: leads, movedThisWeek, newThisWeek, stuck, recentActivities })
   })
 
-  app.post('/api/send-digest', async (req, res) => {
+  app.post('/api/send-digest', requireAdmin, async (req, res) => {
     try {
       const [leads, settings] = await Promise.all([store.listLeads(), store.getSettings()])
       const gmailUser = process.env.GMAIL_USER
@@ -770,11 +812,11 @@ export function createApp(opts = {}) {
           else if (['Connected', 'Meeting Done'].includes(l.stage) && days >= 3) advanceDue.push({ l, days })
         })
         const rows = [
-          ...emailDue.map(x => `<li><b>${x.l.company}</b> (${x.l.stage}) — Send Email (${x.days}d ago)</li>`),
-          ...waDue.map(x => `<li><b>${x.l.company}</b> (${x.l.stage}) — Send WhatsApp (${x.days}d ago)</li>`),
-          ...advanceDue.map(x => `<li><b>${x.l.company}</b> (${x.l.stage}) — Advance Stage</li>`),
+          ...emailDue.map(x => `<li><b>${escapeHtml(x.l.company)}</b> (${escapeHtml(x.l.stage)}) — Send Email (${x.days}d ago)</li>`),
+          ...waDue.map(x => `<li><b>${escapeHtml(x.l.company)}</b> (${escapeHtml(x.l.stage)}) — Send WhatsApp (${x.days}d ago)</li>`),
+          ...advanceDue.map(x => `<li><b>${escapeHtml(x.l.company)}</b> (${escapeHtml(x.l.stage)}) — Advance Stage</li>`),
         ].join('')
-        return `<h3>${owner} (${emailDue.length + waDue.length + advanceDue.length} actions)</h3>${rows ? `<ul>${rows}</ul>` : '<p>All caught up!</p>'}`
+        return `<h3>${escapeHtml(owner)} (${emailDue.length + waDue.length + advanceDue.length} actions)</h3>${rows ? `<ul>${rows}</ul>` : '<p>All caught up!</p>'}`
       }).join('')
 
       const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user: gmailUser, pass: gmailPass } })
@@ -783,7 +825,7 @@ export function createApp(opts = {}) {
         from: `"TEC BD CRM" <${gmailUser}>`,
         to: recipients.join(', '),
         subject: `BD Morning Brief — ${date}`,
-        html: `<h2>TEC BD Morning Brief — ${date}</h2>${ownerSections}`,
+        html: `<h2>TEC BD Morning Brief — ${escapeHtml(date)}</h2>${ownerSections}`,
       })
       res.json({ success: true, sentTo: recipients })
     } catch (err) {

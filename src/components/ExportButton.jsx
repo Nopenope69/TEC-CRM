@@ -1,6 +1,7 @@
 import { useContext } from 'react'
 import { Download } from 'lucide-react'
 import { AppContext } from '../App.jsx'
+import { apiFetch } from '../lib/api.js'
 
 function fmtDate(d) {
   if (!d) return ''
@@ -19,8 +20,7 @@ export default function ExportButton() {
   async function doExport() {
     // Dynamically import xlsx
     const XLSX = await import('xlsx')
-    const res = await fetch('/api/export-data')
-    const data = await res.json()
+    const data = await apiFetch('/api/export-data')
 
     const wb = XLSX.utils.book_new()
 

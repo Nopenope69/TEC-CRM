@@ -1,7 +1,7 @@
 import { useContext, useMemo, useState } from 'react'
 import { AppContext } from '../App.jsx'
 
-const STAGES = ['Prospected','Outreached','Connected','Meeting Done','Site Audit','Proposal Sent','Negotiation','Pilot','Customer']
+const DEFAULT_STAGES = ['Prospected','Outreached','Connected','Meeting Done','Site Audit','Proposal Sent','Negotiation','Pilot','Customer']
 const STAGE_PROB = { 'Prospected':5,'Outreached':10,'Connected':20,'Meeting Done':30,'Site Audit':40,'Proposal Sent':50,'Negotiation':70,'Pilot':85,'Customer':100 }
 const STAGE_COLORS = ['#9CA3AF','#3B82F6','#8B5CF6','#0D9488','#D97706','#EA580C','#DC2626','#16A34A','#166534']
 const CAT_COLORS = { ESS:'#0D9488', Mobility:'#3B82F6', MHE:'#D97706', VPP:'#8B5CF6' }
@@ -94,28 +94,30 @@ export default function AnalyticsView() {
     const totalPipeline = activeLeadsWithValue.reduce((s, l) => s + Number(l.dealValue), 0)
     const weightedPipeline = activeLeadsWithValue.reduce((s, l) => s + Number(l.dealValue) * (STAGE_PROB[l.stage] || 0) / 100, 0)
 
+    const stages = settings?.stages?.length ? settings.stages : DEFAULT_STAGES
+
     // Stage funnel
-    const funnel = STAGES.map((stage, i) => ({
+    const funnel = stages.map((stage, i) => ({
       stage,
       count: leads.filter(l => l.stage === stage).length,
       value: leads.filter(l => l.stage === stage).reduce((s, l) => s + Number(l.dealValue || 0), 0),
-      color: STAGE_COLORS[i]
+      color: STAGE_COLORS[i % STAGE_COLORS.length]
     }))
 
     // Stage velocity
-    const velocity = STAGES.map((stage, i) => ({
+    const velocity = stages.map((stage, i) => ({
       stage,
       avgDays: avgDaysInStage(leads, stage),
-      color: STAGE_COLORS[i]
+      color: STAGE_COLORS[i % STAGE_COLORS.length]
     }))
 
     // Stage-to-stage conversion (based on how many leads ever reached each stage)
     const reached = stage => leads.filter(l => (l.stageHistory || []).some(s => s.stage === stage)).length
-    const conversion = STAGES.slice(0, -1).map((stage, i) => {
+    const conversion = stages.slice(0, -1).map((stage, i) => {
       const from = reached(stage)
-      const to = reached(STAGES[i + 1])
-      return { from: stage, to: STAGES[i + 1], rate: from > 0 ? Math.round((to / from) * 100) : 0, fromCount: from, toCount: to }
-    })
+      const to = reached(stages[i + 1])
+      return { from, to: stages[i + 1], fromLabel: stage, rate: from > 0 ? Math.round((to / from) * 100) : 0, fromCount: from, toCount: to }
+    }).map(c => ({ ...c, from: c.fromLabel }))
 
     // Avg sales cycle: created → reached Customer, for won deals
     const wonCycles = customers.map(l => {
@@ -127,7 +129,7 @@ export default function AnalyticsView() {
     const avgSalesCycle = wonCycles.length ? Math.round(wonCycles.reduce((a, b) => a + b, 0) / wonCycles.length) : 0
 
     // Slippage: deals whose expected close date has been pushed later
-    const openStages = STAGES.filter(s => s !== 'Customer')
+    const openStages = stages.filter(s => s !== 'Customer' && s !== 'Closed Lost')
     const slipped = leads
       .filter(l => (l.slippageCount || 0) > 0)
       .map(l => ({
@@ -455,7 +457,7 @@ export default function AnalyticsView() {
                 <span style={{ fontSize: 12, color: 'var(--muted)' }}>{c.leads} leads · {c.customers} customers</span>
               </div>
               <div style={{ height: 6, background: 'var(--border)', borderRadius: 3, overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${(c.leads / stats.totalLeads) * 100}%`, background: CAT_COLORS[c.cat] || 'var(--teal)', borderRadius: 3 }} />
+                <div style={{ height: '100%', width: `${stats.totalLeads > 0 ? (c.leads / stats.totalLeads) * 100 : 0}%`, background: CAT_COLORS[c.cat] || 'var(--teal)', borderRadius: 3 }} />
               </div>
               {c.pipeline > 0 && <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }}>{fmtValue(c.pipeline)} pipeline value</div>}
             </div>
@@ -463,7 +465,7 @@ export default function AnalyticsView() {
         </Card>
 
         <Card title="New Leads — weekly trend">
-          <div style={{ display: 'flex', align: 'flex-end', gap: 6, height: 140, alignItems: 'flex-end', justifyContent: 'space-around', padding: '0 4px', marginBottom: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 140, justifyContent: 'space-around', padding: '0 4px', marginBottom: 8 }}>
             {stats.weeks.map((w, i) => {
               const h = maxWeek > 0 ? Math.max((w.count / maxWeek) * 120, w.count > 0 ? 8 : 2) : 2
               return (

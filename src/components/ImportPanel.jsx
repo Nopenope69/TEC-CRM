@@ -1,5 +1,6 @@
 import { useContext, useState } from 'react'
 import { AppContext } from '../App.jsx'
+import { apiFetch } from '../lib/api.js'
 
 // Generic CSV/XLSX lead importer. Flow: pick file -> map columns + batch defaults ->
 // dry-run review (nothing written) -> confirm -> counts. Talks to
@@ -19,7 +20,6 @@ function fileToBase64(file) {
 export default function ImportPanel() {
   const { settings, owner, refresh } = useContext(AppContext)
   const [step, setStep] = useState('upload') // upload | map | review | done
-  const [importKey, setImportKey] = useState('')
   const [fileName, setFileName] = useState('')
   const [fileBase64, setFileBase64] = useState(null)
   const [preview, setPreview] = useState(null)
@@ -30,24 +30,19 @@ export default function ImportPanel() {
   const [error, setError] = useState('')
 
   async function post(url, body) {
-    const res = await fetch(url, {
+    return apiFetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-import-key': importKey },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
     })
-    const data = await res.json().catch(() => ({}))
-    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`)
-    return data
   }
 
   async function handleFile(e) {
     const file = e.target.files?.[0]
-    // Clear the input so picking the same file again (e.g. after fixing the key) fires onChange
     e.target.value = ''
     if (!file) return
     setError('')
     if (file.size > MAX_MB * 1024 * 1024) { setError(`File is over ${MAX_MB} MB.`); return }
-    if (!importKey.trim()) { setError('Enter the import key first.'); return }
     setBusy(true)
     try {
       const b64 = await fileToBase64(file)
@@ -101,11 +96,7 @@ export default function ImportPanel() {
 
       {step === 'upload' && (
         <>
-          <p style={hint}>CSV or Excel (.xlsx/.xls), first sheet only, up to {MAX_MB} MB. You'll map columns and see a no-changes preview before anything is saved.</p>
-          <div style={{ marginBottom: 12 }}>
-            <label style={lbl}>Import key</label>
-            <input type="password" style={{ ...inp, width: 220 }} value={importKey} onChange={e => setImportKey(e.target.value)} placeholder="Same key as the import-* URLs" autoComplete="off" />
-          </div>
+          <p style={hint}>CSV or Excel (.xlsx/.xls), first sheet only, up to {MAX_MB} MB. You'll map columns and see a no-changes preview before anything is saved (Admin only).</p>
           <input type="file" accept=".csv,.xlsx,.xls" onChange={handleFile} disabled={busy} />
           {busy && <span style={{ ...hint, marginLeft: 10 }}>Reading file…</span>}
         </>

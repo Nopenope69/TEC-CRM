@@ -8,6 +8,14 @@ const STAGE_CHIP = {
   'Negotiation':'#A84638','Pilot':'#386F59','Customer':'#2E5B48','Closed Lost':'#A84638'
 }
 
+function fmtValue(v) {
+  if (!v || isNaN(v)) return null
+  const n = Number(v)
+  if (n >= 10000000) return `₹${(n / 10000000).toFixed(1)} Cr`
+  if (n >= 100000) return `₹${(n / 100000).toFixed(1)} L`
+  return `₹${n.toLocaleString('en-IN')}`
+}
+
 export default function GlobalSearch({ onClose }) {
   const { leads, openLead } = useContext(AppContext)
   const [query, setQuery] = useState('')
@@ -112,8 +120,8 @@ export default function GlobalSearch({ onClose }) {
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--muted)', textAlign: 'right' }}>
                     <div>{lead.owner}</div>
-                    {lead.dealValue && <div className="tabular-nums" style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 11.5 }}>
-                      ₹{(lead.dealValue / 100000).toFixed(1)}L
+                    {fmtValue(lead.dealValue) && <div className="tabular-nums" style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 11.5 }}>
+                      {fmtValue(lead.dealValue)}
                     </div>}
                   </div>
                   <span style={{ color: 'var(--muted)', fontSize: 16 }}>→</span>

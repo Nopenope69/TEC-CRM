@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react'
+import { useContext, useState, useEffect } from 'react'
 import { AppContext } from '../App.jsx'
 import { apiFetch } from '../lib/api.js'
 import ImportPanel from './ImportPanel.jsx'
@@ -12,6 +12,10 @@ export default function SettingsView() {
   const [form, setForm] = useState(() => JSON.parse(JSON.stringify(settings)))
   const [saved, setSaved] = useState(false)
   const [newItems, setNewItems] = useState({ stages: '', categories: '', owners: '', activityTypes: '' })
+
+  useEffect(() => {
+    setForm(f => ({ ...f, owners: [...(settings?.owners || [])] }))
+  }, [settings?.owners])
 
   // Template state
   const [editingTemplate, setEditingTemplate] = useState(null) // null | 'new' | id

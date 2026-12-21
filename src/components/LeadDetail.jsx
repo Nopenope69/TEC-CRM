@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import { AppContext } from '../App.jsx'
 import { apiFetch } from '../lib/api.js'
+import { waLink, safeUrl } from '../lib/format.js'
 import LossReasonModal from './LossReasonModal.jsx'
 import ProposalPromptModal from './ProposalPromptModal.jsx'
 
@@ -50,16 +51,6 @@ function ActivityIcon({ type }) {
 const STAGE_PROB = {
   'Prospected': 5, 'Outreached': 10, 'Connected': 20, 'Meeting Done': 30,
   'Site Audit': 40, 'Proposal Sent': 50, 'Negotiation': 70, 'Pilot': 85, 'Customer': 100
-}
-
-// wa.me needs a full international number. Indian numbers are usually typed as 10
-// digits (or with a leading 0), so those default to +91.
-function waLink(raw, text = '') {
-  let d = String(raw || '').replace(/\D/g, '')
-  if (!d) return null
-  if (d.length === 11 && d.startsWith('0')) d = d.slice(1)
-  if (d.length === 10) d = '91' + d
-  return `https://wa.me/${d}${text ? `?text=${encodeURIComponent(text)}` : ''}`
 }
 
 function fmtValue(v) {
@@ -112,29 +103,37 @@ export default function LeadDetail({ leadId, onBack }) {
 
   async function togglePin() {
     if (!lead) return
-    await fetch(`/api/leads/${lead.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pinned: !lead.pinned })
-    })
-    await load()
-    refresh()
+    try {
+      await apiFetch(`/api/leads/${lead.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ version: lead.version, pinned: !lead.pinned })
+      })
+      await load()
+      refresh()
+    } catch (err) {
+      if (err.status === 409) await load()
+      if (showToast) showToast(err.message)
+    }
   }
 
   async function load() {
     if (!leadId) return
-    const res = await fetch(`/api/leads/${leadId}`)
-    const data = await res.json()
-    setLead(data)
-    setForm({
-      company: data.company, website: data.website, industry: data.industry,
+    try {
+      const data = await apiFetch(`/api/leads/${leadId}`)
+      setLead(data)
+      setForm({
+        company: data.company, website: data.website, industry: data.industry,
       size: data.size, category: data.category, product: data.product,
       owner: data.owner, priority: data.priority, notes: data.notes,
       expectedVolume: data.expectedVolume || '', unitPrice: data.unitPrice || '',
       dealValue: data.dealValue || '',
-      nextAction: data.nextAction, nextActionDue: data.nextActionDue ? data.nextActionDue.slice(0,10) : '',
-      expectedCloseDate: data.expectedCloseDate ? data.expectedCloseDate.slice(0,10) : ''
-    })
+        nextAction: data.nextAction, nextActionDue: data.nextActionDue ? data.nextActionDue.slice(0,10) : '',
+        expectedCloseDate: data.expectedCloseDate ? data.expectedCloseDate.slice(0,10) : ''
+      })
+    } catch (err) {
+      if (showToast) showToast(err.message)
+    }
   }
 
   useEffect(() => { load() }, [leadId])
@@ -216,45 +215,59 @@ export default function LeadDetail({ leadId, onBack }) {
 
   async function logActivity() {
     if (!actForm.note.trim()) return
-    await fetch(`/api/leads/${lead.id}/activities`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...actForm, owner: currentOwner, date: new Date(actForm.date).toISOString() })
-    })
-    setActForm({ type: 'Email', note: '', subject: '', contactId: '', date: new Date().toISOString().slice(0,16) })
-    setShowActForm(false)
-    load()
+    try {
+      await apiFetch(`/api/leads/${lead.id}/activities`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...actForm, owner: currentOwner, date: new Date(actForm.date).toISOString() })
+      })
+      setActForm({ type: 'Email', note: '', subject: '', contactId: '', date: new Date().toISOString().slice(0,16) })
+      setShowActForm(false)
+      await load()
+    } catch (err) {
+      if (showToast) showToast(err.message)
+    }
   }
 
   async function requestEnrichment() {
     setEnriching(true)
-    await fetch(`/api/leads/${lead.id}/enrich-request`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ domain: enrichDomain })
-    })
-    setEnriching(false)
-    setShowEnrichModal(false)
-    load()
+    try {
+      await apiFetch(`/api/leads/${lead.id}/enrich-request`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domain: enrichDomain })
+      })
+      setShowEnrichModal(false)
+      await load()
+    } catch (err) {
+      if (showToast) showToast(err.message)
+    } finally {
+      setEnriching(false)
+    }
   }
 
   async function handoffLead() {
     if (!handoffOwner) return
-    await fetch(`/api/leads/${lead.id}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ owner: handoffOwner })
-    })
-    await fetch(`/api/leads/${lead.id}/activities`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        type: 'Internal Note', owner: currentOwner,
-        date: new Date().toISOString(),
-        note: `🔄 Lead handed off from ${lead.owner} to ${handoffOwner}.${handoffNote ? ' Note: ' + handoffNote : ''}`
+    try {
+      await apiFetch(`/api/leads/${lead.id}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ version: lead.version, owner: handoffOwner })
       })
-    })
-    setShowHandoff(false)
-    setHandoffOwner('')
-    setHandoffNote('')
-    load()
-    refresh()
+      await apiFetch(`/api/leads/${lead.id}/activities`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'Internal Note', owner: currentOwner,
+          date: new Date().toISOString(),
+          note: `Lead handed off from ${lead.owner} to ${handoffOwner}.${handoffNote ? ' Note: ' + handoffNote : ''}`
+        })
+      })
+      setShowHandoff(false)
+      setHandoffOwner('')
+      setHandoffNote('')
+      await load()
+      refresh()
+    } catch (err) {
+      if (err.status === 409) await load()
+      if (showToast) showToast(err.message)
+    }
   }
 
   function renderNoteWithMentions(text) {
@@ -268,8 +281,12 @@ export default function LeadDetail({ leadId, onBack }) {
   }
 
   async function deleteActivity(actId) {
-    await fetch(`/api/leads/${lead.id}/activities/${actId}`, { method: 'DELETE' })
-    load()
+    try {
+      await apiFetch(`/api/leads/${lead.id}/activities/${actId}`, { method: 'DELETE' })
+      await load()
+    } catch (err) {
+      if (showToast) showToast(err.message)
+    }
   }
 
   const BLANK_CONTACT = { name:'', title:'', email:'', phone:'', whatsapp:'', linkedin:'', isPrimary: false }
@@ -297,26 +314,38 @@ export default function LeadDetail({ leadId, onBack }) {
   async function saveContact() {
     if (!contactForm.name.trim()) return
     const url = editingContactId ? `/api/leads/${lead.id}/contacts/${editingContactId}` : `/api/leads/${lead.id}/contacts`
-    await fetch(url, {
-      method: editingContactId ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(contactForm)
-    })
-    cancelContactForm()
-    load()
+    try {
+      await apiFetch(url, {
+        method: editingContactId ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(contactForm)
+      })
+      cancelContactForm()
+      await load()
+    } catch (err) {
+      if (showToast) showToast(err.message)
+    }
   }
 
   async function deleteContact(cId) {
     if (!window.confirm('Remove this contact?')) return
-    await fetch(`/api/leads/${lead.id}/contacts/${cId}`, { method: 'DELETE' })
-    load()
+    try {
+      await apiFetch(`/api/leads/${lead.id}/contacts/${cId}`, { method: 'DELETE' })
+      await load()
+    } catch (err) {
+      if (showToast) showToast(err.message)
+    }
   }
 
   async function setPrimary(cId) {
-    await fetch(`/api/leads/${lead.id}/contacts/${cId}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ isPrimary: true })
-    })
-    load()
+    try {
+      await apiFetch(`/api/leads/${lead.id}/contacts/${cId}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isPrimary: true })
+      })
+      await load()
+    } catch (err) {
+      if (showToast) showToast(err.message)
+    }
   }
 
   const sortedActivities = [...(lead.activities || [])].sort((a,b) => new Date(b.date) - new Date(a.date))
@@ -452,7 +481,7 @@ export default function LeadDetail({ leadId, onBack }) {
                   )}
                 </div>
               ) : null}
-              {lead.website && <InfoRow label="Website" value={<a href={`https://${lead.website}`} target="_blank" style={{ color: 'var(--teal)' }}>{lead.website}</a>} />}
+              {safeUrl(lead.website) && <InfoRow label="Website" value={<a href={safeUrl(lead.website)} target="_blank" rel="noreferrer" style={{ color: 'var(--teal)' }}>{lead.website}</a>} />}
               <InfoRow label="Added" value={fmtDate(lead.createdAt)} />
               <InfoRow label="Updated" value={fmtDate(lead.updatedAt)} />
               <hr style={{ margin: '14px 0', border: 'none', borderTop: '1px solid var(--border)' }} />
@@ -656,7 +685,7 @@ export default function LeadDetail({ leadId, onBack }) {
                           {c.email && <a href={`mailto:${c.email}`} style={{ fontSize: 12, color: 'var(--teal)' }}>✉ {c.email}</a>}
                           {c.phone && <span style={{ fontSize: 12, color: 'var(--mid)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><Phone size={12} /> {c.phone}</span>}
                           {(c.whatsapp || c.phone) && <a href={waLink(c.whatsapp || c.phone)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--success)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><MessageCircle size={12} /> WhatsApp</a>}
-                          {c.linkedin && <a href={`https://${c.linkedin}`} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: 'var(--blue)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><ExternalLink size={12} /> LinkedIn</a>}
+                          {safeUrl(c.linkedin) && <a href={safeUrl(c.linkedin)} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: 'var(--blue)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><ExternalLink size={12} /> LinkedIn</a>}
                         </div>
                       </div>
                       <div style={{ display: 'flex', gap: 6 }}>
@@ -802,34 +831,6 @@ function InfoRow({ label, value }) {
     <div style={{ marginBottom: 10 }}>
       <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 2 }}>{label}</div>
       <div style={{ fontSize: 13, color: 'var(--deep)' }}>{value || '—'}</div>
-      {showLossModal && (
-        <LossReasonModal
-          lead={lead}
-          reasons={settings?.lossReasons}
-          onCancel={() => setShowLossModal(false)}
-          onConfirm={async (lossReason, lossNote) => {
-            await moveStage('Closed Lost', { lossReason, lossNote })
-            setShowLossModal(false)
-          }}
-        />
-      )}
-      {proposalTarget && (
-        <ProposalPromptModal
-          lead={lead}
-          targetStage={proposalTarget}
-          onCancel={() => setProposalTarget(null)}
-          onSkip={async () => {
-            const target = proposalTarget
-            setProposalTarget(null)
-            await moveStage(target)
-          }}
-          onConfirm={async (patch) => {
-            const target = proposalTarget
-            setProposalTarget(null)
-            await moveStage(target, patch)
-          }}
-        />
-      )}
     </div>
   )
 }
@@ -846,34 +847,6 @@ function EditField({ label, value, onChange, type = 'text', options }) {
           </select>
         : <input type={type} min={type === 'number' ? 0 : undefined} style={inp} value={value || ''} onChange={e => onChange(e.target.value)} />
       }
-      {showLossModal && (
-        <LossReasonModal
-          lead={lead}
-          reasons={settings?.lossReasons}
-          onCancel={() => setShowLossModal(false)}
-          onConfirm={async (lossReason, lossNote) => {
-            await moveStage('Closed Lost', { lossReason, lossNote })
-            setShowLossModal(false)
-          }}
-        />
-      )}
-      {proposalTarget && (
-        <ProposalPromptModal
-          lead={lead}
-          targetStage={proposalTarget}
-          onCancel={() => setProposalTarget(null)}
-          onSkip={async () => {
-            const target = proposalTarget
-            setProposalTarget(null)
-            await moveStage(target)
-          }}
-          onConfirm={async (patch) => {
-            const target = proposalTarget
-            setProposalTarget(null)
-            await moveStage(target, patch)
-          }}
-        />
-      )}
     </div>
   )
 }

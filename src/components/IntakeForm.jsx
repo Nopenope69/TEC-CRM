@@ -9,19 +9,32 @@ export default function IntakeForm() {
   })
   const [submitted, setSubmitted] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
 
   async function submit(e) {
     e.preventDefault()
     if (!form.company.trim() || !form.contactName.trim()) return
+    setError('')
     setSaving(true)
-    await fetch('/api/intake', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form)
-    })
-    setSaving(false)
-    setSubmitted(true)
+    try {
+      const res = await fetch('/api/intake', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form)
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setError(data.error || `Submission failed (${res.status}). Please try again.`)
+        setSaving(false)
+        return
+      }
+      setSaving(false)
+      setSubmitted(true)
+    } catch {
+      setError('Network error. Please check your connection and try again.')
+      setSaving(false)
+    }
   }
 
   return (
@@ -63,6 +76,11 @@ export default function IntakeForm() {
             <F label="Anything else we should know?">
               <textarea style={{ ...inp, height: 72, resize: 'vertical' }} value={form.notes} onChange={e => set('notes', e.target.value)} />
             </F>
+            {error && (
+              <div style={{ marginBottom: 12, padding: '8px 10px', borderRadius: 6, background: 'var(--danger-light)', color: 'var(--danger)', fontSize: 12.5 }}>
+                {error}
+              </div>
+            )}
             <button type="submit" disabled={saving} style={{ width: '100%', padding: '12px 0', background: '#0D9488', color: 'white', border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 700, cursor: 'pointer', marginTop: 8 }}>
               {saving ? 'Submitting...' : 'Submit Enquiry'}
             </button>

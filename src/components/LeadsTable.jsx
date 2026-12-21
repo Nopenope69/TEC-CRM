@@ -78,12 +78,17 @@ export default function LeadsTable() {
 
   async function togglePin(e, lead) {
     e.stopPropagation()
-    await fetch(`/api/leads/${lead.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pinned: !lead.pinned })
-    })
-    refresh()
+    try {
+      await apiFetch(`/api/leads/${lead.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ version: lead.version, pinned: !lead.pinned })
+      })
+      refresh()
+    } catch (err) {
+      if (err.status === 409) refresh()
+      if (showToast) showToast(err.message)
+    }
   }
 
   // Bulk selection
@@ -356,7 +361,7 @@ export default function LeadsTable() {
                           <Star size={14} fill={lead.pinned ? 'var(--warning)' : 'none'} />
                         </button>
                       </td>
-                      <td style={{ ...td, padding: '11px 8px' }} onClick={e => { e.stopPropagation(); toggleOne(lead.id) }}>
+                      <td style={{ ...td, padding: '11px 8px' }} onClick={e => e.stopPropagation()}>
                         <input type="checkbox" aria-label={`Select ${lead.company}`} checked={isSelected} onChange={() => toggleOne(lead.id)} style={{ cursor: 'pointer' }} />
                       </td>
                       <td style={td}>

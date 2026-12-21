@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext } from 'react'
 import { UserPlus, KeyRound, Trash2, Shield, UserCheck, UserX } from 'lucide-react'
 import { AppContext } from '../App.jsx'
+import { apiFetch } from '../lib/api.js'
 
 export default function TeamAccessPanel() {
   const { currentUser, refresh, showToast } = useContext(AppContext)
@@ -22,9 +23,13 @@ export default function TeamAccessPanel() {
 
   async function loadUsers() {
     setLoading(true)
-    const res = await fetch('/api/users')
-    if (res.ok) setUsers(await res.json())
-    setLoading(false)
+    try {
+      setUsers(await apiFetch('/api/users'))
+    } catch (err) {
+      if (showToast) showToast(err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   useEffect(() => { loadUsers() }, [])
@@ -33,68 +38,77 @@ export default function TeamAccessPanel() {
     e.preventDefault()
     setError('')
     setSaving(true)
-    const res = await fetch('/api/users', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form)
-    })
-    const data = await res.json().catch(() => ({}))
-    setSaving(false)
-    if (!res.ok) {
-      setError(data.error || 'Could not add team member')
-      return
+    try {
+      const data = await apiFetch('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form)
+      })
+      setForm({ name: '', email: '', password: '', role: 'member' })
+      await loadUsers()
+      refresh()
+      if (showToast) showToast(`Added ${data.name} (${data.email})`)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSaving(false)
     }
-    setForm({ name: '', email: '', password: '', role: 'member' })
-    await loadUsers()
-    refresh()
-    if (showToast) showToast(`Added ${data.name} (${data.email})`)
   }
 
   async function toggleActive(u) {
-    await fetch(`/api/users/${u.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ active: !u.active })
-    })
-    await loadUsers()
+    try {
+      await apiFetch(`/api/users/${u.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: !u.active })
+      })
+      await loadUsers()
+    } catch (err) {
+      if (showToast) showToast(err.message)
+    }
   }
 
   async function submitReset(id) {
     if (!resetPw || resetPw.length < 6) return
-    await fetch(`/api/users/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: resetPw })
-    })
-    setResetId(null)
-    setResetPw('')
-    if (showToast) showToast('Password updated')
+    try {
+      await apiFetch(`/api/users/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: resetPw })
+      })
+      setResetId(null)
+      setResetPw('')
+      if (showToast) showToast('Password updated')
+    } catch (err) {
+      if (showToast) showToast(err.message)
+    }
   }
 
   async function removeUser(u) {
     if (!window.confirm(`Remove ${u.name} (${u.email}) from login access? Their existing leads will stay intact.`)) return
-    const res = await fetch(`/api/users/${u.id}`, { method: 'DELETE' })
-    if (res.ok) {
+    try {
+      await apiFetch(`/api/users/${u.id}`, { method: 'DELETE' })
       await loadUsers()
       if (showToast) showToast(`Removed ${u.name}`)
+    } catch (err) {
+      if (showToast) showToast(err.message)
     }
   }
 
   async function changeOwnPassword(e) {
     e.preventDefault()
     setPwMsg('')
-    const res = await fetch('/api/auth/change-password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(pwForm)
-    })
-    const data = await res.json().catch(() => ({}))
-    if (!res.ok) {
-      setPwMsg(data.error || 'Failed to update password')
-      return
+    try {
+      await apiFetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(pwForm)
+      })
+      setPwForm({ currentPassword: '', newPassword: '' })
+      setPwMsg('Password updated!')
+    } catch (err) {
+      setPwMsg(err.message)
     }
-    setPwForm({ currentPassword: '', newPassword: '' })
-    setPwMsg('Password updated!')
   }
 
   return (

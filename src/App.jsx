@@ -60,9 +60,11 @@ function getInitials(name) {
 }
 
 export default function App() {
-  const isIntake = window.location.pathname === '/intake'
-  if (isIntake) return <IntakeForm />
+  if (window.location.pathname === '/intake') return <IntakeForm />
+  return <CrmApp />
+}
 
+function CrmApp() {
   const initial = parseRoute(window.location.pathname)
   const [view, setViewState] = useState(initial.view)
   const [selectedLeadId, setSelectedLeadId] = useState(initial.leadId)

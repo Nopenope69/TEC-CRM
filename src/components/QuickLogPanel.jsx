@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { X, Mail, MessageCircle, Check } from 'lucide-react'
 import { apiFetch } from '../lib/api.js'
+import { waLink } from '../lib/format.js'
 
 const EMAIL_TYPES = ['Email', 'Cold Email', 'Follow-up Email']
 const WA_TYPES = ['WhatsApp', 'Follow-up']
@@ -50,9 +51,7 @@ export default function QuickLogPanel({ lead, settings, currentOwner, initialTyp
 
   function buildWALink() {
     const c = lead.contacts?.find(c => c.isPrimary) || lead.contacts?.[0]
-    const num = (c?.whatsapp || c?.phone || '').replace(/[^0-9]/g, '')
-    if (!num) return null
-    return `https://wa.me/${num}?text=${encodeURIComponent(form.note)}`
+    return waLink(c?.whatsapp || c?.phone, form.note)
   }
 
   async function log() {
