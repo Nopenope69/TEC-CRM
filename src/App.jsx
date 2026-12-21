@@ -79,6 +79,11 @@ function CrmApp() {
 
   const refresh = () => setRefreshTick(t => t + 1)
 
+  function upsertLead(updated) {
+    if (!updated?.id) return
+    setLeads(prev => prev.some(l => l.id === updated.id) ? prev.map(l => l.id === updated.id ? updated : l) : [updated, ...prev])
+  }
+
   function navigate(nextView, leadId = null) {
     setViewState(nextView)
     setSelectedLeadId(leadId)
@@ -168,7 +173,7 @@ function CrmApp() {
     navigate('leads', null)
   }
 
-  const ctx = { leads, settings, owner, setOwner, currentUser: auth.user, refresh, openLead, showToast, setView: (v) => navigate(v, null) }
+  const ctx = { leads, upsertLead, settings, owner, setOwner, currentUser: auth.user, refresh, openLead, showToast, setView: (v) => navigate(v, null) }
 
   if (!auth.checked) {
     return (

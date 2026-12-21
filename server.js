@@ -254,6 +254,17 @@ export function createApp(opts = {}) {
     res.json({ ok: true })
   })
 
+  // Short-lived per-instance user cache to avoid an extra DB round-trip on every API request
+  const userCache = new Map()
+  const USER_CACHE_TTL_MS = 30000
+  async function getCachedUser(userId) {
+    const hit = userCache.get(userId)
+    if (hit && Date.now() < hit.exp) return hit.user
+    const user = await store.findUserById(userId)
+    userCache.set(userId, { user, exp: Date.now() + USER_CACHE_TTL_MS })
+    return user
+  }
+
   // Protect all other /api/* routes
   app.use('/api', async (req, res, next) => {
     if (req.path === '/health' || req.path === '/intake' || req.path.startsWith('/auth/')) {
@@ -270,7 +281,7 @@ export function createApp(opts = {}) {
       return res.status(401).json({ error: 'Authentication required' })
     }
     if (session.userId) {
-      const user = await store.findUserById(session.userId)
+      const user = await getCachedUser(session.userId)
       if (!user || !user.active) {
         return res.status(401).json({ error: 'Account disabled or removed' })
       }
@@ -341,6 +352,7 @@ export function createApp(opts = {}) {
     if (data.password !== undefined) patch.passwordHash = hashPassword(data.password)
 
     const updated = await store.updateUser(req.params.id, patch, existing.name)
+    userCache.delete(req.params.id)
     res.json(sanitizeUser(updated))
   })
 
@@ -350,6 +362,7 @@ export function createApp(opts = {}) {
     }
     const ok = await store.deleteUser(req.params.id)
     if (!ok) return res.status(404).json({ error: 'User not found' })
+    userCache.delete(req.params.id)
     res.json({ ok: true })
   })
 

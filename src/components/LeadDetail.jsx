@@ -80,12 +80,27 @@ function timeAgo(d) {
   return `${Math.floor(days / 365)}y ago`
 }
 
+function leadToForm(data) {
+  if (!data) return {}
+  return {
+    company: data.company, website: data.website, industry: data.industry,
+    size: data.size, category: data.category, product: data.product,
+    owner: data.owner, priority: data.priority, notes: data.notes,
+    expectedVolume: data.expectedVolume || '', unitPrice: data.unitPrice || '',
+    dealValue: data.dealValue || '',
+    nextAction: data.nextAction, nextActionDue: data.nextActionDue ? data.nextActionDue.slice(0,10) : '',
+    expectedCloseDate: data.expectedCloseDate ? data.expectedCloseDate.slice(0,10) : ''
+  }
+}
+
 export default function LeadDetail({ leadId, onBack }) {
-  const { settings, owner: currentOwner, refresh, showToast } = useContext(AppContext)
-  const [lead, setLead] = useState(null)
+  const { leads, upsertLead, settings, owner: currentOwner, showToast } = useContext(AppContext)
+  const initialLead = leads?.find(l => l.id === leadId) || null
+  const [lead, setLead] = useState(initialLead)
   const [tab, setTab] = useState('activity')
   const [editing, setEditing] = useState(false)
-  const [form, setForm] = useState({})
+  const editingRef = useRef(false)
+  const [form, setForm] = useState(() => leadToForm(initialLead))
   const [actForm, setActForm] = useState({ type: 'Email', note: '', subject: '', contactId: '', date: new Date().toISOString().slice(0,16) })
   const [showActForm, setShowActForm] = useState(false)
   const [showAddContact, setShowAddContact] = useState(false)
@@ -110,16 +125,24 @@ export default function LeadDetail({ leadId, onBack }) {
   const savingContactRef = useRef(false)
   const handingOffRef = useRef(false)
 
+  useEffect(() => { editingRef.current = editing }, [editing])
+
+  function applyLead(data, { syncForm = !editingRef.current } = {}) {
+    if (!data) return
+    setLead(data)
+    if (syncForm) setForm(leadToForm(data))
+    if (upsertLead) upsertLead(data)
+  }
+
   async function togglePin() {
     if (!lead) return
     try {
-      await apiFetch(`/api/leads/${lead.id}`, {
+      const updated = await apiFetch(`/api/leads/${lead.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ version: lead.version, pinned: !lead.pinned })
       })
-      await load()
-      refresh()
+      applyLead(updated)
     } catch (err) {
       if (err.status === 409) await load()
       if (showToast) showToast(err.message)
@@ -130,22 +153,33 @@ export default function LeadDetail({ leadId, onBack }) {
     if (!leadId) return
     try {
       const data = await apiFetch(`/api/leads/${leadId}`)
-      setLead(data)
-      setForm({
-        company: data.company, website: data.website, industry: data.industry,
-      size: data.size, category: data.category, product: data.product,
-      owner: data.owner, priority: data.priority, notes: data.notes,
-      expectedVolume: data.expectedVolume || '', unitPrice: data.unitPrice || '',
-      dealValue: data.dealValue || '',
-        nextAction: data.nextAction, nextActionDue: data.nextActionDue ? data.nextActionDue.slice(0,10) : '',
-        expectedCloseDate: data.expectedCloseDate ? data.expectedCloseDate.slice(0,10) : ''
-      })
+      applyLead(data)
     } catch (err) {
       if (showToast) showToast(err.message)
     }
   }
 
-  useEffect(() => { load() }, [leadId])
+  useEffect(() => {
+    let cancelled = false
+    setEditing(false)
+    editingRef.current = false
+    const cached = leads?.find(l => l.id === leadId) || null
+    if (cached) {
+      setLead(cached)
+      setForm(leadToForm(cached))
+    } else {
+      setLead(null)
+    }
+    if (!leadId) return
+    apiFetch(`/api/leads/${leadId}`)
+      .then(data => {
+        if (!cancelled) applyLead(data)
+      })
+      .catch(err => {
+        if (!cancelled && showToast) showToast(err.message)
+      })
+    return () => { cancelled = true }
+  }, [leadId])
 
   if (!lead) return <div style={{ padding: 40, color: 'var(--muted)' }}>Loading...</div>
 
@@ -157,17 +191,17 @@ export default function LeadDetail({ leadId, onBack }) {
     savingLeadRef.current = true
     setSavingLead(true)
     try {
-      await apiFetch(`/api/leads/${lead.id}`, {
+      const updated = await apiFetch(`/api/leads/${lead.id}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, version: lead.version, nextActionDue: form.nextActionDue ? new Date(form.nextActionDue).toISOString() : null })
       })
       setEditing(false)
-      await load()
-      refresh()
+      editingRef.current = false
+      applyLead(updated, { syncForm: true })
       if (showToast) showToast('Lead saved')
     } catch (err) {
       if (err.status === 409 && err.data?.current) {
-        setLead(err.data.current)
+        applyLead(err.data.current, { syncForm: true })
       }
       if (showToast) showToast(err.message)
     } finally {
@@ -185,15 +219,14 @@ export default function LeadDetail({ leadId, onBack }) {
       })
       setChangingStage(false)
       setStageNote('')
-      await load()
-      refresh()
+      applyLead(updated)
       if (showToast) {
         showToast(`Moved ${lead.company} → ${newStage}`, async () => {
-          await apiFetch(`/api/leads/${lead.id}`, {
+          const reverted = await apiFetch(`/api/leads/${lead.id}`, {
             method: 'PUT', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ version: updated.version, stage: prevStage, movedBy: currentOwner, stageNote: 'Undo stage move' })
           })
-          await load()
+          applyLead(reverted)
         })
       }
     } catch (err) {
@@ -233,14 +266,18 @@ export default function LeadDetail({ leadId, onBack }) {
     loggingActRef.current = true
     setLoggingAct(true)
     try {
-      await apiFetch(`/api/leads/${lead.id}/activities`, {
+      const created = await apiFetch(`/api/leads/${lead.id}/activities`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...actForm, owner: currentOwner, date: new Date(actForm.date).toISOString() })
       })
       setActForm({ type: 'Email', note: '', subject: '', contactId: '', date: new Date().toISOString().slice(0,16) })
       setShowActForm(false)
-      await load()
-      refresh()
+      applyLead({
+        ...lead,
+        version: (lead.version || 1) + 1,
+        updatedAt: new Date().toISOString(),
+        activities: [...(lead.activities || []), created]
+      }, { syncForm: false })
       if (showToast) showToast('Activity logged')
     } catch (err) {
       if (showToast) showToast(err.message)
@@ -258,7 +295,12 @@ export default function LeadDetail({ leadId, onBack }) {
         body: JSON.stringify({ domain: enrichDomain })
       })
       setShowEnrichModal(false)
-      await load()
+      applyLead({
+        ...lead,
+        enrichmentStatus: 'pending',
+        enrichmentDomain: enrichDomain || lead.website || '',
+        updatedAt: new Date().toISOString()
+      }, { syncForm: false })
     } catch (err) {
       if (showToast) showToast(err.message)
     } finally {
@@ -271,11 +313,11 @@ export default function LeadDetail({ leadId, onBack }) {
     handingOffRef.current = true
     setHandingOff(true)
     try {
-      await apiFetch(`/api/leads/${lead.id}`, {
+      const updated = await apiFetch(`/api/leads/${lead.id}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ version: lead.version, owner: handoffOwner })
       })
-      await apiFetch(`/api/leads/${lead.id}/activities`, {
+      const createdAct = await apiFetch(`/api/leads/${lead.id}/activities`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           type: 'Internal Note', owner: currentOwner,
@@ -286,8 +328,11 @@ export default function LeadDetail({ leadId, onBack }) {
       setShowHandoff(false)
       setHandoffOwner('')
       setHandoffNote('')
-      await load()
-      refresh()
+      applyLead({
+        ...updated,
+        version: (updated.version || 1) + 1,
+        activities: [...(updated.activities || []), createdAct]
+      })
       if (showToast) showToast(`Handed off to ${handoffOwner}`)
     } catch (err) {
       if (err.status === 409) await load()
@@ -311,7 +356,12 @@ export default function LeadDetail({ leadId, onBack }) {
   async function deleteActivity(actId) {
     try {
       await apiFetch(`/api/leads/${lead.id}/activities/${actId}`, { method: 'DELETE' })
-      await load()
+      applyLead({
+        ...lead,
+        version: (lead.version || 1) + 1,
+        updatedAt: new Date().toISOString(),
+        activities: (lead.activities || []).filter(a => a.id !== actId)
+      }, { syncForm: false })
     } catch (err) {
       if (showToast) showToast(err.message)
     }
@@ -343,14 +393,24 @@ export default function LeadDetail({ leadId, onBack }) {
     if (!contactForm.name.trim() || savingContactRef.current) return
     savingContactRef.current = true
     setSavingContact(true)
-    const url = editingContactId ? `/api/leads/${lead.id}/contacts/${editingContactId}` : `/api/leads/${lead.id}/contacts`
+    const isEdit = Boolean(editingContactId)
+    const url = isEdit ? `/api/leads/${lead.id}/contacts/${editingContactId}` : `/api/leads/${lead.id}/contacts`
     try {
-      await apiFetch(url, {
-        method: editingContactId ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' },
+      const saved = await apiFetch(url, {
+        method: isEdit ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(contactForm)
       })
+      const baseContacts = (lead.contacts || []).map(c => saved.isPrimary ? { ...c, isPrimary: false } : c)
+      const nextContacts = isEdit
+        ? baseContacts.map(c => c.id === saved.id ? saved : c)
+        : [...baseContacts, saved]
       cancelContactForm()
-      await load()
+      applyLead({
+        ...lead,
+        version: (lead.version || 1) + 1,
+        updatedAt: new Date().toISOString(),
+        contacts: nextContacts
+      }, { syncForm: false })
     } catch (err) {
       if (showToast) showToast(err.message)
     } finally {
@@ -363,7 +423,12 @@ export default function LeadDetail({ leadId, onBack }) {
     if (!window.confirm('Remove this contact?')) return
     try {
       await apiFetch(`/api/leads/${lead.id}/contacts/${cId}`, { method: 'DELETE' })
-      await load()
+      applyLead({
+        ...lead,
+        version: (lead.version || 1) + 1,
+        updatedAt: new Date().toISOString(),
+        contacts: (lead.contacts || []).filter(c => c.id !== cId)
+      }, { syncForm: false })
     } catch (err) {
       if (showToast) showToast(err.message)
     }
@@ -375,7 +440,12 @@ export default function LeadDetail({ leadId, onBack }) {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isPrimary: true })
       })
-      await load()
+      applyLead({
+        ...lead,
+        version: (lead.version || 1) + 1,
+        updatedAt: new Date().toISOString(),
+        contacts: (lead.contacts || []).map(c => ({ ...c, isPrimary: c.id === cId }))
+      }, { syncForm: false })
     } catch (err) {
       if (showToast) showToast(err.message)
     }
