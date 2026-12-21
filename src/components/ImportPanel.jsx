@@ -134,7 +134,7 @@ export default function ImportPanel() {
           <datalist id="import-cats">{(settings?.categories || []).map(c => <option key={c} value={c} />)}</datalist>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 14 }}>
             <div><label style={lbl}>Category</label><input style={{ ...inp, width: '100%' }} list="import-cats" value={defaults.category} onChange={e => setDefaults(d => ({ ...d, category: e.target.value }))} placeholder="e.g. Mobility" /></div>
-            <div><label style={lbl}>Product</label><input style={{ ...inp, width: '100%' }} value={defaults.product} onChange={e => setDefaults(d => ({ ...d, product: e.target.value }))} placeholder="e.g. MHE" /></div>
+            <div><label style={lbl}>Sub-Segment</label><input style={{ ...inp, width: '100%' }} value={defaults.product} onChange={e => setDefaults(d => ({ ...d, product: e.target.value }))} placeholder="e.g. Bank Branches, 3W OEM" /></div>
             <div><label style={lbl}>Source tag</label><input style={{ ...inp, width: '100%' }} value={defaults.source} onChange={e => setDefaults(d => ({ ...d, source: e.target.value }))} /></div>
             <div>
               <label style={lbl}>Stage</label>

@@ -269,8 +269,8 @@ export default function LeadsTable() {
             <option value="All">All categories</option>
             {settings?.categories.map(c => <option key={c}>{c}</option>)}
           </select>
-          <select aria-label="Filter by product" value={filterProd} onChange={e => setFilterProd(e.target.value)} className="tec-input" style={{ maxWidth: 190 }}>
-            <option value="All">All products</option>
+          <select aria-label="Filter by sub-segment" value={filterProd} onChange={e => setFilterProd(e.target.value)} className="tec-input" style={{ maxWidth: 190 }}>
+            <option value="All">All sub-segments</option>
             {productOptions.map(p => <option key={p}>{p}</option>)}
           </select>
           <button

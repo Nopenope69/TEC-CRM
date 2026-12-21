@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { X, Mail, MessageCircle, Check } from 'lucide-react'
 import { apiFetch } from '../lib/api.js'
 import { waLink } from '../lib/format.js'
@@ -17,6 +17,7 @@ export default function QuickLogPanel({ lead, settings, currentOwner, initialTyp
   const [nextAction, setNextAction] = useState(lead?.nextAction || '')
   const [nextActionDue, setNextActionDue] = useState(lead?.nextActionDue ? lead.nextActionDue.slice(0, 10) : '')
   const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
   const [done, setDone] = useState(false)
   const [error, setError] = useState('')
 
@@ -55,7 +56,8 @@ export default function QuickLogPanel({ lead, settings, currentOwner, initialTyp
   }
 
   async function log() {
-    if (!form.note.trim()) return
+    if (!form.note.trim() || savingRef.current) return
+    savingRef.current = true
     setError('')
     setSaving(true)
     try {
@@ -78,8 +80,9 @@ export default function QuickLogPanel({ lead, settings, currentOwner, initialTyp
       setSaving(false)
       setDone(true)
       onLogged()
-      setTimeout(() => { setDone(false); onClose() }, 900)
+      setTimeout(() => { savingRef.current = false; setDone(false); onClose() }, 900)
     } catch (err) {
+      savingRef.current = false
       setSaving(false)
       setError(err.message)
     }

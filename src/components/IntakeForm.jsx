@@ -70,8 +70,8 @@ export default function IntakeForm() {
               <F label="Email *"><input type="email" style={inp} required value={form.contactEmail} onChange={e => set('contactEmail', e.target.value)} /></F>
               <F label="Phone / WhatsApp"><input style={inp} value={form.contactPhone} onChange={e => set('contactPhone', e.target.value)} /></F>
             </div>
-            <F label="Product or requirement (optional)">
-              <input style={inp} value={form.product} onChange={e => set('product', e.target.value)} placeholder="e.g. Grid storage, EV charging, Forklift batteries..." />
+            <F label="Sub-Segment / Use Case (optional)">
+              <input style={inp} value={form.product} onChange={e => set('product', e.target.value)} placeholder="e.g. Bank Branches, QSR, Logistics / 3PL, 3W OEM..." />
             </F>
             <F label="Anything else we should know?">
               <textarea style={{ ...inp, height: 72, resize: 'vertical' }} value={form.notes} onChange={e => set('notes', e.target.value)} />

@@ -12,6 +12,8 @@ export default function SettingsView() {
   const [form, setForm] = useState(() => JSON.parse(JSON.stringify(settings)))
   const [saved, setSaved] = useState(false)
   const [newItems, setNewItems] = useState({ stages: '', categories: '', owners: '', activityTypes: '' })
+  const [cleaningSubSegs, setCleaningSubSegs] = useState(false)
+  const [cleanResult, setCleanResult] = useState(null)
 
   useEffect(() => {
     setForm(f => ({ ...f, owners: [...(settings?.owners || [])] }))
@@ -213,6 +215,44 @@ export default function SettingsView() {
 
       <Section title="Import Leads from a Spreadsheet">
         <ImportPanel />
+      </Section>
+
+      <Section title="Clean Sub-Segment Labels">
+        <p style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 12 }}>
+          Strips TEC product names (e.g. FlexiPOD, Battery Pack, BMS) out of the Sub-Segment field across all leads in the live database and standardizes them into clean customer sub-segments.
+        </p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <button
+            type="button"
+            disabled={cleaningSubSegs}
+            style={{ ...btnSec, opacity: cleaningSubSegs ? 0.6 : 1 }}
+            onClick={async () => {
+              setCleaningSubSegs(true)
+              setCleanResult(null)
+              try {
+                const res = await apiFetch('/api/admin/clean-subsegments', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ dryRun: false })
+                })
+                setCleanResult(res)
+                refresh()
+                if (showToast) showToast(`Cleaned ${res.updated} of ${res.total} leads`)
+              } catch (err) {
+                if (showToast) showToast(err.message)
+              } finally {
+                setCleaningSubSegs(false)
+              }
+            }}
+          >
+            {cleaningSubSegs ? 'Cleaning...' : 'Clean Sub-Segments Now'}
+          </button>
+          {cleanResult && (
+            <span style={{ fontSize: 12, color: 'var(--teal-dark)', fontWeight: 600 }}>
+              Updated {cleanResult.updated} of {cleanResult.total} leads.
+            </span>
+          )}
+        </div>
       </Section>
 
       <Section title="Find Duplicate Leads">

@@ -28,6 +28,7 @@ import {
   nameSim,
   computeImportPlan,
 } from './lib/importer.js'
+import { cleanSubSegment } from './lib/subsegmentCleaner.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -754,6 +755,27 @@ export function createApp(opts = {}) {
     }
     const created = await store.createLead(lead)
     res.status(201).json({ success: true, id: created.id })
+  })
+
+  // ── Admin Maintenance ───────────────────────────────────────────────────────
+  app.post('/api/admin/clean-subsegments', requireAdmin, async (req, res) => {
+    const dryRun = Boolean(req.body?.dryRun)
+    const leads = await store.listLeads()
+    const now = new Date().toISOString()
+    const updatedLeads = []
+    const changes = []
+    for (const lead of leads) {
+      const prev = lead.product || ''
+      const next = cleanSubSegment(lead)
+      if (next !== prev) {
+        changes.push({ id: lead.id, company: lead.company, from: prev, to: next })
+        updatedLeads.push({ ...lead, product: next, updatedAt: now })
+      }
+    }
+    if (!dryRun && updatedLeads.length > 0) {
+      await store.saveLeadsBulk(updatedLeads, [])
+    }
+    res.json({ total: leads.length, updated: updatedLeads.length, dryRun, changes })
   })
 
   // ── Export & Digest ─────────────────────────────────────────────────────────

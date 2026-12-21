@@ -1,4 +1,4 @@
-import { useContext, useState, useEffect } from 'react'
+import { useContext, useState, useEffect, useRef } from 'react'
 import {
   ArrowLeft, Star, Sparkles, ArrowRightLeft, Mail, MessageCircle,
   Phone, ExternalLink, Users, Search, FileText, Repeat, StickyNote, X, AlertTriangle
@@ -6,6 +6,7 @@ import {
 import { AppContext } from '../App.jsx'
 import { apiFetch } from '../lib/api.js'
 import { waLink, safeUrl } from '../lib/format.js'
+import { getSubSegmentsForCategory } from '../lib/subsegments.js'
 import LossReasonModal from './LossReasonModal.jsx'
 import ProposalPromptModal from './ProposalPromptModal.jsx'
 
@@ -100,6 +101,14 @@ export default function LeadDetail({ leadId, onBack }) {
   const [showHandoff, setShowHandoff] = useState(false)
   const [handoffOwner, setHandoffOwner] = useState('')
   const [handoffNote, setHandoffNote] = useState('')
+  const [savingLead, setSavingLead] = useState(false)
+  const [loggingAct, setLoggingAct] = useState(false)
+  const [savingContact, setSavingContact] = useState(false)
+  const [handingOff, setHandingOff] = useState(false)
+  const savingLeadRef = useRef(false)
+  const loggingActRef = useRef(false)
+  const savingContactRef = useRef(false)
+  const handingOffRef = useRef(false)
 
   async function togglePin() {
     if (!lead) return
@@ -144,6 +153,9 @@ export default function LeadDetail({ leadId, onBack }) {
   const [stageColor, stageBg] = STAGE_COLORS[lead.stage] || ['#6B7280', '#F3F4F6']
 
   async function saveField() {
+    if (savingLeadRef.current) return
+    savingLeadRef.current = true
+    setSavingLead(true)
     try {
       await apiFetch(`/api/leads/${lead.id}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -158,6 +170,9 @@ export default function LeadDetail({ leadId, onBack }) {
         setLead(err.data.current)
       }
       if (showToast) showToast(err.message)
+    } finally {
+      savingLeadRef.current = false
+      setSavingLead(false)
     }
   }
 
@@ -214,7 +229,9 @@ export default function LeadDetail({ leadId, onBack }) {
   }
 
   async function logActivity() {
-    if (!actForm.note.trim()) return
+    if (!actForm.note.trim() || loggingActRef.current) return
+    loggingActRef.current = true
+    setLoggingAct(true)
     try {
       await apiFetch(`/api/leads/${lead.id}/activities`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -223,8 +240,13 @@ export default function LeadDetail({ leadId, onBack }) {
       setActForm({ type: 'Email', note: '', subject: '', contactId: '', date: new Date().toISOString().slice(0,16) })
       setShowActForm(false)
       await load()
+      refresh()
+      if (showToast) showToast('Activity logged')
     } catch (err) {
       if (showToast) showToast(err.message)
+    } finally {
+      loggingActRef.current = false
+      setLoggingAct(false)
     }
   }
 
@@ -245,7 +267,9 @@ export default function LeadDetail({ leadId, onBack }) {
   }
 
   async function handoffLead() {
-    if (!handoffOwner) return
+    if (!handoffOwner || handingOffRef.current) return
+    handingOffRef.current = true
+    setHandingOff(true)
     try {
       await apiFetch(`/api/leads/${lead.id}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -264,9 +288,13 @@ export default function LeadDetail({ leadId, onBack }) {
       setHandoffNote('')
       await load()
       refresh()
+      if (showToast) showToast(`Handed off to ${handoffOwner}`)
     } catch (err) {
       if (err.status === 409) await load()
       if (showToast) showToast(err.message)
+    } finally {
+      handingOffRef.current = false
+      setHandingOff(false)
     }
   }
 
@@ -312,7 +340,9 @@ export default function LeadDetail({ leadId, onBack }) {
 
   // Add a new contact, or save edits to an existing one (PUT merges onto the contact)
   async function saveContact() {
-    if (!contactForm.name.trim()) return
+    if (!contactForm.name.trim() || savingContactRef.current) return
+    savingContactRef.current = true
+    setSavingContact(true)
     const url = editingContactId ? `/api/leads/${lead.id}/contacts/${editingContactId}` : `/api/leads/${lead.id}/contacts`
     try {
       await apiFetch(url, {
@@ -323,6 +353,9 @@ export default function LeadDetail({ leadId, onBack }) {
       await load()
     } catch (err) {
       if (showToast) showToast(err.message)
+    } finally {
+      savingContactRef.current = false
+      setSavingContact(false)
     }
   }
 
@@ -373,7 +406,7 @@ export default function LeadDetail({ leadId, onBack }) {
         </div>
         {!editing
           ? <button type="button" onClick={() => setEditing(true)} style={btnSec}>Edit</button>
-          : <><button type="button" onClick={saveField} style={btnPrimary}>Save</button><button type="button" onClick={() => setEditing(false)} style={btnSec}>Cancel</button></>
+          : <><button type="button" onClick={saveField} disabled={savingLead} style={{ ...btnPrimary, opacity: savingLead ? 0.6 : 1 }}>{savingLead ? 'Saving...' : 'Save'}</button><button type="button" onClick={() => setEditing(false)} disabled={savingLead} style={btnSec}>Cancel</button></>
         }
         <button type="button" onClick={() => { setEnrichDomain(lead.website || ''); setShowEnrichModal(true) }} style={{
           ...btnSec,
@@ -434,8 +467,11 @@ export default function LeadDetail({ leadId, onBack }) {
               <EditField label="Website" value={form.website} onChange={v => setForm(f=>({...f, website:v}))} />
               <EditField label="Industry" value={form.industry} onChange={v => setForm(f=>({...f, industry:v}))} />
               <EditField label="Size" type="select" value={form.size} onChange={v => setForm(f=>({...f, size:v}))} options={['','1-50','50-200','200-500','500-1000','1000-5000','5000-10000','10000+']} />
-              <EditField label="Category" type="select" value={form.category} onChange={v => setForm(f=>({...f, category:v}))} options={settings?.categories} />
-              <EditField label="Product" value={form.product} onChange={v => setForm(f=>({...f, product:v}))} />
+              <EditField label="Business Line" type="select" value={form.category} onChange={v => setForm(f=>({...f, category:v}))} options={settings?.categories} />
+              <EditField label="Sub-Segment" value={form.product} onChange={v => setForm(f=>({...f, product:v}))} list="lead-detail-subsegments" />
+              <datalist id="lead-detail-subsegments">
+                {getSubSegmentsForCategory(form.category).map(s => <option key={s} value={s} />)}
+              </datalist>
               <EditField label="Owner" type="select" value={form.owner} onChange={v => setForm(f=>({...f, owner:v}))} options={settings?.owners} />
               <EditField label="Priority" type="select" value={form.priority} onChange={v => setForm(f=>({...f, priority:v}))} options={['low','medium','high']} />
               <EditField label="Expected Volume" type="number" value={form.expectedVolume} onChange={v => setForm(f=>({...f, expectedVolume:v}))} />
@@ -451,8 +487,8 @@ export default function LeadDetail({ leadId, onBack }) {
             </>
           ) : (
             <>
-              <InfoRow label="Category" value={lead.category} />
-              <InfoRow label="Product" value={lead.product} />
+              <InfoRow label="Business Line" value={lead.category} />
+              <InfoRow label="Sub-Segment" value={lead.product} />
               <InfoRow label="Industry" value={lead.industry} />
               <InfoRow label="Size" value={lead.size} />
               <InfoRow label="Owner" value={lead.owner} />
@@ -606,8 +642,8 @@ export default function LeadDetail({ leadId, onBack }) {
                         </a>
                       )}
                       <div style={{ flex: 1 }} />
-                      <button onClick={() => setShowActForm(false)} style={btnSec}>Cancel</button>
-                      <button onClick={logActivity} style={btnPrimary}>Log Activity</button>
+                      <button type="button" onClick={() => setShowActForm(false)} disabled={loggingAct} style={btnSec}>Cancel</button>
+                      <button type="button" onClick={logActivity} disabled={loggingAct || !actForm.note.trim()} style={{ ...btnPrimary, opacity: (loggingAct || !actForm.note.trim()) ? 0.6 : 1, cursor: (loggingAct || !actForm.note.trim()) ? 'not-allowed' : 'pointer' }}>{loggingAct ? 'Saving...' : 'Log Activity'}</button>
                     </div>
                   </div>
                 )}
@@ -667,8 +703,8 @@ export default function LeadDetail({ leadId, onBack }) {
                       Set as primary contact
                     </label>
                     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                      <button onClick={cancelContactForm} style={btnSec}>Cancel</button>
-                      <button onClick={saveContact} style={btnPrimary}>{editingContactId ? 'Save Changes' : 'Add Contact'}</button>
+                      <button type="button" onClick={cancelContactForm} disabled={savingContact} style={btnSec}>Cancel</button>
+                      <button type="button" onClick={saveContact} disabled={savingContact || !contactForm.name.trim()} style={{ ...btnPrimary, opacity: (savingContact || !contactForm.name.trim()) ? 0.6 : 1 }}>{savingContact ? 'Saving...' : (editingContactId ? 'Save Changes' : 'Add Contact')}</button>
                     </div>
                   </div>
                 )}
@@ -749,8 +785,8 @@ export default function LeadDetail({ leadId, onBack }) {
                 placeholder="Context for the new owner — key contacts, where things stand, what to do next..." />
             </div>
             <div style={{ display:'flex', gap:8, justifyContent:'flex-end' }}>
-              <button onClick={() => setShowHandoff(false)} style={btnSec}>Cancel</button>
-              <button onClick={handoffLead} disabled={!handoffOwner} style={{ ...btnPrimary, opacity: handoffOwner ? 1 : 0.5 }}>Hand Off</button>
+              <button type="button" onClick={() => setShowHandoff(false)} disabled={handingOff} style={btnSec}>Cancel</button>
+              <button type="button" onClick={handoffLead} disabled={!handoffOwner || handingOff} style={{ ...btnPrimary, opacity: (!handoffOwner || handingOff) ? 0.5 : 1 }}>{handingOff ? 'Handing Off...' : 'Hand Off'}</button>
             </div>
           </div>
         </div>
@@ -835,7 +871,7 @@ function InfoRow({ label, value }) {
   )
 }
 
-function EditField({ label, value, onChange, type = 'text', options }) {
+function EditField({ label, value, onChange, type = 'text', options, list }) {
   return (
     <div style={{ marginBottom: 12 }}>
       <label style={labelStyle}>{label}</label>
@@ -845,7 +881,7 @@ function EditField({ label, value, onChange, type = 'text', options }) {
         ? <select style={inp} value={value || ''} onChange={e => onChange(e.target.value)}>
             {options?.map(o => <option key={o}>{o}</option>)}
           </select>
-        : <input type={type} min={type === 'number' ? 0 : undefined} style={inp} value={value || ''} onChange={e => onChange(e.target.value)} />
+        : <input type={type} list={list} min={type === 'number' ? 0 : undefined} style={inp} value={value || ''} onChange={e => onChange(e.target.value)} />
       }
     </div>
   )

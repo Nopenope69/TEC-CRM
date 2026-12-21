@@ -75,7 +75,7 @@ export default function GlobalSearch({ onClose }) {
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Search company, product, contact, email, notes..."
+            placeholder="Search company, sub-segment, contact, email, notes..."
             style={{ flex: 1, border: 'none', outline: 'none', fontSize: 15, color: 'var(--ink)', background: 'transparent' }}
           />
           {query && (

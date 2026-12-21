@@ -2,6 +2,7 @@ import { useContext, useState, useMemo } from 'react'
 import { X, AlertTriangle } from 'lucide-react'
 import { AppContext } from '../App.jsx'
 import { apiFetch } from '../lib/api.js'
+import { getSubSegmentsForCategory } from '../lib/subsegments.js'
 
 export default function AddLeadModal({ onClose }) {
   const { settings, owner, leads, refresh, openLead, showToast } = useContext(AppContext)
@@ -105,13 +106,16 @@ export default function AddLeadModal({ onClose }) {
                 {['1-50','50-200','200-500','500-1000','1000-5000','5000-10000','10000+'].map(s => <option key={s}>{s}</option>)}
               </select>
             </Field>
-            <Field label="Category">
+            <Field label="Business Line">
               <select style={inp} value={form.category} onChange={e => set('category', e.target.value)}>
                 {settings?.categories.map(c => <option key={c}>{c}</option>)}
               </select>
             </Field>
-            <Field label="Product / Variant">
-              <input style={inp} value={form.product} onChange={e => set('product', e.target.value)} placeholder="e.g. Grid-Scale ESS, Forklift Battery" />
+            <Field label="Sub-Segment">
+              <input style={inp} list="add-lead-subsegments" value={form.product} onChange={e => set('product', e.target.value)} placeholder="e.g. Bank Branches, QSR & Restaurants, 3W OEM" />
+              <datalist id="add-lead-subsegments">
+                {getSubSegmentsForCategory(form.category).map(s => <option key={s} value={s} />)}
+              </datalist>
             </Field>
             <Field label="Stage">
               <select style={inp} value={form.stage} onChange={e => set('stage', e.target.value)}>

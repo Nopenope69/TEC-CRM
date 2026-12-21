@@ -33,8 +33,8 @@ export default function ExportButton() {
         const primary = l.contacts?.find(c => c.isPrimary) || l.contacts?.[0]
         summary.push({
           'Company': l.company,
-          'Category': l.category,
-          'Product': l.product,
+          'Business Line': l.category,
+          'Sub-Segment': l.product,
           'Stage': l.stage,
           'Days in Stage': daysSinceStage(l),
           'Owner': l.owner,
@@ -78,8 +78,8 @@ export default function ExportButton() {
       const primary = l.contacts?.find(c => c.isPrimary) || l.contacts?.[0]
       return {
         'Company': l.company,
-        'Category': l.category,
-        'Product': l.product,
+        'Business Line': l.category,
+        'Sub-Segment': l.product,
         'Stage': l.stage,
         'Owner': l.owner,
         'Source': l.source,

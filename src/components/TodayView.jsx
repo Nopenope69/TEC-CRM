@@ -339,7 +339,7 @@ export default function TodayView() {
                   <tr style={{ borderBottom: '1px solid var(--border)', background: '#FAFBF9', textAlign: 'left' }}>
                     <th style={thStyle}>Account</th>
                     <th style={thStyle} className="tec-hide-mobile">Business Line</th>
-                    <th style={thStyle} className="tec-hide-mobile">Product / Stage</th>
+                    <th style={thStyle} className="tec-hide-mobile">Sub-Segment / Stage</th>
                     <th style={thStyle}>Next Action</th>
                     <th style={thStyle}>Due</th>
                     <th style={{ ...thStyle, textAlign: 'right' }}>Action</th>
