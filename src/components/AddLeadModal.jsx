@@ -3,6 +3,7 @@ import { X, AlertTriangle } from 'lucide-react'
 import { AppContext } from '../App.jsx'
 import { apiFetch } from '../lib/api.js'
 import SubSegmentSelect from './SubSegmentSelect.jsx'
+import CreatableCatalogSelect from './CreatableCatalogSelect.jsx'
 
 export default function AddLeadModal({ onClose }) {
   const { settings, owner, leads, upsertLead, openLead, showToast } = useContext(AppContext)
@@ -10,6 +11,7 @@ export default function AddLeadModal({ onClose }) {
     company: '', website: '', industry: '', size: '',
     category: settings?.categories[0] || '',
     product: '',
+    tecProduct: '',
     stage: settings?.stages[0] || 'Prospected',
     owner: owner,
     priority: 'medium',
@@ -112,12 +114,23 @@ export default function AddLeadModal({ onClose }) {
               </select>
             </Field>
             <Field label="Business Line">
-              <select style={inp} value={form.category} onChange={e => set('category', e.target.value)}>
+              <select style={inp} value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value, product: '', tecProduct: '' }))}>
                 {settings?.categories.map(c => <option key={c}>{c}</option>)}
               </select>
             </Field>
             <Field label="Sub-Segment">
               <SubSegmentSelect category={form.category} value={form.product} onChange={v => set('product', v)} style={inp} />
+            </Field>
+            <Field label="Product / Model">
+              <CreatableCatalogSelect
+                catalog="productsByCategory"
+                category={form.category}
+                value={form.tecProduct}
+                onChange={v => set('tecProduct', v)}
+                placeholder="Select product / model..."
+                addPlaceholder="Enter custom product..."
+                style={inp}
+              />
             </Field>
             <Field label="Stage">
               <select style={inp} value={form.stage} onChange={e => set('stage', e.target.value)}>

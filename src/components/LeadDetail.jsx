@@ -7,6 +7,7 @@ import { AppContext } from '../App.jsx'
 import { apiFetch } from '../lib/api.js'
 import { waLink, safeUrl } from '../lib/format.js'
 import SubSegmentSelect from './SubSegmentSelect.jsx'
+import CreatableCatalogSelect from './CreatableCatalogSelect.jsx'
 import LossReasonModal from './LossReasonModal.jsx'
 import ProposalPromptModal from './ProposalPromptModal.jsx'
 
@@ -85,6 +86,7 @@ function leadToForm(data) {
   return {
     company: data.company, website: data.website, industry: data.industry,
     size: data.size, category: data.category, product: data.product,
+    tecProduct: data.tecProduct || '',
     owner: data.owner, priority: data.priority, notes: data.notes,
     expectedVolume: data.expectedVolume || '', unitPrice: data.unitPrice || '',
     dealValue: data.dealValue || '',
@@ -379,30 +381,43 @@ export default function LeadDetail({ leadId, onBack }) {
     if (!handoffOwner || handingOffRef.current) return
     handingOffRef.current = true
     setHandingOff(true)
+    const prevLead = lead
+    const targetOwner = handoffOwner
+    const noteText = `Lead handed off from ${lead.owner} to ${targetOwner}.${handoffNote ? ' Note: ' + handoffNote : ''}`
+    const now = new Date().toISOString()
+    const tempActId = 'tmp-ho-' + Date.now()
+    const tempAct = { id: tempActId, type: 'Internal Note', owner: currentOwner, date: now, createdAt: now, note: noteText }
+    setShowHandoff(false)
+    setHandoffOwner('')
+    setHandoffNote('')
+    applyLead({
+      ...lead,
+      owner: targetOwner,
+      updatedAt: now,
+      activities: [...(lead.activities || []), tempAct]
+    })
+    if (showToast) showToast(`Handed off to ${targetOwner}`)
     try {
-      const updated = await apiFetch(`/api/leads/${lead.id}`, {
-        method: 'PUT', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ version: lead.version, owner: handoffOwner })
-      })
-      const createdAct = await apiFetch(`/api/leads/${lead.id}/activities`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'Internal Note', owner: currentOwner,
-          date: new Date().toISOString(),
-          note: `Lead handed off from ${lead.owner} to ${handoffOwner}.${handoffNote ? ' Note: ' + handoffNote : ''}`
+      const [updated, createdAct] = await Promise.all([
+        apiFetch(`/api/leads/${prevLead.id}`, {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ version: prevLead.version, owner: targetOwner })
+        }),
+        apiFetch(`/api/leads/${prevLead.id}/activities`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'Internal Note', owner: currentOwner, date: now, note: noteText })
         })
+      ])
+      setLead(curr => {
+        if (!curr) return curr
+        const mergedActs = (curr.activities || []).map(a => a.id === tempActId ? createdAct : a)
+        const next = { ...updated, version: Math.max((updated.version || 1) + 1, (curr.version || 1) + 1), activities: mergedActs }
+        if (upsertLead) upsertLead(next)
+        return next
       })
-      setShowHandoff(false)
-      setHandoffOwner('')
-      setHandoffNote('')
-      applyLead({
-        ...updated,
-        version: (updated.version || 1) + 1,
-        activities: [...(updated.activities || []), createdAct]
-      })
-      if (showToast) showToast(`Handed off to ${handoffOwner}`)
     } catch (err) {
-      if (err.status === 409) await load()
+      if (err.status === 409 && err.data?.current) applyLead(err.data.current)
+      else applyLead(prevLead)
       if (showToast) showToast(err.message)
     } finally {
       handingOffRef.current = false
@@ -545,7 +560,7 @@ export default function LeadDetail({ leadId, onBack }) {
             {lead.source === 'inbound' && <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--purple)', background: 'var(--purple-light)', padding: '2px 7px', borderRadius: 4 }}>INBOUND</span>}
           </div>
           <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 2 }}>
-            {lead.category} · {lead.product} · Owner: {lead.owner}
+            {[lead.category, lead.product, lead.tecProduct].filter(Boolean).join(' · ')} · Owner: {lead.owner}
             {primary && ` · ${primary.name}${primary.title ? `, ${primary.title}` : ''}`}
           </div>
         </div>
@@ -617,6 +632,18 @@ export default function LeadDetail({ leadId, onBack }) {
                 <label style={labelStyle}>Sub-Segment</label>
                 <SubSegmentSelect category={form.category} value={form.product} onChange={v => setForm(f=>({...f, product:v}))} style={inp} />
               </div>
+              <div style={{ marginBottom: 12 }}>
+                <label style={labelStyle}>Product / Model</label>
+                <CreatableCatalogSelect
+                  catalog="productsByCategory"
+                  category={form.category}
+                  value={form.tecProduct}
+                  onChange={v => setForm(f=>({...f, tecProduct:v}))}
+                  placeholder="Select product / model..."
+                  addPlaceholder="Enter custom product..."
+                  style={inp}
+                />
+              </div>
               <EditField label="Owner" type="select" value={form.owner} onChange={v => setForm(f=>({...f, owner:v}))} options={settings?.owners} />
               <EditField label="Priority" type="select" value={form.priority} onChange={v => setForm(f=>({...f, priority:v}))} options={['low','medium','high']} />
               <EditField label="Expected Volume" type="number" value={form.expectedVolume} onChange={v => setForm(f=>({...f, expectedVolume:v}))} />
@@ -634,6 +661,7 @@ export default function LeadDetail({ leadId, onBack }) {
             <>
               <InfoRow label="Business Line" value={lead.category} />
               <InfoRow label="Sub-Segment" value={lead.product} />
+              <InfoRow label="Product / Model" value={lead.tecProduct} />
               <InfoRow label="Industry" value={lead.industry} />
               <InfoRow label="Size" value={lead.size} />
               <InfoRow label="Owner" value={lead.owner} />

@@ -8,16 +8,45 @@ import TeamAccessPanel from './TeamAccessPanel.jsx'
 const BLANK_TEMPLATE = { name: '', type: 'Email', subject: '', body: '' }
 
 export default function SettingsView() {
-  const { settings, setSettings, showToast } = useContext(AppContext)
+  const { settings, setSettings, refresh, showToast } = useContext(AppContext)
   const [form, setForm] = useState(() => JSON.parse(JSON.stringify(settings)))
   const [saved, setSaved] = useState(false)
   const [newItems, setNewItems] = useState({ stages: '', categories: '', owners: '', activityTypes: '' })
+  const [catalogCat, setCatalogCat] = useState(() => settings?.categories?.[0] || 'ESS')
+  const [newProd, setNewProd] = useState('')
+  const [newSubSeg, setNewSubSeg] = useState('')
   const [cleaningSubSegs, setCleaningSubSegs] = useState(false)
   const [cleanResult, setCleanResult] = useState(null)
 
   useEffect(() => {
-    setForm(f => ({ ...f, owners: [...(settings?.owners || [])] }))
-  }, [settings?.owners])
+    setForm(f => ({
+      ...f,
+      owners: [...(settings?.owners || [])],
+      productsByCategory: settings?.productsByCategory || f.productsByCategory || {},
+      subSegmentsByCategory: settings?.subSegmentsByCategory || f.subSegmentsByCategory || {},
+    }))
+  }, [settings?.owners, settings?.productsByCategory, settings?.subSegmentsByCategory])
+
+  function addCatalogItem(mapKey, rawVal, clearFn) {
+    const val = rawVal.trim()
+    if (!val || !catalogCat) return
+    setForm(f => {
+      const map = { ...(f[mapKey] || {}) }
+      const list = Array.isArray(map[catalogCat]) ? [...map[catalogCat]] : []
+      if (list.some(x => x.toLowerCase() === val.toLowerCase())) return f
+      map[catalogCat] = [...list, val]
+      return { ...f, [mapKey]: map }
+    })
+    clearFn('')
+  }
+
+  function removeCatalogItem(mapKey, val) {
+    setForm(f => {
+      const map = { ...(f[mapKey] || {}) }
+      map[catalogCat] = (map[catalogCat] || []).filter(v => v !== val)
+      return { ...f, [mapKey]: map }
+    })
+  }
 
   // Template state
   const [editingTemplate, setEditingTemplate] = useState(null) // null | 'new' | id
@@ -192,6 +221,51 @@ export default function SettingsView() {
       <Section title="Lead Categories">
         <TagList items={form.categories} onRemove={v => removeItem('categories', v)} />
         <AddItem value={newItems.categories} onChange={v => setNewItems(n=>({...n, categories:v}))} onAdd={() => addItem('categories')} placeholder="e.g. VPP, C&I..." />
+      </Section>
+
+      <Section title="Products / Models &amp; Sub-Segments by Business Line">
+        <p style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 12 }}>
+          Manage dropdown options for each Business Line. Team members can also add custom options directly from any lead form.
+        </p>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 16 }}>
+          {(form.categories || []).map(cat => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCatalogCat(cat)}
+              style={{
+                padding: '5px 12px',
+                borderRadius: 6,
+                fontSize: 12.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+                border: catalogCat === cat ? '1px solid var(--tec-teal)' : '1px solid var(--border)',
+                background: catalogCat === cat ? 'var(--teal-tint)' : 'var(--white)',
+                color: catalogCat === cat ? 'var(--tec-teal)' : 'var(--mid)',
+              }}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+        <div style={{ marginBottom: 16 }}>
+          <label style={lbl}>Products / Models ({catalogCat})</label>
+          {(form.productsByCategory?.[catalogCat] || []).length === 0 ? (
+            <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 8 }}>No products defined under {catalogCat} yet.</div>
+          ) : (
+            <TagList items={form.productsByCategory?.[catalogCat] || []} onRemove={v => removeCatalogItem('productsByCategory', v)} />
+          )}
+          <AddItem value={newProd} onChange={setNewProd} onAdd={() => addCatalogItem('productsByCategory', newProd, setNewProd)} placeholder={`Add ${catalogCat} product / model...`} />
+        </div>
+        <div>
+          <label style={lbl}>Customer Sub-Segments ({catalogCat})</label>
+          {(form.subSegmentsByCategory?.[catalogCat] || []).length === 0 ? (
+            <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 8 }}>No sub-segments defined under {catalogCat} yet.</div>
+          ) : (
+            <TagList items={form.subSegmentsByCategory?.[catalogCat] || []} onRemove={v => removeCatalogItem('subSegmentsByCategory', v)} />
+          )}
+          <AddItem value={newSubSeg} onChange={setNewSubSeg} onAdd={() => addCatalogItem('subSegmentsByCategory', newSubSeg, setNewSubSeg)} placeholder={`Add ${catalogCat} sub-segment...`} />
+        </div>
       </Section>
 
       <Section title="Owners / Team Members">

@@ -49,6 +49,7 @@ export default function PipelineView() {
   const [filterOwner, setFilterOwner] = useState('All')
   const [filterCat, setFilterCat] = useState('All')
   const [filterProd, setFilterProd] = useState('All')
+  const [filterTecProd, setFilterTecProd] = useState('All')
   const [showLost, setShowLost] = useState(false)
   const [showAdd, setShowAdd] = useState(false)
   const [dragging, setDragging] = useState(null)
@@ -61,12 +62,20 @@ export default function PipelineView() {
     if (filterOwner !== 'All' && l.owner !== filterOwner) return false
     if (filterCat !== 'All' && l.category !== filterCat) return false
     if (filterProd !== 'All' && l.product !== filterProd) return false
+    if (filterTecProd !== 'All' && l.tecProduct !== filterTecProd) return false
     return true
   })
 
   const productOptions = [...new Set(
     leads.filter(l => filterCat === 'All' || l.category === filterCat).map(l => l.product).filter(Boolean)
   )].sort()
+
+  const tecProductOptions = [...new Set([
+    ...(filterCat === 'All'
+      ? Object.values(settings?.productsByCategory || {}).flat()
+      : (settings?.productsByCategory?.[filterCat] || [])),
+    ...leads.filter(l => filterCat === 'All' || l.category === filterCat).map(l => l.tecProduct).filter(Boolean)
+  ])].sort()
 
   const baseStages = settings?.stages || []
   const stages = showLost && !baseStages.includes('Closed Lost')
@@ -182,13 +191,17 @@ export default function PipelineView() {
               <option value="All">All owners</option>
               {settings?.owners.map(o => <option key={o}>{o}</option>)}
             </select>
-            <select aria-label="Filter by category" value={filterCat} onChange={e => { setFilterCat(e.target.value); setFilterProd('All') }} className="tec-input">
+            <select aria-label="Filter by category" value={filterCat} onChange={e => { setFilterCat(e.target.value); setFilterProd('All'); setFilterTecProd('All') }} className="tec-input">
               <option value="All">All categories</option>
               {settings?.categories.map(c => <option key={c}>{c}</option>)}
             </select>
-            <select aria-label="Filter by sub-segment" value={filterProd} onChange={e => setFilterProd(e.target.value)} className="tec-input" style={{ maxWidth: 190 }}>
+            <select aria-label="Filter by sub-segment" value={filterProd} onChange={e => setFilterProd(e.target.value)} className="tec-input" style={{ maxWidth: 185 }}>
               <option value="All">All sub-segments</option>
               {productOptions.map(p => <option key={p}>{p}</option>)}
+            </select>
+            <select aria-label="Filter by product" value={filterTecProd} onChange={e => setFilterTecProd(e.target.value)} className="tec-input" style={{ maxWidth: 175 }}>
+              <option value="All">All products</option>
+              {tecProductOptions.map(p => <option key={p}>{p}</option>)}
             </select>
             <button
               type="button"
@@ -313,7 +326,7 @@ export default function PipelineView() {
                         </div>
 
                         <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 6 }}>
-                          {lead.category}{lead.product ? ` · ${lead.product}` : ''}
+                          {[lead.category, lead.product, lead.tecProduct].filter(Boolean).join(' · ')}
                         </div>
 
                         {lead.nextAction && (

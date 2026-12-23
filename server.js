@@ -13,6 +13,7 @@ import {
   contactUpdateSchema,
   activityCreateSchema,
   settingsUpdateSchema,
+  catalogAddSchema,
   intakeSchema,
   bootstrapSchema,
   userCreateSchema,
@@ -386,6 +387,13 @@ export function createApp(opts = {}) {
     res.json(updated)
   })
 
+  app.post('/api/settings/catalog', async (req, res) => {
+    const data = validate(catalogAddSchema, req.body, res)
+    if (!data) return
+    const updated = await store.addCatalogOption(data.catalog, data.category, data.value)
+    res.json(updated)
+  })
+
   // ── Leads ───────────────────────────────────────────────────────────────────
   app.get('/api/leads', async (req, res) => {
     const leads = await store.listLeads({
@@ -443,6 +451,7 @@ export function createApp(opts = {}) {
       size: data.size,
       category: data.category,
       product: data.product,
+      tecProduct: data.tecProduct || '',
       stage,
       owner,
       source: data.source,
@@ -772,6 +781,7 @@ export function createApp(opts = {}) {
       size: '',
       category: data.category,
       product: data.product,
+      tecProduct: data.tecProduct || '',
       stage,
       owner,
       source: 'inbound',

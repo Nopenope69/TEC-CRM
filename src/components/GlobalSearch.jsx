@@ -29,6 +29,7 @@ export default function GlobalSearch({ onClose }) {
     return (
       l.company?.toLowerCase().includes(q) ||
       l.product?.toLowerCase().includes(q) ||
+      l.tecProduct?.toLowerCase().includes(q) ||
       l.industry?.toLowerCase().includes(q) ||
       l.notes?.toLowerCase().includes(q) ||
       l.contacts?.some(c => c.name?.toLowerCase().includes(q) || c.email?.toLowerCase().includes(q))

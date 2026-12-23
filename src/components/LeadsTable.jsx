@@ -71,6 +71,7 @@ export default function LeadsTable() {
   const [filterOwner, setFilterOwner] = useState('All')
   const [filterCat, setFilterCat] = useState('All')
   const [filterProd, setFilterProd] = useState('All')
+  const [filterTecProd, setFilterTecProd] = useState('All')
   const [sortBy, setSortBy] = useState('updatedAt')
   const [sortDir, setSortDir] = useState('desc')
   const [showAdd, setShowAdd] = useState(false)
@@ -165,11 +166,17 @@ export default function LeadsTable() {
   const [bulkOwner, setBulkOwner] = useState('')
   const [bulkWorking, setBulkWorking] = useState(false)
 
-  // Product options follow the selected Category and come straight from the data,
-  // so a new product tag shows up here without any settings change.
+  // Sub-segment and Product/Model options follow the selected Business Line
   const productOptions = [...new Set(
     leads.filter(l => filterCat === 'All' || l.category === filterCat).map(l => l.product).filter(Boolean)
   )].sort()
+
+  const tecProductOptions = [...new Set([
+    ...(filterCat === 'All'
+      ? Object.values(settings?.productsByCategory || {}).flat()
+      : (settings?.productsByCategory?.[filterCat] || [])),
+    ...leads.filter(l => filterCat === 'All' || l.category === filterCat).map(l => l.tecProduct).filter(Boolean)
+  ])].sort()
 
   const filtered = leads
     .filter(l => {
@@ -177,14 +184,16 @@ export default function LeadsTable() {
         const q = search.toLowerCase()
         const matchCompany = l.company?.toLowerCase().includes(q)
         const matchProduct = l.product?.toLowerCase().includes(q)
+        const matchTecProduct = l.tecProduct?.toLowerCase().includes(q)
         const matchContact = l.contacts?.some(c => c.name?.toLowerCase().includes(q))
         const matchNotes = l.notes?.toLowerCase().includes(q)
-        if (!matchCompany && !matchProduct && !matchContact && !matchNotes) return false
+        if (!matchCompany && !matchProduct && !matchTecProduct && !matchContact && !matchNotes) return false
       }
       if (filterStage !== 'All' && l.stage !== filterStage) return false
       if (filterOwner !== 'All' && l.owner !== filterOwner) return false
       if (filterCat !== 'All' && l.category !== filterCat) return false
       if (filterProd !== 'All' && l.product !== filterProd) return false
+      if (filterTecProd !== 'All' && l.tecProduct !== filterTecProd) return false
       if (priorityOnly && !l.pinned) return false
       return true
     })
@@ -359,13 +368,17 @@ export default function LeadsTable() {
             <option value="All">All owners</option>
             {settings?.owners.map(o => <option key={o}>{o}</option>)}
           </select>
-          <select aria-label="Filter by category" value={filterCat} onChange={e => { setFilterCat(e.target.value); setFilterProd('All') }} className="tec-input">
+          <select aria-label="Filter by category" value={filterCat} onChange={e => { setFilterCat(e.target.value); setFilterProd('All'); setFilterTecProd('All') }} className="tec-input">
             <option value="All">All categories</option>
             {settings?.categories.map(c => <option key={c}>{c}</option>)}
           </select>
-          <select aria-label="Filter by sub-segment" value={filterProd} onChange={e => setFilterProd(e.target.value)} className="tec-input" style={{ maxWidth: 190 }}>
+          <select aria-label="Filter by sub-segment" value={filterProd} onChange={e => setFilterProd(e.target.value)} className="tec-input" style={{ maxWidth: 185 }}>
             <option value="All">All sub-segments</option>
             {productOptions.map(p => <option key={p}>{p}</option>)}
+          </select>
+          <select aria-label="Filter by product" value={filterTecProd} onChange={e => setFilterTecProd(e.target.value)} className="tec-input" style={{ maxWidth: 175 }}>
+            <option value="All">All products</option>
+            {tecProductOptions.map(p => <option key={p}>{p}</option>)}
           </select>
           <button
             type="button"
@@ -380,10 +393,10 @@ export default function LeadsTable() {
           >
             <Star size={13} fill={priorityOnly ? 'var(--warning)' : 'none'} /> Priority
           </button>
-          {(search || filterStage !== 'All' || filterOwner !== 'All' || filterCat !== 'All' || filterProd !== 'All' || priorityOnly) && (
+          {(search || filterStage !== 'All' || filterOwner !== 'All' || filterCat !== 'All' || filterProd !== 'All' || filterTecProd !== 'All' || priorityOnly) && (
             <button
               type="button"
-              onClick={() => { setSearch(''); setFilterStage('All'); setFilterOwner('All'); setFilterCat('All'); setFilterProd('All'); setPriorityOnly(false) }}
+              onClick={() => { setSearch(''); setFilterStage('All'); setFilterOwner('All'); setFilterCat('All'); setFilterProd('All'); setFilterTecProd('All'); setPriorityOnly(false) }}
               style={{ background: 'none', border: 'none', color: 'var(--tec-teal)', fontSize: 12.5, fontWeight: 600 }}
             >
               Clear filters
@@ -533,7 +546,11 @@ export default function LeadsTable() {
                       </td>
                       <td style={td}>
                         <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{lead.company}</div>
-                        {lead.product && <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{lead.product}</div>}
+                        {(lead.product || lead.tecProduct) && (
+                          <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>
+                            {[lead.product, lead.tecProduct].filter(Boolean).join(' · ')}
+                          </div>
+                        )}
                       </td>
                       <td style={td}>
                         {lead.category ? (
