@@ -1,5 +1,5 @@
-import { useContext, useState } from 'react'
-import { Star, Trash2, Clock, Plus, X } from 'lucide-react'
+import { useContext, useState, useEffect } from 'react'
+import { Star, Trash2, Clock, Plus, X, RotateCcw } from 'lucide-react'
 import { AppContext } from '../App.jsx'
 import { apiFetch } from '../lib/api.js'
 import AddLeadModal from './AddLeadModal.jsx'
@@ -65,7 +65,7 @@ function fmtValue(v) {
 }
 
 export default function LeadsTable() {
-  const { leads, upsertLead, removeLead, settings, openLead, refresh, showToast } = useContext(AppContext)
+  const { leads, upsertLead, removeLead, settings, currentUser, openLead, refresh, showToast } = useContext(AppContext)
   const [search, setSearch] = useState('')
   const [filterStage, setFilterStage] = useState('All')
   const [filterOwner, setFilterOwner] = useState('All')
@@ -75,6 +75,71 @@ export default function LeadsTable() {
   const [sortDir, setSortDir] = useState('desc')
   const [showAdd, setShowAdd] = useState(false)
   const [priorityOnly, setPriorityOnly] = useState(false)
+  const [showTrash, setShowTrash] = useState(false)
+  const [trashLeads, setTrashLeads] = useState([])
+  const [trashLoading, setTrashLoading] = useState(false)
+  const [restoringBackup, setRestoringBackup] = useState(false)
+
+  const isAdmin = currentUser?.role === 'admin' || !currentUser
+  const hasNexilon = leads.some(l => l.company?.toLowerCase() === 'nexilon') || trashLeads.some(l => l.company?.toLowerCase() === 'nexilon')
+
+  async function loadTrash() {
+    setTrashLoading(true)
+    try {
+      const res = await apiFetch('/api/leads/trash')
+      setTrashLeads(res.leads || [])
+    } catch (err) {
+      if (showToast) showToast(err.message)
+    } finally {
+      setTrashLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (showTrash) loadTrash()
+  }, [showTrash])
+
+  async function restoreFromTrash(lead) {
+    setTrashLeads(prev => prev.filter(l => l.id !== lead.id))
+    try {
+      const res = await apiFetch(`/api/leads/${lead.id}/restore`, { method: 'POST' })
+      if (res?.lead) upsertLead(res.lead)
+      if (showToast) showToast(`Restored ${lead.company}`)
+    } catch (err) {
+      loadTrash()
+      if (showToast) showToast(err.message)
+    }
+  }
+
+  async function deleteForever(lead) {
+    if (!window.confirm(`Permanently delete ${lead.company}? This cannot be undone.`)) return
+    setTrashLeads(prev => prev.filter(l => l.id !== lead.id))
+    try {
+      await apiFetch(`/api/leads/${lead.id}/permanent`, { method: 'DELETE' })
+      if (showToast) showToast(`Permanently deleted ${lead.company}`)
+    } catch (err) {
+      loadTrash()
+      if (showToast) showToast(err.message)
+    }
+  }
+
+  async function recoverNexilon() {
+    setRestoringBackup(true)
+    try {
+      const res = await apiFetch('/api/admin/restore-from-backup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ company: 'Nexilon' })
+      })
+      if (res?.lead) upsertLead(res.lead)
+      if (showToast) showToast('Restored Nexilon to All Leads')
+      setShowTrash(false)
+    } catch (err) {
+      if (showToast) showToast(err.message)
+    } finally {
+      setRestoringBackup(false)
+    }
+  }
 
   async function togglePin(e, lead) {
     e.stopPropagation()
@@ -172,12 +237,17 @@ export default function LeadsTable() {
 
   async function deleteLead(e, id) {
     e.stopPropagation()
-    if (!window.confirm('Delete this lead?')) return
+    if (!window.confirm('Move this lead to Trash? You can recover it within 15 days.')) return
     const snapshot = leads.find(l => l.id === id)
     removeLead(id)
     try {
       await apiFetch(`/api/leads/${id}`, { method: 'DELETE' })
-      if (showToast && snapshot) showToast(`Deleted ${snapshot.company}`)
+      if (showToast && snapshot) {
+        showToast(`Moved ${snapshot.company} to Trash (15d recovery)`, async () => {
+          const res = await apiFetch(`/api/leads/${id}/restore`, { method: 'POST' })
+          if (res?.lead) upsertLead(res.lead)
+        })
+      }
     } catch (err) {
       if (snapshot) upsertLead(snapshot)
       if (showToast) showToast(err.message)
@@ -190,13 +260,13 @@ export default function LeadsTable() {
     const snapshots = ids.map(id => leads.find(l => l.id === id)).filter(Boolean)
     try {
       if (action === 'delete') {
-        if (!window.confirm(`Delete ${ids.length} leads? This cannot be undone.`)) return
+        if (!window.confirm(`Move ${ids.length} leads to Trash? You can recover them within 15 days.`)) return
         setBulkWorking(true)
         ids.forEach(id => removeLead(id))
         setSelected(new Set())
         await Promise.all(ids.map(id => apiFetch(`/api/leads/${id}`, { method: 'DELETE' })))
         setBulkWorking(false)
-        if (showToast) showToast(`Deleted ${ids.length} leads`)
+        if (showToast) showToast(`Moved ${ids.length} leads to Trash (15d recovery)`)
         return
       }
 
@@ -239,28 +309,39 @@ export default function LeadsTable() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: 'var(--canvas)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, background: 'var(--canvas)' }}>
       {/* Header + Toolbar */}
-      <div style={{ padding: '18px 24px 14px', borderBottom: '1px solid var(--border)', background: 'var(--surface)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
+      <div style={{ flexShrink: 0, padding: '18px 24px 14px', borderBottom: '1px solid var(--border)', background: 'var(--surface)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: showTrash ? 0 : 12 }}>
           <div>
             <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-              COMMERCIAL / REGISTER
+              COMMERCIAL / {showTrash ? 'TRASH (15-DAY RECOVERY)' : 'REGISTER'}
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-              <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.02em' }}>All leads</h1>
-              <span className="tabular-nums" style={{ fontSize: 12.5, color: 'var(--muted)' }}>{filtered.length} records</span>
+              <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.02em' }}>{showTrash ? 'Recently deleted' : 'All leads'}</h1>
+              <span className="tabular-nums" style={{ fontSize: 12.5, color: 'var(--muted)' }}>{showTrash ? `${trashLeads.length} in trash` : `${filtered.length} records`}</span>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <ExportButton />
-            <button type="button" onClick={() => setShowAdd(true)} className="tec-btn-primary">
-              <Plus size={15} strokeWidth={2.2} />
-              New lead
+            <button
+              type="button"
+              onClick={() => setShowTrash(v => !v)}
+              className="tec-btn-secondary"
+              style={showTrash ? { background: 'var(--teal-tint)', borderColor: 'var(--tec-teal)', color: 'var(--tec-teal)' } : {}}
+            >
+              {showTrash ? <><RotateCcw size={14} /> Back to leads</> : <><Trash2 size={14} /> Trash</>}
             </button>
+            {!showTrash && <ExportButton />}
+            {!showTrash && (
+              <button type="button" onClick={() => setShowAdd(true)} className="tec-btn-primary">
+                <Plus size={15} strokeWidth={2.2} />
+                New lead
+              </button>
+            )}
           </div>
         </div>
 
+        {!showTrash && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <input
             placeholder="Search company, contact, notes..."
@@ -309,10 +390,83 @@ export default function LeadsTable() {
             </button>
           )}
         </div>
+        )}
       </div>
 
-      {/* Table */}
-      <div style={{ flex: 1, overflow: 'auto', padding: '16px 24px' }}>
+      {showTrash ? (
+        <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: '16px 24px' }}>
+          {isAdmin && !hasNexilon && (
+            <div className="tec-card" style={{ padding: '12px 16px', marginBottom: 14, background: 'var(--teal-tint)', borderColor: '#B7D4D1', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+              <div style={{ fontSize: 13, color: 'var(--ink)' }}>
+                <strong>Nexilon</strong> was found in the backup snapshot (<code>db.json</code> — ESS · C&amp;I Energy · Connected · Rahul). Restore it directly to your live CRM?
+              </div>
+              <button type="button" onClick={recoverNexilon} disabled={restoringBackup} className="tec-btn-primary" style={{ fontSize: 12.5 }}>
+                <RotateCcw size={13} /> {restoringBackup ? 'Restoring...' : 'Restore Nexilon'}
+              </button>
+            </div>
+          )}
+          <div className="tec-card" style={{ overflow: 'hidden' }}>
+            {trashLoading ? (
+              <div style={{ padding: '36px 16px', textAlign: 'center', color: 'var(--muted)', fontSize: 13 }}>Loading Trash...</div>
+            ) : trashLeads.length === 0 ? (
+              <div style={{ padding: '40px 16px', textAlign: 'center', color: 'var(--muted)', fontSize: 13.5 }}>
+                Trash is empty. Deleted leads stay here for 15 days before permanent removal.
+              </div>
+            ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                  <thead>
+                    <tr style={{ background: '#FAFBF9', borderBottom: '1px solid var(--border)' }}>
+                      <th style={th}>Company</th>
+                      <th style={th}>Business Line</th>
+                      <th style={th}>Stage</th>
+                      <th style={th}>Owner</th>
+                      <th style={th}>Deleted</th>
+                      <th style={th}>Recovery Window</th>
+                      <th style={{ ...th, textAlign: 'right' }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {trashLeads.map(lead => (
+                      <tr key={lead.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                        <td style={td}>
+                          <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{lead.company}</div>
+                          {lead.product && <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{lead.product}</div>}
+                        </td>
+                        <td style={td}>{lead.category || '—'}</td>
+                        <td style={td}><span style={stageChip(lead.stage)}>{lead.stage}</span></td>
+                        <td style={{ ...td, color: 'var(--mid)' }}>{lead.owner}</td>
+                        <td style={{ ...td, fontSize: 12, color: 'var(--muted)' }}>
+                          {new Date(lead.deletedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                          {lead.deletedBy ? ` · ${lead.deletedBy}` : ''}
+                        </td>
+                        <td style={td}>
+                          <span className="tabular-nums" style={{ fontSize: 12, fontWeight: 600, color: lead.daysRemaining <= 3 ? 'var(--danger)' : 'var(--warning)' }}>
+                            {lead.daysRemaining}d left
+                          </span>
+                        </td>
+                        <td style={{ ...td, textAlign: 'right', whiteSpace: 'nowrap' }}>
+                          <div style={{ display: 'inline-flex', gap: 6 }}>
+                            <button type="button" onClick={() => restoreFromTrash(lead)} className="tec-btn-secondary" style={{ padding: '4px 10px', fontSize: 12, color: 'var(--tec-teal)', borderColor: '#B7D4D1' }}>
+                              <RotateCcw size={12} /> Restore
+                            </button>
+                            {isAdmin && (
+                              <button type="button" onClick={() => deleteForever(lead)} className="tec-btn-secondary" style={{ padding: '4px 10px', fontSize: 12, color: 'var(--danger)', borderColor: '#FECACA' }}>
+                                Delete forever
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: '16px 24px' }}>
         <div className="tec-card" style={{ overflow: 'hidden' }}>
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
@@ -450,6 +604,7 @@ export default function LeadsTable() {
           </div>
         </div>
       </div>
+      )}
 
       {/* Bulk action bar */}
       {selected.size > 0 && (

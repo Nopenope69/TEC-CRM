@@ -468,10 +468,15 @@ export function createApp(opts = {}) {
     res.status(201).json(created)
   })
 
-  // Keep enrich-queue BEFORE :id route
+  // Keep enrich-queue and trash BEFORE :id route
   app.get('/api/leads/enrich-queue', async (req, res) => {
     const leads = await store.listLeads()
     res.json(leads.filter(l => l.enrichmentStatus === 'pending'))
+  })
+
+  app.get('/api/leads/trash', async (req, res) => {
+    const leads = await store.listDeletedLeads()
+    res.json({ retentionDays: store.TRASH_RETENTION_DAYS, leads })
   })
 
   app.get('/api/leads/:id', async (req, res) => {
@@ -568,7 +573,24 @@ export function createApp(opts = {}) {
     if (!isAdmin && lead.owner !== req.crmSession?.owner) {
       return res.status(403).json({ error: 'Only admins or the lead owner can delete this lead' })
     }
-    await store.deleteLead(req.params.id)
+    const trashed = await store.softDeleteLead(req.params.id, req.crmSession?.owner || '')
+    res.json({ success: true, softDeleted: true, retentionDays: store.TRASH_RETENTION_DAYS, lead: trashed })
+  })
+
+  app.post('/api/leads/:id/restore', async (req, res) => {
+    const lead = await store.getLead(req.params.id, { includeDeleted: true })
+    if (!lead) return res.status(404).json({ error: 'Lead not found in Trash' })
+    const isAdmin = req.crmSession?.role === 'admin'
+    if (!isAdmin && lead.owner !== req.crmSession?.owner && lead.deletedBy !== req.crmSession?.owner) {
+      return res.status(403).json({ error: 'Only admins or the lead owner can restore this lead' })
+    }
+    const restored = await store.restoreLead(req.params.id)
+    res.json({ success: true, lead: restored })
+  })
+
+  app.delete('/api/leads/:id/permanent', requireAdmin, async (req, res) => {
+    const ok = await store.deleteLead(req.params.id)
+    if (!ok) return res.status(404).json({ error: 'Lead not found' })
     res.json({ success: true })
   })
 
@@ -778,6 +800,30 @@ export function createApp(opts = {}) {
   })
 
   // ── Admin Maintenance ───────────────────────────────────────────────────────
+  app.post('/api/admin/restore-from-backup', requireAdmin, async (req, res) => {
+    try {
+      const queryCompany = String(req.body?.company || '').trim().toLowerCase()
+      const queryId = String(req.body?.id || '').trim()
+      if (!queryCompany && !queryId) return res.status(400).json({ error: 'Provide company or id to restore' })
+      const backupPath = path.join(__dirname, 'db.json')
+      if (!fs.existsSync(backupPath)) return res.status(404).json({ error: 'Backup db.json not found' })
+      const backup = JSON.parse(fs.readFileSync(backupPath, 'utf8'))
+      const match = (backup.leads || []).find(l =>
+        (queryId && l.id === queryId) || (queryCompany && l.company?.toLowerCase() === queryCompany)
+      )
+      if (!match) return res.status(404).json({ error: `Lead "${req.body?.company || queryId}" not found in backup` })
+      const existing = await store.getLead(match.id, { includeDeleted: true })
+      if (existing) {
+        const restored = existing.deletedAt ? await store.restoreLead(match.id) : existing
+        return res.json({ success: true, restored: Boolean(existing.deletedAt), alreadyExisted: !existing.deletedAt, lead: restored })
+      }
+      const created = await store.createLead({ ...match, updatedAt: new Date().toISOString() })
+      res.status(201).json({ success: true, restored: true, lead: created })
+    } catch (err) {
+      res.status(500).json({ error: err.message })
+    }
+  })
+
   app.post('/api/admin/clean-subsegments', requireAdmin, async (req, res) => {
     const dryRun = Boolean(req.body?.dryRun)
     const leads = await store.listLeads()

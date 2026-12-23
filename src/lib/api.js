@@ -7,7 +7,25 @@ export class ApiError extends Error {
 }
 
 export async function apiFetch(url, options = {}) {
-  const res = await fetch(url, options)
+  const timeoutMs = options.timeoutMs ?? 15000
+  const controller = typeof AbortController !== 'undefined' && !options.signal ? new AbortController() : null
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null
+  const fetchOpts = { ...options }
+  delete fetchOpts.timeoutMs
+  if (controller) fetchOpts.signal = controller.signal
+
+  let res
+  try {
+    res = await fetch(url, fetchOpts)
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new ApiError(408, 'Request timed out — please try again')
+    }
+    throw err
+  } finally {
+    if (timer) clearTimeout(timer)
+  }
+
   const isJson = res.headers.get('content-type')?.includes('application/json')
   const data = isJson ? await res.json().catch(() => null) : null
 

@@ -1,8 +1,8 @@
-import { useContext, useState, useMemo } from 'react'
+import { useContext, useState, useMemo, useRef } from 'react'
 import { X, AlertTriangle } from 'lucide-react'
 import { AppContext } from '../App.jsx'
 import { apiFetch } from '../lib/api.js'
-import { getSubSegmentsForCategory } from '../lib/subsegments.js'
+import SubSegmentSelect from './SubSegmentSelect.jsx'
 
 export default function AddLeadModal({ onClose }) {
   const { settings, owner, leads, upsertLead, openLead, showToast } = useContext(AppContext)
@@ -22,6 +22,7 @@ export default function AddLeadModal({ onClose }) {
     contactName: '', contactTitle: '', contactEmail: '', contactPhone: ''
   })
   const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
 
   const duplicates = useMemo(() => {
     if (!form.company.trim() || form.company.trim().length < 3) return []
@@ -39,6 +40,8 @@ export default function AddLeadModal({ onClose }) {
   async function submit(e) {
     e.preventDefault()
     if (!form.company.trim()) return alert('Company name required')
+    if (savingRef.current) return
+    savingRef.current = true
     setSaving(true)
     const contacts = form.contactName ? [{
       name: form.contactName, title: form.contactTitle,
@@ -56,10 +59,12 @@ export default function AddLeadModal({ onClose }) {
         })
       })
       upsertLead(lead)
+      savingRef.current = false
       setSaving(false)
       onClose()
       openLead(lead.id)
     } catch (err) {
+      savingRef.current = false
       setSaving(false)
       if (showToast) showToast(err.message)
       else alert(err.message)
@@ -112,10 +117,7 @@ export default function AddLeadModal({ onClose }) {
               </select>
             </Field>
             <Field label="Sub-Segment">
-              <input style={inp} list="add-lead-subsegments" value={form.product} onChange={e => set('product', e.target.value)} placeholder="e.g. Bank Branches, QSR & Restaurants, 3W OEM" />
-              <datalist id="add-lead-subsegments">
-                {getSubSegmentsForCategory(form.category).map(s => <option key={s} value={s} />)}
-              </datalist>
+              <SubSegmentSelect category={form.category} value={form.product} onChange={v => set('product', v)} style={inp} />
             </Field>
             <Field label="Stage">
               <select style={inp} value={form.stage} onChange={e => set('stage', e.target.value)}>
@@ -208,8 +210,8 @@ function Field({ label, children }) {
   )
 }
 
-const overlay = { position: 'fixed', inset: 0, background: 'rgba(16,44,48,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 20 }
-const modal = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: 24, width: '100%', maxWidth: 680, maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 60px rgba(16,44,48,0.22)' }
+const overlay = { position: 'fixed', inset: 0, background: 'rgba(16,44,48,0.45)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', zIndex: 100, padding: 20, overflowY: 'auto' }
+const modal = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: 24, width: '100%', maxWidth: 680, maxHeight: '90vh', overflowY: 'auto', margin: 'auto', boxShadow: '0 20px 60px rgba(16,44,48,0.22)' }
 const grid2 = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0 16px' }
 const inp = { width: '100%', padding: '7px 10px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 13, color: 'var(--ink)', background: 'var(--surface)' }
 const btnPrimary = { padding: '8px 18px', background: 'var(--tec-teal)', color: '#fff', border: 'none', borderRadius: 6, fontSize: 13, fontWeight: 600, cursor: 'pointer' }

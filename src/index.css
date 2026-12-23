@@ -186,8 +186,10 @@ a:focus-visible,
   }
   .tec-main { padding-bottom: 60px !important; }
   .tec-today-grid { grid-template-columns: 1fr !important; }
-  .tec-detail-body { flex-direction: column !important; }
-  .tec-detail-left { width: 100% !important; border-right: none !important; border-bottom: 1px solid var(--border); }
+  .tec-detail-body { flex-direction: column !important; overflow-y: auto !important; }
+  .tec-detail-left { width: 100% !important; border-right: none !important; border-bottom: 1px solid var(--border); overflow-y: visible !important; }
+  .tec-detail-right { overflow: visible !important; flex: none !important; }
+  .tec-detail-right-scroll { overflow-y: visible !important; }
   .tec-hide-mobile { display: none !important; }
   .tec-kanban { min-width: 600px; }
 }

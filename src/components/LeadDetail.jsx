@@ -6,7 +6,7 @@ import {
 import { AppContext } from '../App.jsx'
 import { apiFetch } from '../lib/api.js'
 import { waLink, safeUrl } from '../lib/format.js'
-import { getSubSegmentsForCategory } from '../lib/subsegments.js'
+import SubSegmentSelect from './SubSegmentSelect.jsx'
 import LossReasonModal from './LossReasonModal.jsx'
 import ProposalPromptModal from './ProposalPromptModal.jsx'
 
@@ -529,7 +529,7 @@ export default function LeadDetail({ leadId, onBack }) {
   const sortedActivities = [...(lead.activities || [])].sort((a,b) => new Date(b.date) - new Date(a.date))
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
       {/* Header */}
       <div style={{ padding: '14px 24px', borderBottom: '1px solid var(--border)', background: 'var(--surface)', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <button type="button" onClick={onBack} style={{ background: 'none', border: 'none', color: 'var(--tec-teal)', fontSize: 13, fontWeight: 600, padding: '4px 0', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -603,9 +603,9 @@ export default function LeadDetail({ leadId, onBack }) {
         </div>
       )}
 
-      <div style={{ flex: 1, overflow: 'auto', display: 'flex' }} className="tec-detail-body">
+      <div style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex' }} className="tec-detail-body">
         {/* Left: editable fields */}
-        <div style={{ width: 300, borderRight: '1px solid var(--border)', padding: '20px 20px', flexShrink: 0, overflowY: 'auto' }} className="tec-detail-left">
+        <div style={{ width: 300, borderRight: '1px solid var(--border)', padding: '20px 20px', flexShrink: 0, overflowY: 'auto', minHeight: 0 }} className="tec-detail-left">
           {editing ? (
             <>
               <EditField label="Company" value={form.company} onChange={v => setForm(f=>({...f, company:v}))} />
@@ -613,10 +613,10 @@ export default function LeadDetail({ leadId, onBack }) {
               <EditField label="Industry" value={form.industry} onChange={v => setForm(f=>({...f, industry:v}))} />
               <EditField label="Size" type="select" value={form.size} onChange={v => setForm(f=>({...f, size:v}))} options={['','1-50','50-200','200-500','500-1000','1000-5000','5000-10000','10000+']} />
               <EditField label="Business Line" type="select" value={form.category} onChange={v => setForm(f=>({...f, category:v}))} options={settings?.categories} />
-              <EditField label="Sub-Segment" value={form.product} onChange={v => setForm(f=>({...f, product:v}))} list="lead-detail-subsegments" />
-              <datalist id="lead-detail-subsegments">
-                {getSubSegmentsForCategory(form.category).map(s => <option key={s} value={s} />)}
-              </datalist>
+              <div style={{ marginBottom: 12 }}>
+                <label style={labelStyle}>Sub-Segment</label>
+                <SubSegmentSelect category={form.category} value={form.product} onChange={v => setForm(f=>({...f, product:v}))} style={inp} />
+              </div>
               <EditField label="Owner" type="select" value={form.owner} onChange={v => setForm(f=>({...f, owner:v}))} options={settings?.owners} />
               <EditField label="Priority" type="select" value={form.priority} onChange={v => setForm(f=>({...f, priority:v}))} options={['low','medium','high']} />
               <EditField label="Expected Volume" type="number" value={form.expectedVolume} onChange={v => setForm(f=>({...f, expectedVolume:v}))} />
@@ -693,9 +693,9 @@ export default function LeadDetail({ leadId, onBack }) {
         </div>
 
         {/* Right: tabs */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <div className="tec-detail-right" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           {/* Tabs */}
-          <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', background: 'var(--white)', padding: '0 20px' }}>
+          <div style={{ display: 'flex', flexShrink: 0, borderBottom: '1px solid var(--border)', background: 'var(--white)', padding: '0 20px' }}>
             {[['activity','Activity Log'], ['contacts','Contacts'], ['history','Stage History']].map(([t, label]) => (
               <button key={t} onClick={() => setTab(t)} style={{
                 padding: '12px 16px', border: 'none', background: 'none', cursor: 'pointer',
@@ -707,7 +707,7 @@ export default function LeadDetail({ leadId, onBack }) {
             ))}
           </div>
 
-          <div style={{ flex: 1, overflowY: 'auto', padding: '20px' }}>
+          <div className="tec-detail-right-scroll" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px' }}>
             {/* ACTIVITY TAB */}
             {tab === 'activity' && (
               <>

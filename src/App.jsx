@@ -373,7 +373,7 @@ function CrmApp() {
         </aside>
 
         {/* Main Workspace */}
-        <main className="tec-main" style={{ flex: 1, overflow: 'auto', display: 'flex', flexDirection: 'column', background: 'var(--canvas)' }}>
+        <main className="tec-main" style={{ flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column', background: 'var(--canvas)' }}>
           {/* Compact Mobile Header (keeps Search + Owner switcher accessible on small screens) */}
           <div className="tec-mobile-header">
             <div style={{ fontWeight: 700, fontSize: 13, letterSpacing: '0.04em' }}>TEC COMMERCIAL</div>
